@@ -2,7 +2,7 @@ import "@/app/styles/globals.css"
 
 export default function Header() {
   return (
-    <header className="h-16 flex items-center justify-between px-8 bg-neutral-900">
+    <header className="h-16 flex items-center justify-between px-8 bg-nav">
       <div className="flex items-center gap-4">
         <div className="text-sm">Ting og tang</div>
       </div>

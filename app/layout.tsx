@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Noto_Sans } from "next/font/google";
 import "@/app/styles/globals.css";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
+import { NextFontWithVariable } from "next/dist/compiled/@next/font";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const notoSans = Noto_Sans({
+  variable: "--font-noto-sans",
+  subsets: ["latin"]
+})
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono: NextFontWithVariable = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -25,12 +26,14 @@ export default function RootLayout({
   return (
     <html lang="no">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased flex h-screen overflow-hidden`}
+        className={`${jetbrainsMono.variable} ${notoSans.variable} font-sans antialiased flex h-screen overflow-hidden`}
       >
         <Sidebar />
-        <div className="flex flex-col flex-1 bg-neutral-900">
+        <div className="flex flex-col flex-1 bg-nav">
           <Header />
-          <main className="flex-1 bg-background rounded-tl-2xl p-4 overflow-auto shadow-inner">{children}</main>
+          <main className="flex-1 bg-background rounded-tl-2xl p-4 overflow-auto shadow-inner">
+            {children}
+          </main>
         </div>
       </body>
     </html>
