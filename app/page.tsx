@@ -1,9 +1,9 @@
-import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
-  return (
-    <main className="flex justify-center items-center h-screen">
-      <h1 className="text-6xl">Leikanger skytterlag</h1>
-    </main>
-  );
+    return (
+        <main className={cn("flex justify-center items-center h-screen")}>
+            <h1 className="text-6xl">Leikanger skytterlag</h1>
+        </main>
+    );
 }

@@ -1,0 +1,12 @@
+{
+    "threshold": 0,
+    "path": ["./"],
+    "ignore": [
+        "**/node_modules/**",
+        "**/test/**",
+        "**/*.test.*",
+        "**/*.md",
+        "**/.next/**",
+        "**/build/**"
+    ]
+}

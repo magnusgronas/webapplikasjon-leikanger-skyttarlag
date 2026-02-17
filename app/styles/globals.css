@@ -1,40 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ededed;
-  --foreground: #171717;
-  --nav-bg: #ededed;
-  --nav-foreground: #171717;
+    --background: #ededed;
+    --foreground: #171717;
+    --nav-bg: #ededed;
+    --nav-foreground: #171717;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --nav-bg: #171717;
-    --nav-foreground: #ededed;
-  }
+    :root {
+        --background: #0a0a0a;
+        --foreground: #ededed;
+        --nav-bg: #171717;
+        --nav-foreground: #ededed;
+    }
 }
 
 @theme inline {
+    /* Fonts */
+    --font-sans: var(--font-noto-sans);
+    --font-mono: var(--font-jetbrains-mono);
 
-  /* Fonts */
-  --font-sans: var(--font-noto-sans);
-  --font-mono: var(--font-jetbrains-mono);
-
-  /* Base colors */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-nav: var(--nav-bg);
-  --color-nav-fg: var(--nav-foreground);
+    /* Base colors */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-nav: var(--nav-bg);
+    --color-nav-fg: var(--nav-foreground);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+    background: var(--background);
+    color: var(--foreground);
 }
 
 .font-title {
-  font-family: var(--font-google-sans);
-  font-weight: 600;
+    font-family: var(--font-google-sans);
+    font-weight: 600;
 }

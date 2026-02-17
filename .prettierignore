@@ -1,0 +1,12 @@
+node_modules
+.next
+build
+dist
+coverage
+*.log
+pnpm-lock.yaml
+package-lock.json
+amplify/
+.amplify/
+.dynamodb/
+.pnpm-store/

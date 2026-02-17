@@ -1,0 +1,45 @@
+{
+    "extends": ["next/core-web-vitals", "next/typescript"],
+    "plugins": ["no-secrets", "security", "sonarjs"],
+    "rules": {
+        "@typescript-eslint/no-explicit-any": "error",
+        "@typescript-eslint/no-unused-vars": [
+            "warn",
+            {
+                "argsIgnorePattern": "^_",
+                "varsIgnorePattern": "^_"
+            }
+        ],
+        "no-console": [
+            "warn",
+            {
+                "allow": ["warn", "error"]
+            }
+        ],
+        "prefer-const": "error",
+        "no-var": "error",
+        "no-magic-numbers": [
+            "warn",
+            {
+                "ignore": [
+                    0, 1, -1, 2, 10, 16, 24, 32, 60, 100, 200, 201, 400, 401, 403, 404, 500, 1000,
+                    3000, 8000
+                ],
+                "ignoreArrayIndexes": true,
+                "ignoreDefaultValues": true,
+                "enforceConst": true,
+                "detectObjects": false
+            }
+        ],
+        "no-secrets/no-secrets": [
+            "error",
+            {
+                "tolerance": 4.5
+            }
+        ],
+        "security/detect-object-injection": "off",
+        "security/detect-unsafe-regex": "error",
+        "security/detect-child-process": "warn",
+        "sonarjs/no-duplicate-string": "warn"
+    }
+}

@@ -1,14 +1,21 @@
-import "@/app/styles/globals.css"
+import { cn } from "@/lib/utils";
 
-export default function Header() {
-  return (
-    <header className="h-16 flex items-center justify-between px-8 bg-nav">
-      <div className="flex items-center gap-4">
-        <div className="text-sm">Ting og tang</div>
-      </div>
-      <div className="flex items-center gap-4">
-        <button className="text-sm bg-neutral-700 px-3 py-1 rounded-md hover:bg-neutral-300 hover:text-background cursor-pointer">Login</button>
-      </div>
-    </header>
-  );
-}
+export const Header = () => {
+    return (
+        <header className={cn("h-16 flex items-center justify-between px-8 bg-nav")}>
+            <div className={cn("flex items-center gap-4")}>
+                <div className="text-sm">Ting og tang</div>
+            </div>
+            <div className={cn("flex items-center gap-4")}>
+                <button
+                    className={cn(
+                        "text-sm bg-neutral-700 px-3 py-1 rounded-md",
+                        "hover:bg-neutral-300 hover:text-background cursor-pointer",
+                    )}
+                >
+                    Login
+                </button>
+            </div>
+        </header>
+    );
+};

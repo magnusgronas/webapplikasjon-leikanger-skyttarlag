@@ -1,26 +1,54 @@
 {
-  "name": "skytterapp-frontend",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.1.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.1.6",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "name": "skytterapp-frontend",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start",
+        "lint": "eslint . --max-warnings 0",
+        "lint:fix": "eslint . --fix",
+        "format": "prettier --write \"**/*.{js,jsx,ts,tsx,mjs,json,css}\"",
+        "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,mjs,json,css}\"",
+        "type-check": "tsc --noEmit",
+        "dup-check": "jscpd --config .jscpd.json",
+        "security:verify": "pnpm install --lockfile-only --ignore-scripts && git diff --exit-code pnpm-lock.yaml",
+        "security:audit": "pnpm audit --audit-level=moderate",
+        "prepare": "husky"
+    },
+    "lint-staged": {
+        "*.{js,jsx,ts,tsx,mjs}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{json,css}": [
+            "prettier --write"
+        ]
+    },
+    "dependencies": {
+        "clsx": "2.1.1",
+        "next": "16.1.6",
+        "react": "19.2.3",
+        "react-dom": "19.2.3",
+        "tailwind-merge": "3.4.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "^4",
+        "@types/node": "^20",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "@typescript-eslint/eslint-plugin": "8.0.0",
+        "@typescript-eslint/parser": "8.0.0",
+        "eslint": "^9",
+        "eslint-config-next": "16.1.6",
+        "eslint-plugin-no-secrets": "2.2.1",
+        "eslint-plugin-security": "3.0.1",
+        "eslint-plugin-sonarjs": "3.0.5",
+        "husky": "9.1.7",
+        "jscpd": "4.0.5",
+        "lint-staged": "16.2.7",
+        "prettier": "3.7.4",
+        "tailwindcss": "^4",
+        "typescript": "^5"
+    }
 }
