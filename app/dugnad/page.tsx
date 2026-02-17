@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 interface Activity {
     id: string;
     name: string;
@@ -9,8 +13,6 @@ interface Person {
     activityIds: Activity["id"][];
     load: number;
 }
-
-const id = () => crypto.randomUUID();
 
 const ACTIVITIES: Activity[] = [
     { id: "act_sno", name: "Måke snø" },
@@ -24,19 +26,19 @@ const ACTIVITIES: Activity[] = [
 
 const PEOPLE: Person[] = [
     {
-        id: id(),
+        id: "p1",
         name: "Arne",
         activityIds: ["act_sno", "act_kiosk"],
         load: 3,
     },
     {
-        id: id(),
+        id: "p2",
         name: "Per",
         activityIds: ["act_sno", "act_bake", "act_vaske"],
         load: 7,
     },
     {
-        id: id(),
+        id: "p3",
         name: "Pernille",
         activityIds: ["act_kiosk", "act_vakt", "act_rydde"],
         load: 13,
@@ -60,7 +62,20 @@ const getTableData = (): TableRow[] => {
 };
 
 export default function Page() {
-    const tableRow = getTableData();
+    const [query, setQuery] = useState("");
+
+    const tableRows = getTableData();
+
+    const filteredRows = tableRows.filter((row) => {
+        const q = query.toLowerCase();
+
+        const activityMatch = row.activityName.toLowerCase().includes(q);
+
+        const personMatch = row.people.some((p) => p.name.toLowerCase().includes(q));
+
+        return activityMatch || personMatch;
+    });
+
     return (
         <>
             <div className="flex flex-col">
@@ -70,6 +85,13 @@ export default function Page() {
                     som kan gjøre hva
                 </p>
             </div>
+            <input
+                type="text"
+                placeholder="Søk etter aktivitet eller person..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="border rounded-md mt-6 px-2 py-1 bg-neutral-800 w-75"
+            />
             <table className="w-full text-left">
                 <thead>
                     <tr className="border-b-2 border-nav-bg">
@@ -80,20 +102,24 @@ export default function Page() {
                     </tr>
                 </thead>
                 <tbody>
-                    {tableRow.map((row) => (
-                        <tr key={row.activityName} className="border-b border-neutral-800">
-                            <td className="py-3">{row.activityName}</td>
-                            <td className="py-3">
-                                <div>
-                                    {row.people.map((p) => (
-                                        <span key={p.id} className="pr-2 rounded">
-                                            {p.name} ({p.load})
-                                        </span>
-                                    ))}
-                                </div>
-                            </td>
-                        </tr>
-                    ))}
+                    {filteredRows.length > 0 ? (
+                        filteredRows.map((row) => (
+                            <tr key={row.activityName} className="border-b border-neutral-800">
+                                <td className="py-3">{row.activityName}</td>
+                                <td className="py-3">
+                                    <div>
+                                        {row.people.map((p) => (
+                                            <span key={p.id} className="pr-2 rounded">
+                                                {p.name} ({p.load})
+                                            </span>
+                                        ))}
+                                    </div>
+                                </td>
+                            </tr>
+                        ))
+                    ) : (
+                        <tr className="py-4 text-center">Ingen treff funnet.</tr>
+                    )}
                 </tbody>
             </table>
         </>
