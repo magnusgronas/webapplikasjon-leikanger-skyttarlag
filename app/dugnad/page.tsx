@@ -1,16 +1,16 @@
-interface Activity {
-    id: string;
-    name: string;
-}
-
-interface Person {
-    id: string;
-    name: string;
-    activityIds: Activity["id"][];
-    load: number;
-}
-
-const id = () => crypto.randomUUID();
+// interface Activity {
+//     id: string;
+//     name: string;
+// }
+//
+// interface Person {
+//     id: string;
+//     name: string;
+//     activityIds: Activity["id"][];
+//     load: number;
+// }
+//
+// const id = () => crypto.randomUUID();
 
 // const activities: Activity[] = [
 //     { id: "act_bake", name: "Bake" },
