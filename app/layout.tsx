@@ -3,7 +3,7 @@ import { JetBrains_Mono, Noto_Sans } from "next/font/google";
 import "@/app/styles/globals.css";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils/clsx";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
 
 const notoSans = Noto_Sans({
