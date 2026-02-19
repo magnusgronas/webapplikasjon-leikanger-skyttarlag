@@ -1,0 +1,50 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+interface UseAutoHideOnScrollArgs {
+    enabled: boolean;
+    scrollTargetId: string;
+    topThreshold?: number;
+    delta?: number;
+}
+
+export const useAutoHideOnScroll = ({
+    enabled,
+    scrollTargetId,
+    topThreshold = 8,
+    delta = 4,
+}: UseAutoHideOnScrollArgs) => {
+    const [isHidden, setIsHidden] = useState(false);
+    const lastY = useRef(0);
+
+    useEffect(() => {
+        if (!enabled) return;
+
+        const scrollEl = document.getElementById(scrollTargetId);
+        if (!scrollEl) return;
+        lastY.current = scrollEl.scrollTop;
+
+        const onScroll = () => {
+            const y = scrollEl.scrollTop;
+            const diff = y - lastY.current;
+
+            if (y <= topThreshold) {
+                setIsHidden((prev) => (prev ? false : prev));
+                lastY.current = y;
+                return;
+            }
+
+            if (Math.abs(diff) <= delta) return;
+
+            const nextHidden = diff > 0;
+            setIsHidden((prev) => (prev === nextHidden ? prev : nextHidden));
+            lastY.current = y;
+        };
+
+        scrollEl.addEventListener("scroll", onScroll, { passive: true });
+        return () => scrollEl.removeEventListener("scroll", onScroll);
+    }, [enabled, scrollTargetId, topThreshold, delta]);
+
+    return isHidden;
+};

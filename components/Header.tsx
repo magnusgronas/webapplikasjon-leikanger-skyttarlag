@@ -1,20 +1,33 @@
-import { cn } from "@/lib/utils/clsx";
+"use client";
+
+import { cn } from "@/lib/utils/tw";
+import { Button } from "@/components/ui/Button";
+import { useAutoHideOnScroll } from "@/lib/hooks/useAutoHideOnScroll";
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
 export const Header = () => {
+    const isMobile = useMediaQuery("(max-width: 767px)");
+    const isHidden = useAutoHideOnScroll({
+        enabled: isMobile,
+        scrollTargetId: "app-main-scroll",
+    });
+
     return (
-        <header className={cn("h-16 flex items-center justify-between px-8 bg-nav")}>
-            <div className={cn("flex items-center gap-4")}>
-                <div className="text-sm">Ting og tang</div>
-            </div>
-            <div className={cn("flex items-center gap-4")}>
-                <button
-                    className={cn(
-                        "text-sm bg-neutral-700 px-3 py-1 rounded-md",
-                        "hover:bg-neutral-300 hover:text-background cursor-pointer",
-                    )}
-                >
-                    Login
-                </button>
+        <header
+            className={cn(
+                "overflow-hidden bg-nav transition-[max-height,opacity,transform] duration-200 md:max-h-16",
+                isMobile && isHidden
+                    ? "max-h-0 -translate-y-1 opacity-0 pointer-events-none"
+                    : "max-h-14 translate-y-0 opacity-100",
+            )}
+        >
+            <div className={cn("flex h-14 items-center justify-between px-4 sm:px-8 md:h-16")}>
+                <div className={cn("flex items-center gap-4")}>
+                    <div className="text-sm">Ting og tang</div>
+                </div>
+                <div className={cn("flex items-center gap-4")}>
+                    <Button>Login</Button>
+                </div>
             </div>
         </header>
     );

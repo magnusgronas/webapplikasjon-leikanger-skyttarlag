@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Noto_Sans } from "next/font/google";
+import type { ReactNode } from "react";
 import "@/app/styles/globals.css";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
-import { cn } from "@/lib/utils/clsx";
+import { Footer } from "@/components/Footer";
+import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
 
 const notoSans = Noto_Sans({
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
     description: "Leikanger Skytterlag",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
         <html lang="no">
             <body
@@ -35,11 +37,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <div className={cn("flex flex-col flex-1 bg-nav")}>
                     <Header />
                     <main
+                        id="app-main-scroll"
                         className={cn(
-                            "flex-1 bg-background rounded-tl-2xl p-4 overflow-auto shadow-inner",
+                            "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
                         )}
                     >
                         {children}
+                        <div className="-mx-4">
+                            <Footer />
+                        </div>
                     </main>
                 </div>
             </body>

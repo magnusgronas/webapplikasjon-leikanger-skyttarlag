@@ -1,31 +1,53 @@
 @import "tailwindcss";
 
 :root {
-    --background: #ededed;
-    --foreground: #171717;
-    --nav-bg: #ededed;
-    --nav-foreground: #171717;
+    --background: #f0ede7;
+    --foreground: #1c1c1e;
+    --nav-bg: #e6e3dc;
+    --nav-foreground: #1c1c1e;
+    --surface: #ffffff;
+    --surface-alt: #f7f6f3;
+    --border: #e5e2dc;
+    --muted: #92908b;
+    --accent: #3d8c32;
+    --accent-fg: #ffffff;
+    --danger: #c44a3a;
+    --warning: #c49a20;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
-        --nav-bg: #171717;
-        --nav-foreground: #ededed;
+        --background: #0e0e10;
+        --foreground: #dfddd8;
+        --nav-bg: #161618;
+        --nav-foreground: #dfddd8;
+        --surface: #1c1c20;
+        --surface-alt: #232328;
+        --border: #2c2c32;
+        --muted: #7c7a76;
+        --accent: #4fa642;
+        --accent-fg: #ffffff;
+        --danger: #d4584a;
+        --warning: #d4a82a;
     }
 }
 
 @theme inline {
-    /* Fonts */
     --font-sans: var(--font-noto-sans);
     --font-mono: var(--font-jetbrains-mono);
 
-    /* Base colors */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-nav: var(--nav-bg);
     --color-nav-fg: var(--nav-foreground);
+    --color-surface: var(--surface);
+    --color-surface-alt: var(--surface-alt);
+    --color-border: var(--border);
+    --color-muted: var(--muted);
+    --color-accent: var(--accent);
+    --color-accent-fg: var(--accent-fg);
+    --color-danger: var(--danger);
+    --color-warning: var(--warning);
 }
 
 body {
@@ -34,6 +56,108 @@ body {
 }
 
 .font-title {
-    font-family: var(--font-google-sans);
+    font-family: var(--font-noto-sans), sans-serif;
     font-weight: 600;
+}
+
+.hide-date-icon::-webkit-calendar-picker-indicator {
+    display: none;
+    -webkit-appearance: none;
+}
+
+@media (max-width: 767px) {
+    .hide-date-icon {
+        min-height: 2.25rem;
+        font-size: 16px;
+    }
+
+    .hide-date-icon::-webkit-calendar-picker-indicator {
+        display: block;
+        -webkit-appearance: auto;
+        opacity: 0.75;
+        cursor: pointer;
+    }
+}
+
+.table-tail {
+    background-color: rgba(236, 246, 252, 0.48);
+    background-image: linear-gradient(
+            to bottom,
+            rgba(247, 252, 255, 0.5),
+            rgba(235, 246, 253, 0.42)
+        ),
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 39px,
+            rgba(255, 255, 255, 0.46) 39px,
+            rgba(255, 255, 255, 0.46) 40px
+        );
+}
+
+.dug-bg {
+    color-scheme: light;
+    background-color: #deecf8;
+    background-image:
+        radial-gradient(
+            1240px 500px at 82% -16%,
+            rgba(82, 163, 233, 0.2) 0 40.2%,
+            rgba(82, 163, 233, 0.1) 44.6%,
+            transparent 51.2%
+        ),
+        radial-gradient(
+            1060px 470px at 18% 112%,
+            rgba(73, 142, 220, 0.2) 0 39.4%,
+            rgba(73, 142, 220, 0.1) 43.8%,
+            transparent 50.4%
+        ),
+        radial-gradient(
+            1360px 560px at 52% -34%,
+            rgba(242, 250, 255, 0.2) 0 55.3%,
+            rgba(242, 250, 255, 0.1) 59.7%,
+            transparent 66.3%
+        ),
+        radial-gradient(
+            1240px 520px at 48% 134%,
+            rgba(229, 243, 252, 0.2) 0 53.3%,
+            rgba(229, 243, 252, 0.1) 57.7%,
+            transparent 64.3%
+        ),
+        radial-gradient(310px 130px at 9% 20%, rgba(164, 212, 241, 0.2) 0 34%, transparent 45%),
+        radial-gradient(220px 100px at 12% 16%, rgba(164, 212, 241, 0.13) 0 36%, transparent 47%),
+        radial-gradient(330px 140px at 82% 24%, rgba(110, 186, 232, 0.21) 0 34%, transparent 45%),
+        radial-gradient(230px 104px at 79% 29%, rgba(110, 186, 232, 0.13) 0 36%, transparent 48%),
+        radial-gradient(300px 126px at 46% 86%, rgba(156, 210, 241, 0.17) 0 34%, transparent 45%),
+        radial-gradient(210px 95px at 43% 90%, rgba(156, 210, 241, 0.11) 0 36%, transparent 48%),
+        radial-gradient(280px 120px at 24% 40%, rgba(149, 205, 239, 0.13) 0 34%, transparent 45%),
+        radial-gradient(190px 86px at 29% 44%, rgba(149, 205, 239, 0.1) 0 35%, transparent 47%),
+        radial-gradient(260px 112px at 68% 62%, rgba(121, 190, 234, 0.13) 0 34%, transparent 45%),
+        radial-gradient(180px 84px at 64% 58%, rgba(121, 190, 234, 0.09) 0 35%, transparent 47%),
+        radial-gradient(220px 100px at 88% 74%, rgba(143, 201, 238, 0.11) 0 34%, transparent 46%),
+        radial-gradient(170px 78px at 84% 79%, rgba(143, 201, 238, 0.08) 0 35%, transparent 47%),
+        radial-gradient(230px 104px at 14% 72%, rgba(158, 209, 240, 0.11) 0 34%, transparent 46%),
+        radial-gradient(170px 78px at 18% 76%, rgba(158, 209, 240, 0.08) 0 35%, transparent 47%),
+        radial-gradient(250px 108px at 52% 18%, rgba(149, 206, 241, 0.13) 0 34%, transparent 46%),
+        radial-gradient(170px 76px at 48% 14%, rgba(149, 206, 241, 0.09) 0 35%, transparent 47%),
+        radial-gradient(240px 102px at 36% 58%, rgba(136, 198, 237, 0.12) 0 34%, transparent 46%),
+        radial-gradient(168px 74px at 33% 62%, rgba(136, 198, 237, 0.08) 0 35%, transparent 47%),
+        radial-gradient(250px 108px at 72% 46%, rgba(118, 191, 234, 0.12) 0 34%, transparent 46%),
+        radial-gradient(174px 76px at 75% 42%, rgba(118, 191, 234, 0.08) 0 35%, transparent 47%),
+        radial-gradient(260px 112px at 58% 96%, rgba(152, 208, 241, 0.12) 0 34%, transparent 46%),
+        radial-gradient(176px 78px at 54% 92%, rgba(152, 208, 241, 0.08) 0 35%, transparent 47%),
+        radial-gradient(220px 96px at 4% 56%, rgba(132, 196, 236, 0.11) 0 34%, transparent 46%),
+        radial-gradient(160px 70px at 7% 52%, rgba(132, 196, 236, 0.08) 0 35%, transparent 47%),
+        radial-gradient(220px 96px at 96% 62%, rgba(122, 191, 234, 0.11) 0 34%, transparent 46%),
+        radial-gradient(160px 70px at 93% 66%, rgba(122, 191, 234, 0.08) 0 35%, transparent 47%),
+        linear-gradient(to bottom, #eef8ff 0%, #e5f1fc 56%, #d8eaf8 100%);
+}
+
+@media (max-width: 767px) {
+    .dug-bg {
+        background-image:
+            radial-gradient(230px 110px at 12% 18%, rgba(164, 212, 241, 0.16) 0 36%, transparent 54%),
+            radial-gradient(240px 114px at 82% 22%, rgba(120, 191, 235, 0.16) 0 36%, transparent 54%),
+            radial-gradient(220px 102px at 56% 84%, rgba(152, 208, 241, 0.14) 0 36%, transparent 54%),
+            linear-gradient(to bottom, #edf7ff 0%, #e5f1fc 56%, #d8eaf8 100%);
+    }
 }
