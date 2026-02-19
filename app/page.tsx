@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils/clsx";
+import { cn } from "@/lib/utils/tw";
 
 export default function Home() {
     return (
