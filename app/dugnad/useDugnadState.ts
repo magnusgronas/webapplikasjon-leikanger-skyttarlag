@@ -28,10 +28,7 @@ export const useDugnadState = ({ repo }: UseDugnadStateArgs) => {
             const cur = next.get(actId) ?? [];
             const isReg = cur.includes(currUser.id);
 
-            next.set(
-                actId,
-                isReg ? cur.filter((id) => id !== currUser.id) : [...cur, currUser.id],
-            );
+            next.set(actId, isReg ? cur.filter((id) => id !== currUser.id) : [...cur, currUser.id]);
 
             return next;
         });

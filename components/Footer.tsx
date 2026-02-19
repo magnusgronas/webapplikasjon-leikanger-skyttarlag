@@ -8,7 +8,10 @@ export const Footer = () => {
                 <div className={cn("mx-auto grid w-full max-w-280 gap-8 text-sm md:grid-cols-3")}>
                     <section>
                         <h3 className="text-3xl font-semibold tracking-tight">Nettkart</h3>
-                        <nav aria-label="Nettkart" className="mt-3 flex flex-col gap-2.5 text-[#e6edf3]">
+                        <nav
+                            aria-label="Nettkart"
+                            className="mt-3 flex flex-col gap-2.5 text-[#e6edf3]"
+                        >
                             <Link href="/" className="hover:text-white hover:underline">
                                 Hjem
                             </Link>
@@ -18,10 +21,16 @@ export const Footer = () => {
                             <Link href="/personvern" className="hover:text-white hover:underline">
                                 Personvern
                             </Link>
-                            <Link href="/tilgjengelighet" className="hover:text-white hover:underline">
+                            <Link
+                                href="/tilgjengelighet"
+                                className="hover:text-white hover:underline"
+                            >
                                 Tilgjengelighet
                             </Link>
-                            <Link href="/informasjonskapsler" className="hover:text-white hover:underline">
+                            <Link
+                                href="/informasjonskapsler"
+                                className="hover:text-white hover:underline"
+                            >
                                 Informasjonskapsler
                             </Link>
                             <Link href="/vilkar" className="hover:text-white hover:underline">
@@ -40,7 +49,10 @@ export const Footer = () => {
                     <section>
                         <h3 className="text-3xl font-semibold tracking-tight">Kontakt</h3>
                         <div className="mt-3 flex flex-col gap-2.5 text-[#e6edf3]">
-                            <a href="mailto:kontakt@leikangerskytterlag.no" className="hover:text-white hover:underline">
+                            <a
+                                href="mailto:kontakt@leikangerskytterlag.no"
+                                className="hover:text-white hover:underline"
+                            >
                                 E-post
                             </a>
                             <a

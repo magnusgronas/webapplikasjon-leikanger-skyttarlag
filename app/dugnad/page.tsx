@@ -34,15 +34,15 @@ export default function Page() {
                 <div className="space-y-4 sm:space-y-5">
                     <div>
                         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Dugnad</h1>
-                        <p className="mt-1 text-sm text-[#66707a]">
-                            Meld deg på oppgaver.
-                        </p>
+                        <p className="mt-1 text-sm text-[#66707a]">Meld deg på oppgaver.</p>
                     </div>
 
                     <section className="rounded-md border border-white/50 bg-white/48 p-1 backdrop-blur-md shadow-[0_10px_28px_rgba(65,110,158,0.14)]">
                         <div className="flex flex-col md:flex-row md:items-center md:gap-0">
                             <label className="flex min-w-0 flex-col border-b border-[#bfd1e2] px-2.5 py-1 md:flex-[1.15] md:border-r md:border-b-0 md:border-[#a9bfd4]">
-                                <span className="text-[11px] font-medium text-[#66707a]">Oppgave</span>
+                                <span className="text-[11px] font-medium text-[#66707a]">
+                                    Oppgave
+                                </span>
                                 <Input
                                     size="sm"
                                     type="text"
@@ -64,7 +64,10 @@ export default function Page() {
                                     onClick={openDate}
                                     onTouchStart={openDate}
                                     onKeyDown={(e) => {
-                                        if ((e.key === "Backspace" || e.key === "Delete") && whenQ) {
+                                        if (
+                                            (e.key === "Backspace" || e.key === "Delete") &&
+                                            whenQ
+                                        ) {
                                             setWhenQ("");
                                         }
                                     }}
