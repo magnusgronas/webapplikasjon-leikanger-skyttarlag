@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils/tw";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { useAutoHideOnScroll } from "@/lib/hooks/useAutoHideOnScroll";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
