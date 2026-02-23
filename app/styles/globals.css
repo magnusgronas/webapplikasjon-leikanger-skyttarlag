@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+    --font-noto-sans: "Noto Sans", sans-serif;
+    --font-jetbrains-mono: "JetBrains Mono", monospace;
     --background: #f0ede7;
     --foreground: #1c1c1e;
     --nav-bg: #e6e3dc;
