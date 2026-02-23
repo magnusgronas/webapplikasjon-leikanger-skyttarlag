@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils/tw";
 import { Button } from "@/components/ui/button";
 import { useAutoHideOnScroll } from "@/lib/hooks/useAutoHideOnScroll";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const Header = () => {
     const isMobile = useMediaQuery("(max-width: 767px)");
@@ -26,6 +27,7 @@ export const Header = () => {
                     <div className="text-sm">Ting og tang</div>
                 </div>
                 <div className={cn("flex items-center gap-4")}>
+                    <ThemeToggle />
                     <Button>Login</Button>
                 </div>
             </div>
