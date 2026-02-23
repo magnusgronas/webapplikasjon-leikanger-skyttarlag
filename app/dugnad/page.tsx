@@ -17,6 +17,7 @@ export default function Page() {
         totalReg,
         actsCount,
         meId,
+        meName,
         toggleReg,
         applyFilter,
     } = useDugnadState({ repo: staticDugnadRepo });
@@ -29,7 +30,7 @@ export default function Page() {
     };
 
     return (
-        <div className="-m-4 dug-bg p-3 text-[#2f3338] sm:p-4">
+        <div className="-mx-4 -mt-4 min-h-[calc(100%+2rem)] app-bg p-3 text-[#2f3338] sm:p-4">
             <div className="mx-auto w-full max-w-280 py-3 sm:py-4">
                 <div className="space-y-4 sm:space-y-5">
                     <div>
@@ -106,7 +107,12 @@ export default function Page() {
                         </div>
                     </div>
 
-                    <DugnadTable rows={filteredRows} meId={meId} onToggle={toggleReg} />
+                    <DugnadTable
+                        rows={filteredRows}
+                        meId={meId}
+                        meName={meName}
+                        onToggle={toggleReg}
+                    />
                 </div>
             </div>
         </div>

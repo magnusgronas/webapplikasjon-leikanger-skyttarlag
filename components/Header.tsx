@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/lib/utils/tw";
 import { Button } from "@/components/ui/Button";
 import { useAutoHideOnScroll } from "@/lib/hooks/useAutoHideOnScroll";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
+import { useAuth } from "@/lib/auth/auth-context";
 
 export const Header = () => {
     const isMobile = useMediaQuery("(max-width: 767px)");
@@ -11,6 +13,7 @@ export const Header = () => {
         enabled: isMobile,
         scrollTargetId: "app-main-scroll",
     });
+    const { loggedIn, loading } = useAuth();
 
     return (
         <header
@@ -26,7 +29,16 @@ export const Header = () => {
                     <div className="text-sm">Ting og tang</div>
                 </div>
                 <div className={cn("flex items-center gap-4")}>
-                    <Button>Login</Button>
+                    {!loading &&
+                        (loggedIn ? (
+                            <Link href="/profil">
+                                <Button>Profil</Button>
+                            </Link>
+                        ) : (
+                            <Link href="/logg-inn">
+                                <Button>Logg inn</Button>
+                            </Link>
+                        ))}
                 </div>
             </div>
         </header>

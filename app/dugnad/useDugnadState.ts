@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { isPerson, type Row } from "@/app/dugnad/data";
 import type { DugnadRepo } from "@/app/dugnad/repo";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
@@ -10,6 +10,16 @@ const MOBILE_QUERY = "(max-width: 767px)";
 interface UseDugnadStateArgs {
     repo: DugnadRepo;
 }
+
+interface ProfileName {
+    name: string;
+}
+
+const isProfileName = (value: unknown): value is ProfileName => {
+    if (typeof value !== "object" || value === null) return false;
+    const candidate = value as { name?: unknown };
+    return typeof candidate.name === "string" && candidate.name.trim().length > 0;
+};
 
 export const useDugnadState = ({ repo }: UseDugnadStateArgs) => {
     const [query, setQuery] = useState("");
@@ -21,6 +31,31 @@ export const useDugnadState = ({ repo }: UseDugnadStateArgs) => {
 
     const currUser = repo.currUser();
     const acts = repo.acts();
+    const [meName, setMeName] = useState(currUser.name);
+
+    useEffect(() => {
+        let mounted = true;
+
+        const loadProfileName = async () => {
+            try {
+                const res = await fetch("/api/profile");
+                if (!res.ok) return;
+
+                const data: unknown = await res.json();
+                if (mounted && isProfileName(data)) {
+                    setMeName(data.name.trim());
+                }
+            } catch {
+                // Keep fallback static name when profile is unavailable.
+            }
+        };
+
+        void loadProfileName();
+
+        return () => {
+            mounted = false;
+        };
+    }, []);
 
     const toggleReg = (actId: string) => {
         setRegs((prev) => {
@@ -83,6 +118,7 @@ export const useDugnadState = ({ repo }: UseDugnadStateArgs) => {
         totalReg,
         actsCount: acts.length,
         meId: currUser.id,
+        meName,
         toggleReg,
         applyFilter,
     };

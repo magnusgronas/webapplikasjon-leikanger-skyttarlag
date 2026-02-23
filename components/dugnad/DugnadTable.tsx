@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils/tw";
 interface DugnadTableProps {
     rows: Row[];
     meId: string;
+    meName: string;
     onToggle: (actId: string) => void;
 }
 
@@ -25,7 +26,7 @@ const REG_UI: Record<RegLevel, { chip: string; label: string }> = {
     },
 };
 
-export const DugnadTable = ({ rows, meId, onToggle }: DugnadTableProps) => {
+export const DugnadTable = ({ rows, meId, meName, onToggle }: DugnadTableProps) => {
     const [openId, setOpenId] = useState<string | null>(null);
 
     const toggleOpen = (actId: string) => {
@@ -105,7 +106,7 @@ export const DugnadTable = ({ rows, meId, onToggle }: DugnadTableProps) => {
                                                                             "font-medium text-[#46535d]",
                                                                     )}
                                                                 >
-                                                                    {p.id === meId ? "Deg" : p.name}
+                                                                    {p.id === meId ? meName : p.name}
                                                                 </span>
                                                             ))
                                                         ) : (

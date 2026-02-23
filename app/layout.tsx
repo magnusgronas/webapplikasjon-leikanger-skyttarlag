@@ -5,6 +5,7 @@ import "@/app/styles/globals.css";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
+import { Providers } from "@/components/Providers";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
-        <html lang="no">
+        <html lang="no" suppressHydrationWarning>
             <body
                 className={cn(
                     jetbrainsMono.variable,
@@ -33,21 +34,23 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     "font-sans antialiased flex h-screen overflow-hidden",
                 )}
             >
-                <Sidebar />
-                <div className={cn("flex flex-col flex-1 bg-nav")}>
-                    <Header />
-                    <main
-                        id="app-main-scroll"
-                        className={cn(
-                            "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
-                        )}
-                    >
-                        {children}
-                        <div className="-mx-4">
-                            <Footer />
-                        </div>
-                    </main>
-                </div>
+                <Providers>
+                    <Sidebar />
+                    <div className={cn("flex flex-col flex-1 bg-nav")}>
+                        <Header />
+                        <main
+                            id="app-main-scroll"
+                            className={cn(
+                                "flex flex-1 flex-col overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
+                            )}
+                        >
+                            <div className="flex-1">{children}</div>
+                            <div className="-mx-4 mt-auto">
+                                <Footer />
+                            </div>
+                        </main>
+                    </div>
+                </Providers>
             </body>
         </html>
     );

@@ -92,7 +92,7 @@ body {
         );
 }
 
-.dug-bg {
+.app-bg {
     color-scheme: light;
     background-color: #deecf8;
     background-image:
@@ -150,7 +150,7 @@ body {
 }
 
 @media (max-width: 767px) {
-    .dug-bg {
+    .app-bg {
         background-image:
             radial-gradient(
                 230px 110px at 12% 18%,
