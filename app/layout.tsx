@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
+import { ThemeProvider } from "next-themes";
 
 const notoSans = Noto_Sans({
     variable: "--font-noto-sans",
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
-        <html lang="no">
+        <html lang="no" suppressHydrationWarning>
             <body
                 className={cn(
                     jetbrainsMono.variable,
@@ -33,21 +34,28 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     "font-sans antialiased flex h-screen overflow-hidden",
                 )}
             >
-                <Sidebar />
-                <div className={cn("flex flex-col flex-1 bg-nav")}>
-                    <Header />
-                    <main
-                        id="app-main-scroll"
-                        className={cn(
-                            "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
-                        )}
-                    >
-                        {children}
-                        <div className="-mx-4">
-                            <Footer />
-                        </div>
-                    </main>
-                </div>
+                <ThemeProvider
+                    attribute="class"
+                    defaultTheme="system"
+                    enableSystem
+                    disableTransitionOnChange
+                >
+                    <Sidebar />
+                    <div className={cn("flex flex-col flex-1 bg-nav")}>
+                        <Header />
+                        <main
+                            id="app-main-scroll"
+                            className={cn(
+                                "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
+                            )}
+                        >
+                            {children}
+                            <div className="-mx-4">
+                                <Footer />
+                            </div>
+                        </main>
+                    </div>
+                </ThemeProvider>
             </body>
         </html>
     );
