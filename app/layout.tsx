@@ -34,19 +34,14 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     "font-sans antialiased flex h-screen overflow-hidden",
                 )}
             >
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="system"
-                    enableSystem
-                    disableTransitionOnChange
-                >
+                <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
                     <Sidebar />
-                    <div className={cn("flex flex-col flex-1 bg-nav")}>
+                    <div className={cn("flex flex-col flex-1 bg-sidebar")}>
                         <Header />
                         <main
                             id="app-main-scroll"
                             className={cn(
-                                "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
+                                "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 border-t md:rounded-tl-2xl md:border-l md:drop-shadow",
                             )}
                         >
                             {children}
