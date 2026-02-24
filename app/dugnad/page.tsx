@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { staticDugnadRepo } from "@/app/dugnad/repo";
 import { useDugnadState } from "@/app/dugnad/useDugnadState";
 import { DugnadTable } from "@/components/dugnad/DugnadTable";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/DugnadInput";
 
 export default function Page() {
     const {

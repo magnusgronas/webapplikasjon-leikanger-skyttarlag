@@ -6,6 +6,7 @@ import {
     SheetHeader,
     SheetTitle,
     SheetDescription,
+    SheetClose,
 } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import Link from "next/link";
@@ -25,9 +26,15 @@ export const MobileNav = () => {
                         <SheetDescription>Finn hva du leter etter</SheetDescription>
                     </SheetHeader>
                     <div className="flex flex-col pl-4">
-                        <Link href="/">Hjem</Link>
-                        <Link href="/dugnad">Dugnad</Link>
-                        <Link href="/dugnad/oppgaver">Dugnadsoppgaver</Link>
+                        <SheetClose asChild>
+                            <Link href="/">Hjem</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                            <Link href="/dugnad">Dugnad</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                            <Link href="/dugnad/oppgaver">Dugnadsoppgaver</Link>
+                        </SheetClose>
                     </div>
                 </SheetContent>
             </Sheet>
