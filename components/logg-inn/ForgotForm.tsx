@@ -3,7 +3,7 @@
 import { statusMsg } from "@/app/logg-inn/data";
 import { AuthButton } from "@/components/logg-inn/AuthButton";
 import { AuthError } from "@/components/logg-inn/AuthError";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/DugnadInput";
 
 interface ForgotFormProps {
     email: string;

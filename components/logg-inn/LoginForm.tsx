@@ -2,7 +2,7 @@
 
 import { AuthButton } from "@/components/logg-inn/AuthButton";
 import { AuthError } from "@/components/logg-inn/AuthError";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/DugnadInput";
 
 const inputCls =
     "mt-1 w-full border-[#bfd1e2] bg-white/60 text-[#2f3338] placeholder:text-[#7f8d99] focus:border-[#a9bfd4]";

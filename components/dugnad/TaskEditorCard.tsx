@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/DugnadInput";
 
 interface TaskEditorCardProps {
     heading: string;
