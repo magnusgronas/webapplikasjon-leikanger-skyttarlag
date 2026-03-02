@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { Providers } from "@/components/Providers";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const notoSans = Noto_Sans({
     variable: "--font-noto-sans",
@@ -34,23 +35,25 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     "font-sans antialiased flex h-screen overflow-hidden",
                 )}
             >
-                <Providers>
-                    <Sidebar />
-                    <div className={cn("flex flex-col flex-1 bg-nav")}>
-                        <Header />
-                        <main
-                            id="app-main-scroll"
-                            className={cn(
-                                "flex flex-1 flex-col overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
-                            )}
-                        >
-                            <div className="flex-1">{children}</div>
-                            <div className="-mx-4 mt-auto">
-                                <Footer />
-                            </div>
-                        </main>
-                    </div>
-                </Providers>
+                <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+                    <Providers>
+                        <Sidebar />
+                        <div className={cn("flex flex-col flex-1 bg-nav")}>
+                            <Header />
+                            <main
+                                id="app-main-scroll"
+                                className={cn(
+                                    "flex flex-1 flex-col overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
+                                )}
+                            >
+                                <div className="flex-1">{children}</div>
+                                <div className="-mx-4 mt-auto">
+                                    <Footer />
+                                </div>
+                            </main>
+                        </div>
+                    </Providers>
+                </ThemeProvider>
             </body>
         </html>
     );
