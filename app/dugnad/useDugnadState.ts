@@ -1,89 +1,315 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { isPerson, type Row } from "@/app/dugnad/data";
-import type { DugnadRepo } from "@/app/dugnad/repo";
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { VolunteerTasksPayload } from "@/app/dugnad/data";
+import type { TaskMutationInput } from "@/lib/dugnad/task-mutation";
 
-const MOBILE_QUERY = "(max-width: 767px)";
+const EMPTY_PAYLOAD: VolunteerTasksPayload = {
+    currentMember: { id: "", name: "Deg", isAdmin: false },
+    rows: [],
+};
 
-interface UseDugnadStateArgs {
-    repo: DugnadRepo;
-}
+const isVolunteerTasksPayload = (value: unknown): value is VolunteerTasksPayload => {
+    if (typeof value !== "object" || value === null) return false;
+    const candidate = value as Partial<VolunteerTasksPayload>;
+    return Boolean(candidate.currentMember && Array.isArray(candidate.rows));
+};
 
-export const useDugnadState = ({ repo }: UseDugnadStateArgs) => {
+const SERVER_ERROR_MESSAGES = new Map<string, string>([
+    ["task_full", "Oppgaven er full."],
+    ["task_completed", "Oppgaven er allerede utført."],
+    ["task_not_found", "Fant ikke oppgaven."],
+    ["not_authenticated", "Du er ikke logget inn."],
+    ["admin_required", "Bare administrator kan endre dugnadoppgaver."],
+    ["invalid_title", "Oppgavenavn må ha minst 2 tegn."],
+    ["invalid_description", "Beskrivelse må ha minst 2 tegn."],
+    ["invalid_deadline", "Ugyldig fristdato."],
+    ["invalid_workload", "Arbeidsmengde må være et heltall på 0 eller mer."],
+    ["invalid_max_participants", "Maks antall må være et heltall større enn 0."],
+    ["task_update_failed", "Kunne ikke oppdatere oppgaven."],
+    ["task_delete_failed", "Kunne ikke slette oppgaven."],
+]);
+
+const getServerErrorMessage = (errorCode: string | undefined, fallback: string): string => {
+    if (!errorCode) return fallback;
+    return SERVER_ERROR_MESSAGES.get(errorCode) ?? fallback;
+};
+
+export const useDugnadState = () => {
     const [query, setQuery] = useState("");
-    const [whenQ, setWhenQ] = useState("");
-    const [qFilter, setQFilter] = useState("");
-    const [whenFilter, setWhenFilter] = useState("");
-    const [regs, setRegs] = useState(() => repo.regs());
-    const isMobile = useMediaQuery(MOBILE_QUERY);
+    const [deadlineQuery, setDeadlineQuery] = useState("");
+    const [payload, setPayload] = useState<VolunteerTasksPayload>(EMPTY_PAYLOAD);
+    const [loading, setLoading] = useState(true);
+    const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+    const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
+    const [adminActionTaskId, setAdminActionTaskId] = useState<string | null>(null);
+    const [creatingTask, setCreatingTask] = useState(false);
+    const [authError, setAuthError] = useState(false);
+    const [loadError, setLoadError] = useState("");
 
-    const currUser = repo.currUser();
-    const acts = repo.acts();
+    const applyOptimisticToggle = useCallback((taskId: string, status: "added" | "removed") => {
+        setPayload((prev) => {
+            const nextRows = prev.rows.map((row) => {
+                if (row.task.id !== taskId) return row;
 
-    const toggleReg = (actId: string) => {
-        setRegs((prev) => {
-            const next = new Map(prev);
-            const cur = next.get(actId) ?? [];
-            const isReg = cur.includes(currUser.id);
+                const memberId = prev.currentMember.id;
+                const memberName = prev.currentMember.name;
 
-            next.set(actId, isReg ? cur.filter((id) => id !== currUser.id) : [...cur, currUser.id]);
+                const nextMembers =
+                    status === "added"
+                        ? row.members.some((member) => member.id === memberId)
+                            ? row.members
+                            : [...row.members, { id: memberId, name: memberName }]
+                        : row.members.filter((member) => member.id !== memberId);
 
-            return next;
+                return {
+                    ...row,
+                    members: nextMembers,
+                    registrationsCount: nextMembers.length,
+                    isRegistered: status === "added",
+                };
+            });
+
+            return {
+                ...prev,
+                rows: nextRows,
+            };
         });
+    }, []);
+
+    const handleFailedResponse = useCallback(
+        async (
+            response: Response,
+            fallbackMessage: string,
+            options?: { clearPayloadOnAuthError?: boolean },
+        ): Promise<boolean> => {
+            if (response.status === 401) {
+                setAuthError(true);
+                if (options?.clearPayloadOnAuthError) {
+                    setPayload(EMPTY_PAYLOAD);
+                }
+
+                return true;
+            }
+
+            if (response.ok) {
+                return false;
+            }
+
+            const body = (await response.json().catch(() => null)) as { error?: string } | null;
+            setLoadError(getServerErrorMessage(body?.error, fallbackMessage));
+            return true;
+        },
+        [],
+    );
+
+    const refresh = useCallback(
+        async (options?: { silent?: boolean }) => {
+            if (!options?.silent) {
+                setLoading(true);
+            }
+            setLoadError("");
+            setAuthError(false);
+
+            try {
+                const response = await fetch("/api/dugnad/tasks", { cache: "no-store" });
+
+                const failed = await handleFailedResponse(
+                    response,
+                    "Kunne ikke laste dugnadoppgaver.",
+                    { clearPayloadOnAuthError: true },
+                );
+
+                if (failed) {
+                    return;
+                }
+
+                const data: unknown = await response.json();
+                if (!isVolunteerTasksPayload(data)) {
+                    setLoadError("Ugyldig svar fra server.");
+                    return;
+                }
+
+                setPayload(data);
+            } catch {
+                setLoadError("Nettverksfeil ved henting av dugnadoppgaver.");
+            } finally {
+                if (!options?.silent) {
+                    setLoading(false);
+                }
+
+                setHasLoadedOnce(true);
+            }
+        },
+        [handleFailedResponse],
+    );
+
+    useEffect(() => {
+        void refresh();
+    }, [refresh]);
+
+    const toggleRegistration = async (taskId: string) => {
+        setLoadError("");
+        setPendingTaskId(taskId);
+
+        try {
+            const response = await fetch(`/api/dugnad/tasks/${taskId}/toggle`, { method: "POST" });
+
+            const failed = await handleFailedResponse(response, "Kunne ikke oppdatere påmelding.");
+            if (failed) {
+                return;
+            }
+
+            const body = (await response.json().catch(() => null)) as { status?: string } | null;
+            if (body?.status === "added" || body?.status === "removed") {
+                applyOptimisticToggle(taskId, body.status);
+            }
+
+            void refresh({ silent: true });
+        } catch {
+            setLoadError("Nettverksfeil ved oppdatering av påmelding.");
+        } finally {
+            setPendingTaskId(null);
+        }
     };
 
-    const rows: Row[] = useMemo(
-        () =>
-            acts.map((act) => {
-                const ids = regs.get(act.id) ?? [];
-                const people = ids.map((id) => repo.personById(id)).filter(isPerson);
-                const regCnt = people.length;
-                const isReg = ids.includes(currUser.id);
+    const createTask = async (input: TaskMutationInput): Promise<boolean> => {
+        setLoadError("");
+        setCreatingTask(true);
 
-                return { act, people, regCnt, isReg };
-            }),
-        [acts, currUser.id, regs, repo],
-    );
+        try {
+            const response = await fetch("/api/dugnad/tasks", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(input),
+            });
+
+            const failed = await handleFailedResponse(response, "Kunne ikke opprette oppgave.");
+            if (failed) {
+                return false;
+            }
+
+            await refresh({ silent: true });
+            return true;
+        } catch {
+            setLoadError("Nettverksfeil ved oppretting av oppgave.");
+            return false;
+        } finally {
+            setCreatingTask(false);
+        }
+    };
+
+    const updateTask = async (taskId: string, input: TaskMutationInput): Promise<boolean> => {
+        setLoadError("");
+        setAdminActionTaskId(taskId);
+
+        try {
+            const response = await fetch(`/api/dugnad/tasks/${taskId}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(input),
+            });
+
+            const failed = await handleFailedResponse(response, "Kunne ikke oppdatere oppgave.");
+            if (failed) {
+                return false;
+            }
+
+            await refresh({ silent: true });
+            return true;
+        } catch {
+            setLoadError("Nettverksfeil ved oppdatering av oppgave.");
+            return false;
+        } finally {
+            setAdminActionTaskId(null);
+        }
+    };
+
+    const deleteTask = async (taskId: string): Promise<boolean> => {
+        setLoadError("");
+        setAdminActionTaskId(taskId);
+
+        try {
+            const response = await fetch(`/api/dugnad/tasks/${taskId}`, {
+                method: "DELETE",
+            });
+
+            const failed = await handleFailedResponse(response, "Kunne ikke slette oppgave.");
+            if (failed) {
+                return false;
+            }
+
+            await refresh({ silent: true });
+            return true;
+        } catch {
+            setLoadError("Nettverksfeil ved sletting av oppgave.");
+            return false;
+        } finally {
+            setAdminActionTaskId(null);
+        }
+    };
+
+    const initialLoading = loading && !hasLoadedOnce;
+    const refreshing = pendingTaskId !== null || adminActionTaskId !== null;
+
+    const rows = payload.rows;
+    const currentMember = payload.currentMember;
 
     const filteredRows = useMemo(
         () =>
-            rows.filter(({ act, people }) => {
-                const q = (isMobile ? query : qFilter).trim().toLowerCase();
-                const when = isMobile ? whenQ : whenFilter;
+            rows.filter(({ task, members }) => {
+                const textFilter = query.trim().toLowerCase();
+                const dateFilter = deadlineQuery;
 
-                const matchesQuery =
-                    act.name.toLowerCase().includes(q) ||
-                    act.description.toLowerCase().includes(q) ||
-                    people.some((p) => p.name.toLowerCase().includes(q));
-                const matchesWhen = when === "" || act.date === when;
+                const matchesText =
+                    task.name.toLowerCase().includes(textFilter) ||
+                    task.description.toLowerCase().includes(textFilter) ||
+                    members.some((member) => member.name.toLowerCase().includes(textFilter));
 
-                return matchesQuery && matchesWhen;
+                const matchesDate = dateFilter === "" || task.deadline === dateFilter;
+
+                return matchesText && matchesDate;
             }),
-        [isMobile, qFilter, query, rows, whenFilter, whenQ],
+        [deadlineQuery, query, rows],
     );
 
-    const myRegCnt = useMemo(() => rows.filter((r) => r.isReg).length, [rows]);
-    const totalReg = useMemo(() => rows.reduce((sum, row) => sum + row.regCnt, 0), [rows]);
+    const myRegistrationCount = useMemo(
+        () => rows.filter((row) => row.isRegistered).length,
+        [rows],
+    );
 
-    const applyFilter = () => {
-        setQFilter(query);
-        setWhenFilter(whenQ);
-    };
+    const totalRegistrations = useMemo(
+        () => rows.reduce((sum, row) => sum + row.registrationsCount, 0),
+        [rows],
+    );
 
     return {
         query,
         setQuery,
-        whenQ,
-        setWhenQ,
-        isMobile,
+        deadlineQuery,
+        setDeadlineQuery,
         filteredRows,
-        myRegCnt,
-        totalReg,
-        actsCount: acts.length,
-        meId: currUser.id,
-        toggleReg,
-        applyFilter,
+        loading: initialLoading,
+        refreshing,
+        pendingTaskId,
+        adminActionTaskId,
+        authError,
+        loadError,
+        myRegistrationCount,
+        totalRegistrations,
+        taskCount: rows.length,
+        currentMemberId: currentMember.id,
+        currentMemberName: currentMember.name,
+        isAdmin: currentMember.isAdmin,
+        toggleRegistration,
+        createTask,
+        updateTask,
+        deleteTask,
+        creatingTask,
+        refresh,
     };
 };

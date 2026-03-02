@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+    --font-noto-sans: "Noto Sans", sans-serif;
+    --font-jetbrains-mono: "JetBrains Mono", monospace;
     --nav-bg: #e6e3dc;
     --nav-foreground: #1c1c1e;
     --surface: #ffffff;
@@ -102,6 +104,18 @@
     --radius-4xl: calc(var(--radius) + 16px);
 }
 
+@keyframes dugnad-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .font-title {
     font-family: var(--font-noto-sans), sans-serif;
     font-weight: 600;
@@ -139,7 +153,7 @@
         );
 }
 
-.dug-bg {
+.app-bg {
     color-scheme: light;
     background-color: #deecf8;
     background-image:
@@ -197,7 +211,7 @@
 }
 
 @media (max-width: 767px) {
-    .dug-bg {
+    .app-bg {
         background-image:
             radial-gradient(
                 230px 110px at 12% 18%,

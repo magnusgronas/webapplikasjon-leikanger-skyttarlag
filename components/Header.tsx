@@ -1,11 +1,12 @@
 "use client";
 
-import { cn } from "@/lib/utils/tw";
+import Link from "next/link";
+import { MobileNav } from "@/components/MobileNav";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth/auth-context";
 import { useAutoHideOnScroll } from "@/lib/hooks/useAutoHideOnScroll";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { MobileNav } from "@/components/MobileNav";
+import { cn } from "@/lib/utils/tw";
 
 export const Header = () => {
     const isMobile = useMediaQuery("(max-width: 767px)");
@@ -13,27 +14,46 @@ export const Header = () => {
         enabled: isMobile,
         scrollTargetId: "app-main-scroll",
     });
+    const { loggedIn, loading } = useAuth();
 
     return (
         <header
             className={cn(
-                "overflow-hidden bg-sidebar transition-[max-height,opacity,transform] duration-200 md:max-h-16",
+                "overflow-hidden bg-nav transition-[max-height,opacity,transform] duration-200 md:max-h-16",
                 isMobile && isHidden
-                    ? "max-h-0 -translate-y-1 opacity-0 pointer-events-none"
+                    ? "pointer-events-none max-h-0 -translate-y-1 opacity-0"
                     : "max-h-14 translate-y-0 opacity-100",
             )}
         >
             <div className={cn("flex h-14 items-center justify-between px-4 sm:px-8 md:h-16")}>
-                <MobileNav />
                 {isMobile ? (
-                    <div className="text-lg">Leikanger Skyttarlag</div>
+                    <>
+                        <MobileNav />
+                        <div className="text-base font-medium">Leikanger Skytterlag</div>
+                        {!loading &&
+                            (loggedIn ? (
+                                <Link href="/profil">
+                                    <Button size="sm">Profil</Button>
+                                </Link>
+                            ) : (
+                                <Link href="/logg-inn">
+                                    <Button size="sm">Logg inn</Button>
+                                </Link>
+                            ))}
+                    </>
                 ) : (
                     <>
                         <div className="text-sm">Ting og tang</div>
-                        <div className={cn("flex items-center gap-4")}>
-                            <ThemeToggle />
-                            <Button>Login</Button>
-                        </div>
+                        {!loading &&
+                            (loggedIn ? (
+                                <Link href="/profil">
+                                    <Button>Profil</Button>
+                                </Link>
+                            ) : (
+                                <Link href="/logg-inn">
+                                    <Button>Logg inn</Button>
+                                </Link>
+                            ))}
                     </>
                 )}
             </div>

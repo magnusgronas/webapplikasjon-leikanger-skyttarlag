@@ -5,9 +5,9 @@ import "@/app/styles/globals.css";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
+import { Providers } from "@/components/Providers";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
-import { ThemeProvider } from "next-themes";
 
 const notoSans = Noto_Sans({
     variable: "--font-noto-sans",
@@ -34,23 +34,23 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     "font-sans antialiased flex h-screen overflow-hidden",
                 )}
             >
-                <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+                <Providers>
                     <Sidebar />
-                    <div className={cn("flex flex-col flex-1 bg-sidebar")}>
+                    <div className={cn("flex flex-col flex-1 bg-nav")}>
                         <Header />
                         <main
                             id="app-main-scroll"
                             className={cn(
-                                "flex-1 overflow-auto bg-background px-4 pb-0 pt-4 border-t md:rounded-tl-2xl md:border-l md:drop-shadow",
+                                "flex flex-1 flex-col overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
                             )}
                         >
-                            {children}
-                            <div className="-mx-4">
+                            <div className="flex-1">{children}</div>
+                            <div className="-mx-4 mt-auto">
                                 <Footer />
                             </div>
                         </main>
                     </div>
-                </ThemeProvider>
+                </Providers>
             </body>
         </html>
     );
