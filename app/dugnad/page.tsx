@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useDugnadState } from "@/app/dugnad/useDugnadState";
 import { DugnadTable } from "@/components/dugnad/DugnadTable";
 import { TaskEditorCard } from "@/components/dugnad/TaskEditorCard";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/DugnadInput";
 import { useTaskEditorState } from "./useTaskEditorState";
 
 export default function Page() {
