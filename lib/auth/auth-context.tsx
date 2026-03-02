@@ -8,7 +8,11 @@ interface AuthState {
     logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthState>({ loggedIn: false, loading: true, logout: async () => {} });
+const AuthContext = createContext<AuthState>({
+    loggedIn: false,
+    loading: true,
+    logout: async () => {},
+});
 
 export const useAuth = () => useContext(AuthContext);
 
@@ -17,8 +21,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch("/api/profile")
-            .then((res) => setLoggedIn(res.ok))
+        fetch("/api/auth/session")
+            .then(async (res) => {
+                if (!res.ok) {
+                    setLoggedIn(false);
+                    return;
+                }
+
+                const data = (await res.json()) as { loggedIn?: boolean };
+                setLoggedIn(Boolean(data.loggedIn));
+            })
             .catch(() => setLoggedIn(false))
             .finally(() => setLoading(false));
     }, []);
@@ -29,9 +41,5 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         window.location.href = "/";
     };
 
-    return (
-        <AuthContext value={{ loggedIn, loading, logout }}>
-            {children}
-        </AuthContext>
-    );
+    return <AuthContext value={{ loggedIn, loading, logout }}>{children}</AuthContext>;
 };

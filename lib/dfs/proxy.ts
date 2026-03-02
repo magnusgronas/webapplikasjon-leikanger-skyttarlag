@@ -10,9 +10,7 @@ export const proxyPost = async (
     const resp = NextResponse.json(data);
 
     const cookies = extractSetCookies(res);
-    console.warn(`[dfs-proxy] ${path} → ${cookies.length} cookies`);
     for (const cookie of cookies) {
-        console.warn(`[dfs-proxy] Set-Cookie: ${cookie}`);
         resp.headers.append("Set-Cookie", cookie);
     }
 

@@ -1,6 +1,3 @@
-import { proxyPost } from "@/lib/dfs/proxy";
+import { handleVerifyOtpRequest } from "@/lib/auth/dfs-auth-routes";
 
-export async function POST(req: Request) {
-    const { email, password, oneTimePassword } = (await req.json()) as Record<string, string>;
-    return proxyPost("/Auth/VerifyOtp", { username: email, password, oneTimePassword });
-}
+export const POST = handleVerifyOtpRequest;

@@ -57,6 +57,18 @@ body {
     color: var(--foreground);
 }
 
+@keyframes dugnad-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .font-title {
     font-family: var(--font-noto-sans), sans-serif;
     font-weight: 600;

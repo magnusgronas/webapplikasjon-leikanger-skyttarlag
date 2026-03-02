@@ -48,5 +48,4 @@ const STATUS_MESSAGES = new Map<string, string>([
     ["PASSWORD_SENT", "Nytt passord er sendt på e-post"],
 ]);
 
-export const statusMsg = (status: string): string =>
-    STATUS_MESSAGES.get(status) ?? "Noe gikk galt";
+export const statusMsg = (status: string): string => STATUS_MESSAGES.get(status) ?? "Noe gikk galt";

@@ -31,9 +31,7 @@ export const ForgotForm = ({
         }}
         className="space-y-4"
     >
-        <p className="text-sm text-[#5f6973]">
-            Skriv inn e-posten din, så sender vi nytt passord.
-        </p>
+        <p className="text-sm text-[#5f6973]">Skriv inn e-posten din, så sender vi nytt passord.</p>
 
         <div>
             <label className="text-[11px] font-medium text-[#66707a]">E-post</label>
@@ -50,9 +48,7 @@ export const ForgotForm = ({
 
         <AuthError error={error} />
 
-        {info === "PASSWORD_SENT" && (
-            <p className="text-sm text-[#60705f]">{statusMsg(info)}</p>
-        )}
+        {info === "PASSWORD_SENT" && <p className="text-sm text-[#60705f]">{statusMsg(info)}</p>}
 
         <AuthButton
             label="Send nytt passord"

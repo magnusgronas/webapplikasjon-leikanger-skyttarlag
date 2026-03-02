@@ -6,9 +6,12 @@ export interface MemberCard {
     memberType: string;
     dob: string;
     address: string;
+    isAdmin: boolean;
 }
 
-export const CARD_FIELDS: { key: keyof MemberCard; label: string }[] = [
+type MemberCardFieldKey = Exclude<keyof MemberCard, "isAdmin">;
+
+export const CARD_FIELDS: { key: MemberCardFieldKey; label: string }[] = [
     { key: "skytterId", label: "Skytter-ID" },
     { key: "name", label: "Navn" },
     { key: "club", label: "Skytterlag" },

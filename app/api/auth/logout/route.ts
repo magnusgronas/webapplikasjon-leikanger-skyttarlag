@@ -1,16 +1,23 @@
 import { NextResponse } from "next/server";
+import { clearSessionCookie, getDeviceId, getSessionUserId } from "@/lib/auth/session";
 import { dfs, forwardCookies, extractSetCookies } from "@/lib/dfs/client";
+import { deleteStoredDfsSession } from "@/lib/dfs/stored-session";
 
 const COOKIES_TO_CLEAR = [
     ".EPiServerLogin",
     "ASP.NET_SessionId",
-    "BrowserId",
     ".ASPXAUTH",
     ".ASPXROLES",
 ] as const;
 
 export async function POST(req: Request) {
     const resp = NextResponse.json({ ok: true });
+
+    const authUserId = getSessionUserId(req);
+    const deviceId = getDeviceId(req);
+    if (authUserId && deviceId) {
+        await deleteStoredDfsSession(authUserId, deviceId);
+    }
 
     try {
         const res = await dfs("/Auth/Logout", {
@@ -35,6 +42,8 @@ export async function POST(req: Request) {
             httpOnly: true,
         });
     }
+
+    clearSessionCookie(resp);
 
     return resp;
 }

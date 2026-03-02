@@ -1,6 +1,8 @@
 import type { MemberCard } from "@/app/profil/data";
 
-const FIELD_MAP = new Map<string, keyof MemberCard>([
+type ProfileCardFieldKey = Exclude<keyof MemberCard, "isAdmin">;
+
+const FIELD_MAP = new Map<string, ProfileCardFieldKey>([
     ["Skytter-ID:", "skytterId"],
     ["Skytterlag:", "club"],
     ["Klasse:", "klasse"],
@@ -30,6 +32,8 @@ export const parseMemberCard = (html: string): MemberCard | null => {
     if (card.memberType) {
         card.memberType = card.memberType.replace(/^Medlem\s*/i, "").replace(/\.\s*$/, "");
     }
+
+    card.isAdmin = false;
 
     if (!card.skytterId) return null;
     return card as MemberCard;

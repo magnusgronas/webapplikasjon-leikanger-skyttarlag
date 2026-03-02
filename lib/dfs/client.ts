@@ -1,5 +1,15 @@
 const DFS_BASE = "https://mittdfs.no";
 
+const DFS_COOKIE_NAMES = [
+    ".EPiServerLogin",
+    "ASP.NET_SessionId",
+    "BrowserId",
+    ".ASPXAUTH",
+    ".ASPXROLES",
+] as const;
+
+const DFS_COOKIE_SET = new Set<string>(DFS_COOKIE_NAMES);
+
 interface FetchOpts {
     method?: "GET" | "POST";
     body?: Record<string, string>;
@@ -32,10 +42,30 @@ const rewriteCookie = (cookie: string): string =>
         .map((part) => part.trim())
         .filter((part) => {
             const lower = part.toLowerCase();
-            return !lower.startsWith("domain=") && !lower.startsWith("samesite=") && lower !== "secure";
+            return (
+                !lower.startsWith("domain=") && !lower.startsWith("samesite=") && lower !== "secure"
+            );
         })
         .join("; ");
 
 export const forwardCookies = (req: Request): string => {
-    return req.headers.get("cookie") ?? "";
+    const cookieHeader = req.headers.get("cookie") ?? "";
+    if (!cookieHeader) return "";
+
+    const allowed: string[] = [];
+
+    for (const entry of cookieHeader.split(";")) {
+        const trimmed = entry.trim();
+        if (!trimmed) continue;
+
+        const separator = trimmed.indexOf("=");
+        if (separator <= 0) continue;
+
+        const name = trimmed.slice(0, separator).trim();
+        if (!DFS_COOKIE_SET.has(name)) continue;
+
+        allowed.push(trimmed);
+    }
+
+    return allowed.join("; ");
 };
