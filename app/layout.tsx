@@ -43,7 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                             <main
                                 id="app-main-scroll"
                                 className={cn(
-                                    "flex flex-1 flex-col overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl",
+                                    "flex flex-1 flex-col overflow-auto bg-background px-4 pb-0 pt-4 md:rounded-tl-2xl md:border-t md:border-l",
                                 )}
                             >
                                 <div className="flex-1">{children}</div>
