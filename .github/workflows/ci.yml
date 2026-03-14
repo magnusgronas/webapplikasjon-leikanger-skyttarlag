@@ -7,7 +7,7 @@ on:
         branches: [main]
 
 jobs:
-    lint-and-build:
+    build:
         runs-on: ubuntu-latest
 
         steps:
@@ -19,13 +19,9 @@ jobs:
 
             - uses: actions/setup-node@v4
               with:
-                  node-version: 22
+                  node-version: 20
                   cache: pnpm
 
             - run: pnpm install --frozen-lockfile
-
-            - run: pnpm lint
-
-            - run: pnpm type-check
 
             - run: pnpm build

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { upsertAuthIdentity } from "@/lib/auth/identity";
-import { ensureDeviceId, setDeviceCookie, setSessionCookie } from "@/lib/auth/session";
+import {
+    syncMemberFromDfsSetCookies,
+    syncMemberFromStoredDfsCookies,
+} from "@/lib/auth/member-sync";
+import { ensureDeviceId, getDeviceId, setDeviceCookie, setSessionCookie } from "@/lib/auth/session";
 import { signInLocalAuth, syncLocalAuthFromDfsLogin } from "@/lib/auth/supabase-auth";
 import { dfs, extractSetCookies, forwardCookies } from "@/lib/dfs/client";
 import {
@@ -103,6 +107,7 @@ const finalizeFromDfs = async (
     }
 
     await upsertAuthIdentity(synced.userId, email);
+    await syncMemberFromDfsSetCookies({ authUserId: synced.userId, email, setCookies });
     setSessionCookie(response, synced.userId);
     await saveStoredDfsSession(synced.userId, deviceId, setCookies);
 
@@ -137,8 +142,52 @@ const fallbackToLocal = async (
     }
 
     if (storedDfsCookies) {
+        await syncMemberFromStoredDfsCookies({
+            authUserId: signedIn.userId,
+            email,
+            cookies: storedDfsCookies,
+        });
         applyStoredDfsCookies(response, storedDfsCookies);
     }
+
+    return response;
+};
+
+const tryTrustedDeviceLogin = async (
+    req: Request,
+    email: string,
+    password: string,
+): Promise<NextResponse | null> => {
+    const deviceId = getDeviceId(req);
+    if (!deviceId) {
+        return null;
+    }
+
+    const signedIn = await signInLocalAuth(email, password);
+    if (!signedIn) {
+        return null;
+    }
+
+    const storedDfsCookies = await getStoredDfsSession(signedIn.userId, deviceId);
+    if (!storedDfsCookies) {
+        return null;
+    }
+
+    await upsertAuthIdentity(signedIn.userId, email);
+    await syncMemberFromStoredDfsCookies({
+        authUserId: signedIn.userId,
+        email,
+        cookies: storedDfsCookies,
+    });
+
+    const response = NextResponse.json({
+        status: "SUCCESSFULLY_LOGGED_IN",
+        authSource: "trusted_device",
+        dfsSessionActive: true,
+    });
+
+    setSessionCookie(response, signedIn.userId);
+    applyStoredDfsCookies(response, storedDfsCookies);
 
     return response;
 };
@@ -171,10 +220,21 @@ const completeAuth = async ({
     }
 };
 
+/**
+ * Handles the initial DFS login attempt.
+ *
+ * @param req Request body with email and password.
+ * @returns Login status from the trusted-device, DFS, or local fallback flow.
+ */
 export async function handleLoginRequest(req: Request) {
     const parsed = parseEmailPassword(await req.json());
     if (!parsed) {
         return NextResponse.json({ status: "WRONG_USERNAME_OR_PASSWORD" });
+    }
+
+    const trustedDeviceResponse = await tryTrustedDeviceLogin(req, parsed.email, parsed.password);
+    if (trustedDeviceResponse) {
+        return trustedDeviceResponse;
     }
 
     return completeAuth({
@@ -190,6 +250,12 @@ export async function handleLoginRequest(req: Request) {
     });
 }
 
+/**
+ * Verifies a DFS one-time password and finalizes sign-in.
+ *
+ * @param req Request body with email, password, and one-time password.
+ * @returns Login status after OTP verification or local fallback.
+ */
 export async function handleVerifyOtpRequest(req: Request) {
     const parsed = parseVerifyCredentials(await req.json());
     if (!parsed) {

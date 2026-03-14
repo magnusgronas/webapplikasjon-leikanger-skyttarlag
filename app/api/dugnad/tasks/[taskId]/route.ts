@@ -73,6 +73,13 @@ const requireAdminTask = async (req: Request, ctx: { params: Promise<{ taskId: s
     return { ok: true as const, taskId };
 };
 
+/**
+ * Updates one dugnad task for the current member's club.
+ *
+ * @param req Incoming request with the app session cookie and task payload.
+ * @param ctx Route params containing the task id.
+ * @returns Update status, or an auth, validation, or persistence error response.
+ */
 export async function PATCH(req: Request, ctx: { params: Promise<{ taskId: string }> }) {
     const task = await requireAdminTask(req, ctx);
     if (!task.ok) {
@@ -103,6 +110,13 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ taskId: strin
     return json(req, { status: "updated" });
 }
 
+/**
+ * Deletes one dugnad task for the current member's club.
+ *
+ * @param req Incoming request with the app session cookie.
+ * @param ctx Route params containing the task id.
+ * @returns Delete status, or an auth or persistence error response.
+ */
 export async function DELETE(req: Request, ctx: { params: Promise<{ taskId: string }> }) {
     const task = await requireAdminTask(req, ctx);
     if (!task.ok) {

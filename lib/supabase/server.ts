@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+/**
+ * Creates a Supabase server client bound to the current request cookies.
+ *
+ * @returns Server-side Supabase client.
+ */
 export const createClient = async () => {
     const cookieStore = await cookies();
 

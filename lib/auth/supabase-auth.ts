@@ -52,6 +52,13 @@ const findAuthUserByEmail = async (
     return null;
 };
 
+/**
+ * Signs in with Supabase email/password auth.
+ *
+ * @param email Login email.
+ * @param password Login password.
+ * @returns Auth user id if the credentials are valid, or `null` otherwise.
+ */
 export const signInLocalAuth = async (
     email: string,
     password: string,
@@ -69,6 +76,13 @@ export const signInLocalAuth = async (
     return { userId: result.data.user.id };
 };
 
+/**
+ * Creates or updates the matching Supabase auth user after a DFS login.
+ *
+ * @param email Login email.
+ * @param password Login password mirrored into Supabase auth.
+ * @returns Auth user id if sign-in or sync succeeds, or `null` otherwise.
+ */
 export const syncLocalAuthFromDfsLogin = async (
     email: string,
     password: string,

@@ -1,24 +1,7 @@
 import { NextResponse } from "next/server";
-import type { MemberCard } from "@/app/profil/data";
-import { getAuthIdentity, linkAuthIdentityToMember } from "@/lib/auth/identity";
-import { applyRollingSession, getDeviceId, getSessionUserId } from "@/lib/auth/session";
-import { dfs, forwardCookies } from "@/lib/dfs/client";
-import { parseMemberCard } from "@/lib/dfs/parse-member-card";
-import { applyStoredDfsCookies, getStoredDfsSession } from "@/lib/dfs/stored-session";
+import { getAuthIdentity } from "@/lib/auth/identity";
+import { applyRollingSession, getSessionUserId } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const DFS_COOKIE_ORDER = [
-    ".EPiServerLogin",
-    "ASP.NET_SessionId",
-    "BrowserId",
-    ".ASPXAUTH",
-    ".ASPXROLES",
-] as const;
-
-const buildDfsCookieHeader = (cookies: Record<string, string>): string =>
-    DFS_COOKIE_ORDER.filter((name) => cookies[name])
-        .map((name) => `${name}=${cookies[name]}`)
-        .join("; ");
 
 interface LocalMemberRecord {
     id: string;
@@ -47,14 +30,6 @@ const readClubName = (club: LocalMemberRecord["shooting_club"]): string | null =
     return club.name ?? null;
 };
 
-const parseNorwegianDateToIso = (value: string): string | null => {
-    const match = value.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-    if (!match) return null;
-
-    const [, day, month, year] = match;
-    return `${year}-${month}-${day}`;
-};
-
 const formatIsoDateToNorwegian = (value: string | null): string => {
     if (!value) return "-";
 
@@ -65,33 +40,12 @@ const formatIsoDateToNorwegian = (value: string | null): string => {
     return `${day}.${month}.${year}`;
 };
 
-const syncMemberProfileFromCard = async (card: MemberCard) => {
-    const adminClient = createAdminClient();
-
-    const payload: {
-        name: string;
-        klasse: string | null;
-        member_type: string | null;
-        address: string | null;
-        dob?: string;
-    } = {
-        name: card.name,
-        klasse: card.klasse || null,
-        member_type: card.memberType || null,
-        address: card.address || null,
-    };
-
-    const dobIso = parseNorwegianDateToIso(card.dob);
-    if (dobIso) {
-        payload.dob = dobIso;
-    }
-
-    await adminClient.from("member").update(payload).eq("id", card.skytterId);
-};
+const buildNotAuthenticatedResponse = (req: Request) =>
+    applyRollingSession(req, NextResponse.json({ error: "not_authenticated" }, { status: 401 }));
 
 const buildLocalProfileResponse = async (authUserId: string) => {
     const identity = await getAuthIdentity(authUserId);
-    if (!identity || !identity.member_id) {
+    if (!identity?.member_id) {
         return null;
     }
 
@@ -120,80 +74,21 @@ const buildLocalProfileResponse = async (authUserId: string) => {
     };
 };
 
+/**
+ * Returns the signed-in member profile from Supabase.
+ *
+ * @param req Incoming request with the app session cookie.
+ * @returns Member profile response, or `not_authenticated` if no linked member exists.
+ */
 export async function GET(req: Request) {
     const authUserId = getSessionUserId(req);
-    if (authUserId) {
-        const localProfile = await buildLocalProfileResponse(authUserId);
-        if (localProfile) {
-            return applyRollingSession(req, NextResponse.json(localProfile));
-        }
-    }
-
-    const requestCookies = forwardCookies(req);
-
-    let dfsCookies = requestCookies.includes(".EPiServerLogin") ? requestCookies : null;
-    let storedDfsCookies: Record<string, string> | null = null;
-
-    if (!dfsCookies && authUserId) {
-        const deviceId = getDeviceId(req);
-        if (deviceId) {
-            storedDfsCookies = await getStoredDfsSession(authUserId, deviceId);
-            if (storedDfsCookies) {
-                dfsCookies = buildDfsCookieHeader(storedDfsCookies);
-            }
-        }
-    }
-
-    if (dfsCookies) {
-        try {
-            const res = await dfs("/hovedside/mitt-dfs/medlemskort/", { cookies: dfsCookies });
-
-            if (res.ok) {
-                const html = await res.text();
-                const card = parseMemberCard(html);
-
-                if (card) {
-                    if (authUserId) {
-                        await linkAuthIdentityToMember(authUserId, card.skytterId);
-                        await syncMemberProfileFromCard(card);
-
-                        const localProfile = await buildLocalProfileResponse(authUserId);
-                        if (localProfile) {
-                            const response = NextResponse.json(localProfile);
-                            if (storedDfsCookies) {
-                                applyStoredDfsCookies(response, storedDfsCookies);
-                            }
-
-                            return applyRollingSession(req, response);
-                        }
-                    }
-
-                    const response = NextResponse.json(card);
-                    if (storedDfsCookies) {
-                        applyStoredDfsCookies(response, storedDfsCookies);
-                    }
-
-                    return applyRollingSession(req, response);
-                }
-            }
-        } catch {
-            // Handled by local fallback below.
-        }
-    }
-
     if (!authUserId) {
-        return applyRollingSession(
-            req,
-            NextResponse.json({ error: "not_authenticated" }, { status: 401 }),
-        );
+        return buildNotAuthenticatedResponse(req);
     }
 
     const localProfile = await buildLocalProfileResponse(authUserId);
     if (!localProfile) {
-        return applyRollingSession(
-            req,
-            NextResponse.json({ error: "not_authenticated" }, { status: 401 }),
-        );
+        return buildNotAuthenticatedResponse(req);
     }
 
     return applyRollingSession(req, NextResponse.json(localProfile));

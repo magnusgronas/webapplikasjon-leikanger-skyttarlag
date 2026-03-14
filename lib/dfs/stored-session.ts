@@ -146,6 +146,14 @@ const toCookieHeader = (cookies: Record<string, string>): string =>
         .map((name) => `${name}=${cookies[name]}`)
         .join("; ");
 
+/**
+ * Saves the current DFS cookies for one auth user and browser device.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ * @param setCookies Raw DFS `Set-Cookie` headers from a login response.
+ * @returns `true` if the encrypted session was stored; otherwise `false`.
+ */
 export const saveStoredDfsSession = async (
     authUserId: string,
     deviceId: string,
@@ -176,6 +184,13 @@ export const saveStoredDfsSession = async (
     return !result.error;
 };
 
+/**
+ * Loads and decrypts the stored DFS cookies for one auth user and device.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ * @returns Stored DFS cookies, or `null` if the session is missing, expired, or invalid.
+ */
 export const getStoredDfsSession = async (
     authUserId: string,
     deviceId: string,
@@ -216,6 +231,12 @@ export const getStoredDfsSession = async (
     }
 };
 
+/**
+ * Deletes the stored DFS session for one auth user and device.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ */
 export const deleteStoredDfsSession = async (authUserId: string, deviceId: string) => {
     const adminClient = createAdminClient();
     await adminClient
@@ -225,6 +246,13 @@ export const deleteStoredDfsSession = async (authUserId: string, deviceId: strin
         .eq("device_id", deviceId);
 };
 
+/**
+ * Builds a DFS cookie header from the stored session for one device.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ * @returns DFS cookie header, or `null` if no valid stored session exists.
+ */
 export const getStoredDfsCookieHeader = async (
     authUserId: string,
     deviceId: string,
@@ -236,6 +264,12 @@ export const getStoredDfsCookieHeader = async (
     return header || null;
 };
 
+/**
+ * Applies stored DFS cookies to the outgoing response.
+ *
+ * @param resp Response that should receive the DFS cookies.
+ * @param cookies Stored DFS cookies keyed by cookie name.
+ */
 export const applyStoredDfsCookies = (resp: NextResponse, cookies: Record<string, string>) => {
     for (const name of DFS_COOKIE_NAMES) {
         const value = cookies[name];

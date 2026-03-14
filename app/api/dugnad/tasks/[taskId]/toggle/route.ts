@@ -15,6 +15,13 @@ interface TaskEligibilityRecord {
 const json = (req: Request, body: unknown, init?: ResponseInit) =>
     applyRollingSession(req, NextResponse.json(body, init));
 
+/**
+ * Toggles the current member's registration for one dugnad task.
+ *
+ * @param req Incoming request with the app session cookie.
+ * @param ctx Route params containing the task id.
+ * @returns Registration status, or an auth, validation, or persistence error response.
+ */
 export async function POST(req: Request, ctx: { params: Promise<{ taskId: string }> }) {
     const currentMember = await resolveCurrentMember(req);
     if (!currentMember.ok) {

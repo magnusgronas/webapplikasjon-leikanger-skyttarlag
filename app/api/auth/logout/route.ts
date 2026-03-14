@@ -10,6 +10,12 @@ const COOKIES_TO_CLEAR = [
     ".ASPXROLES",
 ] as const;
 
+/**
+ * Logs the current browser out of the app and clears any stored DFS session.
+ *
+ * @param req Incoming request with app and DFS cookies.
+ * @returns Logout response with cleared cookies.
+ */
 export async function POST(req: Request) {
     const resp = NextResponse.json({ ok: true });
 

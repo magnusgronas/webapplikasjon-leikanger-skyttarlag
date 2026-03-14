@@ -106,6 +106,12 @@ const verifySessionToken = (token: string, secret: string): SessionPayload | nul
     return payload;
 };
 
+/**
+ * Reads the signed-in auth user id from the app session cookie.
+ *
+ * @param req Incoming request.
+ * @returns Auth user id, or `null` if the session is missing or invalid.
+ */
 export const getSessionUserId = (req: Request): string | null => {
     const secret = getSessionSecret();
     if (!secret) return null;
@@ -117,6 +123,13 @@ export const getSessionUserId = (req: Request): string | null => {
     return payload?.sub ?? null;
 };
 
+/**
+ * Writes a fresh app session cookie for one auth user.
+ *
+ * @param resp Response that should receive the session cookie.
+ * @param userId Auth user id.
+ * @returns `true` if the cookie was set; otherwise `false`.
+ */
 export const setSessionCookie = (resp: NextResponse, userId: string): boolean => {
     const secret = getSessionSecret();
     if (!secret) return false;
@@ -136,6 +149,11 @@ export const setSessionCookie = (resp: NextResponse, userId: string): boolean =>
     return true;
 };
 
+/**
+ * Clears the app session cookie from a response.
+ *
+ * @param resp Response that should clear the session cookie.
+ */
 export const clearSessionCookie = (resp: NextResponse) => {
     resp.cookies.set({
         name: SESSION_COOKIE,
@@ -149,6 +167,13 @@ export const clearSessionCookie = (resp: NextResponse) => {
     });
 };
 
+/**
+ * Refreshes the session cookie expiry when the request already has a valid session.
+ *
+ * @param req Incoming request.
+ * @param resp Response that should carry the refreshed cookie.
+ * @returns The same response instance.
+ */
 export const applyRollingSession = (req: Request, resp: NextResponse): NextResponse => {
     const userId = getSessionUserId(req);
     if (!userId) return resp;
@@ -157,6 +182,12 @@ export const applyRollingSession = (req: Request, resp: NextResponse): NextRespo
     return resp;
 };
 
+/**
+ * Returns the stable browser device id used for stored DFS sessions.
+ *
+ * @param req Incoming request.
+ * @returns Existing device id, or a new one plus a flag that tells the caller to set it.
+ */
 export const ensureDeviceId = (req: Request): { deviceId: string; shouldSet: boolean } => {
     const existing = getCookieValue(req, DEVICE_COOKIE);
     if (existing) {
@@ -169,8 +200,20 @@ export const ensureDeviceId = (req: Request): { deviceId: string; shouldSet: boo
     };
 };
 
+/**
+ * Reads the stable browser device id cookie.
+ *
+ * @param req Incoming request.
+ * @returns Device id, or `null` if it is missing.
+ */
 export const getDeviceId = (req: Request): string | null => getCookieValue(req, DEVICE_COOKIE);
 
+/**
+ * Writes the stable browser device id cookie.
+ *
+ * @param resp Response that should receive the device cookie.
+ * @param deviceId Stable browser device id.
+ */
 export const setDeviceCookie = (resp: NextResponse, deviceId: string) => {
     resp.cookies.set({
         name: DEVICE_COOKIE,
