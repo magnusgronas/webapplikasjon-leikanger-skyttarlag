@@ -21,6 +21,12 @@ interface LocalMemberRecord {
         | null;
 }
 
+/**
+ * Reads a club name from the joined shooting-club payload.
+ *
+ * @param club Joined shooting-club value from Supabase.
+ * @returns Club name, or `null` if it is missing.
+ */
 const readClubName = (club: LocalMemberRecord["shooting_club"]): string | null => {
     if (!club) return null;
     if (Array.isArray(club)) {
@@ -30,6 +36,12 @@ const readClubName = (club: LocalMemberRecord["shooting_club"]): string | null =
     return club.name ?? null;
 };
 
+/**
+ * Formats an ISO date as `dd.mm.yyyy` for the profile response.
+ *
+ * @param value ISO date string.
+ * @returns Formatted date string, or the original fallback value when parsing fails.
+ */
 const formatIsoDateToNorwegian = (value: string | null): string => {
     if (!value) return "-";
 
@@ -40,9 +52,21 @@ const formatIsoDateToNorwegian = (value: string | null): string => {
     return `${day}.${month}.${year}`;
 };
 
+/**
+ * Builds the standard unauthenticated profile response.
+ *
+ * @param req Incoming request.
+ * @returns 401 profile response with rolling-session handling.
+ */
 const buildNotAuthenticatedResponse = (req: Request) =>
     applyRollingSession(req, NextResponse.json({ error: "not_authenticated" }, { status: 401 }));
 
+/**
+ * Loads the local profile for one signed-in auth user.
+ *
+ * @param authUserId Auth user id.
+ * @returns Local profile payload, or `null` if no linked member exists.
+ */
 const buildLocalProfileResponse = async (authUserId: string) => {
     const identity = await getAuthIdentity(authUserId);
     if (!identity?.member_id) {

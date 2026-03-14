@@ -16,6 +16,11 @@ interface StoredSessionRecord {
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/**
+ * Reads and validates the DFS cookie encryption key from the environment.
+ *
+ * @returns 32-byte encryption key, or `null` if the configured key is missing or invalid.
+ */
 const decodeEncryptionKey = (): Buffer | null => {
     const rawKey = process.env.DFS_COOKIE_ENCRYPTION_KEY;
     if (!rawKey) return null;
@@ -39,6 +44,13 @@ const decodeEncryptionKey = (): Buffer | null => {
     return null;
 };
 
+/**
+ * Encrypts serialized DFS cookies for database storage.
+ *
+ * @param plaintext Serialized cookie payload.
+ * @param key 32-byte encryption key.
+ * @returns Encrypted payload encoded for storage.
+ */
 const encrypt = (plaintext: string, key: Buffer): string => {
     const iv = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -52,6 +64,13 @@ const encrypt = (plaintext: string, key: Buffer): string => {
     ].join(".");
 };
 
+/**
+ * Decrypts serialized DFS cookies from database storage.
+ *
+ * @param ciphertext Encrypted cookie payload.
+ * @param key 32-byte encryption key.
+ * @returns Decrypted cookie payload, or `null` if decryption fails.
+ */
 const decrypt = (ciphertext: string, key: Buffer): string | null => {
     const [ivPart, tagPart, payloadPart] = ciphertext.split(".");
     if (!ivPart || !tagPart || !payloadPart) return null;
@@ -71,6 +90,12 @@ const decrypt = (ciphertext: string, key: Buffer): string | null => {
     }
 };
 
+/**
+ * Reads the effective expiry time from a DFS `Set-Cookie` header.
+ *
+ * @param cookie Raw `Set-Cookie` header.
+ * @returns Parsed expiry time, or `null` if no valid expiry is present.
+ */
 const parseCookieExpiry = (cookie: string): Date | null => {
     const segments = cookie.split(";").map((segment) => segment.trim());
     const maxAge = segments.find((segment) => segment.toLowerCase().startsWith("max-age="));
@@ -90,6 +115,12 @@ const parseCookieExpiry = (cookie: string): Date | null => {
     return parsed;
 };
 
+/**
+ * Merges DFS cookies from a login response and resolves their storage expiry.
+ *
+ * @param setCookies Raw DFS `Set-Cookie` headers.
+ * @returns DFS cookies plus the expiry time that should be stored with them.
+ */
 const mergeDfsCookies = (
     setCookies: string[],
 ): { cookies: Record<string, string>; expiresAt: Date } => {

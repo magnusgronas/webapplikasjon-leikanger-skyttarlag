@@ -14,8 +14,19 @@ const AuthContext = createContext<AuthState>({
     logout: async () => {},
 });
 
+/**
+ * Returns the current auth state from the client auth context.
+ *
+ * @returns Auth state for the current browser session.
+ */
 export const useAuth = () => useContext(AuthContext);
 
+/**
+ * Provides client auth state for the current browser session.
+ *
+ * @param props Provider props.
+ * @returns Auth context provider with session state and logout action.
+ */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [loggedIn, setLoggedIn] = useState(false);
     const [loading, setLoading] = useState(true);

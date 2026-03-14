@@ -12,10 +12,22 @@ interface MemberRecord {
     is_admin: boolean;
 }
 
+/**
+ * Builds a DFS cookie header from raw DFS `Set-Cookie` headers.
+ *
+ * @param setCookies Raw DFS `Set-Cookie` headers.
+ * @returns DFS cookie header string.
+ */
 const buildCookieHeaderFromSetCookies = (setCookies: string[]): string => {
     return buildDfsCookieHeader(extractDfsCookies(setCookies));
 };
 
+/**
+ * Converts a Norwegian `dd.mm.yyyy` date into an ISO `yyyy-mm-dd` date.
+ *
+ * @param value Date string from the DFS member card.
+ * @returns ISO date string, or `null` if the value does not match the expected format.
+ */
 const parseNorwegianDateToIso = (value: string): string | null => {
     const match = value.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
     if (!match) return null;
@@ -24,8 +36,20 @@ const parseNorwegianDateToIso = (value: string): string | null => {
     return `${year}-${month}-${day}`;
 };
 
+/**
+ * Normalizes a shooting-club name for consistent matching.
+ *
+ * @param clubName Raw club name.
+ * @returns Trimmed club name with collapsed whitespace.
+ */
 const normalizeClubName = (clubName: string): string => clubName.trim().replace(/\s+/g, " ");
 
+/**
+ * Builds candidate club names for local club lookup.
+ *
+ * @param clubName Club name from DFS.
+ * @returns Candidate names ordered from normalized local match to original DFS value.
+ */
 const getClubNameCandidates = (clubName: string): string[] => {
     const normalized = normalizeClubName(clubName);
     const stripped = normalized.replace(CLUB_SUFFIX_PATTERN, "").trim();
@@ -33,6 +57,12 @@ const getClubNameCandidates = (clubName: string): string[] => {
     return stripped.length > 0 && stripped !== normalized ? [stripped, normalized] : [normalized];
 };
 
+/**
+ * Finds or creates the local shooting club for a DFS member card.
+ *
+ * @param clubName Club name from DFS.
+ * @returns Local club id, or `null` if lookup or creation fails.
+ */
 const ensureClubId = async (clubName: string): Promise<number | null> => {
     const adminClient = createAdminClient();
     const candidates = getClubNameCandidates(clubName);
@@ -67,6 +97,15 @@ const ensureClubId = async (clubName: string): Promise<number | null> => {
     return Number(inserted.data.id);
 };
 
+/**
+ * Updates an existing local member row from DFS member-card data.
+ *
+ * @param memberId Local member id.
+ * @param existingMember Existing member row.
+ * @param clubId Local club id.
+ * @param card Parsed DFS member card.
+ * @returns `true` if the member row was updated; otherwise `false`.
+ */
 const updateMemberFromCard = async (
     memberId: string,
     existingMember: MemberRecord,
@@ -92,6 +131,13 @@ const updateMemberFromCard = async (
     return !result.error;
 };
 
+/**
+ * Creates a new local member row from DFS member-card data.
+ *
+ * @param clubId Local club id.
+ * @param card Parsed DFS member card.
+ * @returns `true` if the member row was created; otherwise `false`.
+ */
 const createMemberFromCard = async (clubId: number, card: MemberCard) => {
     const adminClient = createAdminClient();
     const payload: Record<string, string | boolean | number | null> = {
@@ -113,6 +159,12 @@ const createMemberFromCard = async (clubId: number, card: MemberCard) => {
     return !result.error;
 };
 
+/**
+ * Syncs the local member row from a DFS member card.
+ *
+ * @param card Parsed DFS member card.
+ * @returns `true` if the local member row is now in sync; otherwise `false`.
+ */
 const syncMemberRecord = async (card: MemberCard): Promise<boolean> => {
     const clubId = await ensureClubId(card.club);
     if (!clubId) {
@@ -142,6 +194,12 @@ const syncMemberRecord = async (card: MemberCard): Promise<boolean> => {
     return createMemberFromCard(clubId, card);
 };
 
+/**
+ * Fetches the DFS member card for an active DFS session.
+ *
+ * @param cookies DFS cookie header.
+ * @returns Parsed member card, or `null` if the request or parse step fails.
+ */
 const fetchMemberCardFromDfs = async (cookies: string): Promise<MemberCard | null> => {
     if (!cookies) {
         return null;

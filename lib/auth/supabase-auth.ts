@@ -1,6 +1,12 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+/**
+ * Creates a short-lived Supabase client for email/password auth calls.
+ *
+ * @returns Supabase client with session persistence disabled.
+ * @throws When the required public Supabase environment variables are missing.
+ */
 const createPasswordClient = () => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
@@ -17,13 +23,32 @@ const createPasswordClient = () => {
     });
 };
 
+/**
+ * Normalizes an auth email before sign-in or lookup.
+ *
+ * @param email Raw auth email.
+ * @returns Trimmed lowercase email.
+ */
 const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
+/**
+ * Detects the Supabase error returned when a user already exists.
+ *
+ * @param message Supabase error message.
+ * @returns `true` if the message indicates an existing user; otherwise `false`.
+ */
 const isAlreadyRegisteredError = (message: string): boolean => {
     const value = message.toLowerCase();
     return value.includes("already") && value.includes("registered");
 };
 
+/**
+ * Finds a Supabase auth user id by email through the admin API.
+ *
+ * @param adminClient Supabase admin client.
+ * @param email Login email.
+ * @returns Auth user id, or `null` if no matching user exists.
+ */
 const findAuthUserByEmail = async (
     adminClient: SupabaseClient,
     email: string,
