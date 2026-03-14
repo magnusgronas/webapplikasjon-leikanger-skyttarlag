@@ -1,16 +1,9 @@
 import type { MemberCard } from "@/app/profil/data";
 import { upsertAuthIdentity } from "@/lib/auth/identity";
 import { dfs } from "@/lib/dfs/client";
+import { buildDfsCookieHeader, extractDfsCookies } from "@/lib/dfs/cookies";
 import { parseMemberCard } from "@/lib/dfs/parse-member-card";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const DFS_COOKIE_NAMES = [
-    ".EPiServerLogin",
-    "ASP.NET_SessionId",
-    "BrowserId",
-    ".ASPXAUTH",
-    ".ASPXROLES",
-] as const;
 
 const CLUB_SUFFIX_PATTERN = /\sskytt(?:er|ar)lag$/i;
 
@@ -19,45 +12,8 @@ interface MemberRecord {
     is_admin: boolean;
 }
 
-const parseCookiePair = (cookie: string): { name: string; value: string } | null => {
-    const firstPart = cookie.split(";")[0]?.trim();
-    if (!firstPart) return null;
-
-    const separator = firstPart.indexOf("=");
-    if (separator <= 0) return null;
-
-    return {
-        name: firstPart.slice(0, separator).trim(),
-        value: firstPart.slice(separator + 1).trim(),
-    };
-};
-
-const buildCookieHeader = (cookies: Record<string, string>): string =>
-    DFS_COOKIE_NAMES.filter((name) => cookies[name])
-        .map((name) => `${name}=${cookies[name]}`)
-        .join("; ");
-
 const buildCookieHeaderFromSetCookies = (setCookies: string[]): string => {
-    const cookies: Record<string, string> = {};
-
-    for (const header of setCookies) {
-        const parsed = parseCookiePair(header);
-        if (
-            !parsed ||
-            !DFS_COOKIE_NAMES.includes(parsed.name as (typeof DFS_COOKIE_NAMES)[number])
-        ) {
-            continue;
-        }
-
-        if (header.toLowerCase().includes("max-age=0")) {
-            delete cookies[parsed.name];
-            continue;
-        }
-
-        cookies[parsed.name] = parsed.value;
-    }
-
-    return buildCookieHeader(cookies);
+    return buildDfsCookieHeader(extractDfsCookies(setCookies));
 };
 
 const parseNorwegianDateToIso = (value: string): string | null => {
@@ -275,4 +231,4 @@ export const syncMemberFromStoredDfsCookies = async ({
     email: string;
     cookies: Record<string, string>;
 }): Promise<boolean> =>
-    syncMemberFromDfsSession({ authUserId, email, cookieHeader: buildCookieHeader(cookies) });
+    syncMemberFromDfsSession({ authUserId, email, cookieHeader: buildDfsCookieHeader(cookies) });

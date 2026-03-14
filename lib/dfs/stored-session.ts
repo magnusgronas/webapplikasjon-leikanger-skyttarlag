@@ -1,16 +1,12 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import {
+    buildDfsCookieHeader,
+    DFS_COOKIE_NAMES,
+    extractDfsCookies,
+    parseCookiePair,
+} from "@/lib/dfs/cookies";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const DFS_COOKIE_NAMES = [
-    ".EPiServerLogin",
-    "ASP.NET_SessionId",
-    "BrowserId",
-    ".ASPXAUTH",
-    ".ASPXROLES",
-] as const;
-
-const DFS_COOKIE_SET = new Set<string>(DFS_COOKIE_NAMES);
 const FALLBACK_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14;
 
 interface StoredSessionRecord {
@@ -75,20 +71,6 @@ const decrypt = (ciphertext: string, key: Buffer): string | null => {
     }
 };
 
-const parseCookiePair = (cookie: string): { name: string; value: string } | null => {
-    const firstPart = cookie.split(";")[0]?.trim();
-    if (!firstPart) return null;
-
-    const separator = firstPart.indexOf("=");
-    if (separator <= 0) return null;
-
-    const name = firstPart.slice(0, separator).trim();
-    const value = firstPart.slice(separator + 1).trim();
-    if (!name) return null;
-
-    return { name, value };
-};
-
 const parseCookieExpiry = (cookie: string): Date | null => {
     const segments = cookie.split(";").map((segment) => segment.trim());
     const maxAge = segments.find((segment) => segment.toLowerCase().startsWith("max-age="));
@@ -111,21 +93,14 @@ const parseCookieExpiry = (cookie: string): Date | null => {
 const mergeDfsCookies = (
     setCookies: string[],
 ): { cookies: Record<string, string>; expiresAt: Date } => {
-    const cookies: Record<string, string> = {};
+    const cookies = extractDfsCookies(setCookies);
     let expiresAt: Date | null = null;
 
     for (const header of setCookies) {
         const parsed = parseCookiePair(header);
-        if (!parsed || !DFS_COOKIE_SET.has(parsed.name)) continue;
-
-        const lowerHeader = header.toLowerCase();
-        const isCleared = lowerHeader.includes("max-age=0");
-        if (isCleared) {
-            delete cookies[parsed.name];
+        if (!parsed || !cookies[parsed.name]) {
             continue;
         }
-
-        cookies[parsed.name] = parsed.value;
 
         if (parsed.name === ".EPiServerLogin") {
             const parsedExpiry = parseCookieExpiry(header);
@@ -140,11 +115,6 @@ const mergeDfsCookies = (
         expiresAt: expiresAt ?? new Date(Date.now() + FALLBACK_SESSION_TTL_MS),
     };
 };
-
-const toCookieHeader = (cookies: Record<string, string>): string =>
-    DFS_COOKIE_NAMES.filter((name) => cookies[name])
-        .map((name) => `${name}=${cookies[name]}`)
-        .join("; ");
 
 /**
  * Saves the current DFS cookies for one auth user and browser device.
@@ -260,7 +230,7 @@ export const getStoredDfsCookieHeader = async (
     const session = await getStoredDfsSession(authUserId, deviceId);
     if (!session) return null;
 
-    const header = toCookieHeader(session);
+    const header = buildDfsCookieHeader(session);
     return header || null;
 };
 
