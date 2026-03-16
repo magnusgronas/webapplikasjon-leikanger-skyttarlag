@@ -6,6 +6,12 @@ const OTP_PATHS: Record<OtpMethod, string> = {
     email: "/Auth/SendOtpOnMail",
 };
 
+/**
+ * Requests a DFS one-time password over the selected delivery method.
+ *
+ * @param req Incoming request with email, password, and OTP method.
+ * @returns Proxied DFS response.
+ */
 export async function POST(req: Request) {
     const { email, password, method } = (await req.json()) as Record<string, string>;
     const path = OTP_PATHS[method as OtpMethod] ?? OTP_PATHS.sms;

@@ -14,6 +14,12 @@ interface SessionPayload {
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/**
+ * Parses a Cookie header into a name/value map.
+ *
+ * @param cookieHeader Raw Cookie header.
+ * @returns Parsed cookies keyed by cookie name.
+ */
 const parseCookieHeader = (cookieHeader: string): Map<string, string> => {
     const parsed = new Map<string, string>();
 
@@ -34,23 +40,54 @@ const parseCookieHeader = (cookieHeader: string): Map<string, string> => {
     return parsed;
 };
 
+/**
+ * Reads one cookie value from the incoming request.
+ *
+ * @param req Incoming request.
+ * @param name Cookie name.
+ * @returns Cookie value, or `null` if it is missing.
+ */
 const getCookieValue = (req: Request, name: string): string | null => {
     const cookieHeader = req.headers.get("cookie") ?? "";
     return parseCookieHeader(cookieHeader).get(name) ?? null;
 };
 
+/**
+ * Reads the app session signing secret from the environment.
+ *
+ * @returns Session secret, or `null` if it is missing or too short.
+ */
 const getSessionSecret = (): string | null => {
     const secret = process.env.APP_SESSION_SECRET;
     if (!secret || secret.trim().length < 32) return null;
     return secret;
 };
 
+/**
+ * Signs a serialized session payload.
+ *
+ * @param payload Serialized session payload.
+ * @param secret Session signing secret.
+ * @returns HMAC signature for the payload.
+ */
 const sign = (payload: string, secret: string): string =>
     createHmac("sha256", secret).update(payload).digest("base64url");
 
+/**
+ * Serializes a session payload for cookie storage.
+ *
+ * @param payload Session payload.
+ * @returns Base64url-encoded session payload.
+ */
 const encodePayload = (payload: SessionPayload): string =>
     Buffer.from(JSON.stringify(payload)).toString("base64url");
 
+/**
+ * Decodes a serialized session payload.
+ *
+ * @param payload Base64url-encoded session payload.
+ * @returns Session payload, or `null` if decoding fails.
+ */
 const decodePayload = (payload: string): SessionPayload | null => {
     try {
         const decoded = Buffer.from(payload, "base64url").toString("utf8");
@@ -74,6 +111,13 @@ const decodePayload = (payload: string): SessionPayload | null => {
     }
 };
 
+/**
+ * Builds a signed session token for one auth user.
+ *
+ * @param userId Auth user id.
+ * @param secret Session signing secret.
+ * @returns Signed session token.
+ */
 const buildSessionToken = (userId: string, secret: string): string => {
     const issuedAt = Math.floor(Date.now() / 1000);
     const payload = encodePayload({
@@ -86,6 +130,13 @@ const buildSessionToken = (userId: string, secret: string): string => {
     return `${payload}.${signature}`;
 };
 
+/**
+ * Verifies and decodes a signed session token.
+ *
+ * @param token Signed session token.
+ * @param secret Session signing secret.
+ * @returns Session payload, or `null` if the token is invalid or expired.
+ */
 const verifySessionToken = (token: string, secret: string): SessionPayload | null => {
     const [payloadPart, signaturePart] = token.split(".");
     if (!payloadPart || !signaturePart) return null;
@@ -106,6 +157,12 @@ const verifySessionToken = (token: string, secret: string): SessionPayload | nul
     return payload;
 };
 
+/**
+ * Reads the signed-in auth user id from the app session cookie.
+ *
+ * @param req Incoming request.
+ * @returns Auth user id, or `null` if the session is missing or invalid.
+ */
 export const getSessionUserId = (req: Request): string | null => {
     const secret = getSessionSecret();
     if (!secret) return null;
@@ -117,6 +174,13 @@ export const getSessionUserId = (req: Request): string | null => {
     return payload?.sub ?? null;
 };
 
+/**
+ * Writes a fresh app session cookie for one auth user.
+ *
+ * @param resp Response that should receive the session cookie.
+ * @param userId Auth user id.
+ * @returns `true` if the cookie was set; otherwise `false`.
+ */
 export const setSessionCookie = (resp: NextResponse, userId: string): boolean => {
     const secret = getSessionSecret();
     if (!secret) return false;
@@ -136,6 +200,11 @@ export const setSessionCookie = (resp: NextResponse, userId: string): boolean =>
     return true;
 };
 
+/**
+ * Clears the app session cookie from a response.
+ *
+ * @param resp Response that should clear the session cookie.
+ */
 export const clearSessionCookie = (resp: NextResponse) => {
     resp.cookies.set({
         name: SESSION_COOKIE,
@@ -149,6 +218,13 @@ export const clearSessionCookie = (resp: NextResponse) => {
     });
 };
 
+/**
+ * Refreshes the session cookie expiry when the request already has a valid session.
+ *
+ * @param req Incoming request.
+ * @param resp Response that should carry the refreshed cookie.
+ * @returns The same response instance.
+ */
 export const applyRollingSession = (req: Request, resp: NextResponse): NextResponse => {
     const userId = getSessionUserId(req);
     if (!userId) return resp;
@@ -157,6 +233,12 @@ export const applyRollingSession = (req: Request, resp: NextResponse): NextRespo
     return resp;
 };
 
+/**
+ * Returns the stable browser device id used for stored DFS sessions.
+ *
+ * @param req Incoming request.
+ * @returns Existing device id, or a new one plus a flag that tells the caller to set it.
+ */
 export const ensureDeviceId = (req: Request): { deviceId: string; shouldSet: boolean } => {
     const existing = getCookieValue(req, DEVICE_COOKIE);
     if (existing) {
@@ -169,8 +251,20 @@ export const ensureDeviceId = (req: Request): { deviceId: string; shouldSet: boo
     };
 };
 
+/**
+ * Reads the stable browser device id cookie.
+ *
+ * @param req Incoming request.
+ * @returns Device id, or `null` if it is missing.
+ */
 export const getDeviceId = (req: Request): string | null => getCookieValue(req, DEVICE_COOKIE);
 
+/**
+ * Writes the stable browser device id cookie.
+ *
+ * @param resp Response that should receive the device cookie.
+ * @param deviceId Stable browser device id.
+ */
 export const setDeviceCookie = (resp: NextResponse, deviceId: string) => {
     resp.cookies.set({
         name: DEVICE_COOKIE,

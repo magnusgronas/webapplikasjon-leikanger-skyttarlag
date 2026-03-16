@@ -16,6 +16,13 @@ interface FetchOpts {
     cookies?: string;
 }
 
+/**
+ * Sends a request to the DFS site with optional body and forwarded cookies.
+ *
+ * @param path DFS path relative to `https://mittdfs.no`.
+ * @param opts Request options for method, JSON body, and cookies.
+ * @returns Raw DFS response.
+ */
 export const dfs = async (path: string, opts: FetchOpts = {}): Promise<Response> => {
     const { method = "GET", body, cookies } = opts;
 
@@ -31,6 +38,12 @@ export const dfs = async (path: string, opts: FetchOpts = {}): Promise<Response>
     });
 };
 
+/**
+ * Extracts rewritten `Set-Cookie` headers from a DFS response.
+ *
+ * @param res DFS response.
+ * @returns Rewritten cookie headers for this app's domain.
+ */
 export const extractSetCookies = (res: Response): string[] => {
     const raw = res.headers.getSetCookie?.() ?? [];
     return raw.map(rewriteCookie);
@@ -48,6 +61,12 @@ const rewriteCookie = (cookie: string): string =>
         })
         .join("; ");
 
+/**
+ * Filters incoming request cookies down to the DFS cookies that can be forwarded upstream.
+ *
+ * @param req Incoming request.
+ * @returns Cookie header string containing only DFS cookies.
+ */
 export const forwardCookies = (req: Request): string => {
     const cookieHeader = req.headers.get("cookie") ?? "";
     if (!cookieHeader) return "";

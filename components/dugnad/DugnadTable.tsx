@@ -2,18 +2,8 @@
 
 import { type MouseEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-    type RegistrationLevel,
-    type Task,
-    type TaskRow,
-    getRegistrationLevel,
-} from "@/app/dugnad/data";
-import { cn } from "@/lib/utils/tw";
-
-const formatDeadline = (iso: string): string => {
-    const d = new Date(iso + "T00:00:00");
-    return d.toLocaleDateString("nb-NO", { day: "numeric", month: "short" });
-};
+import { type Task, type TaskRow } from "@/app/dugnad/data";
+import { DugnadTableRow } from "@/components/dugnad/DugnadTableRow";
 
 interface DugnadTableProps {
     rows: TaskRow[];
@@ -33,21 +23,6 @@ interface AdminMenuState {
     top: number;
     left: number;
 }
-
-const REG_UI: Record<RegistrationLevel, { chip: string; label: string }> = {
-    missing: {
-        chip: "bg-[#efe9e8] text-[#766462]",
-        label: "Mangler folk",
-    },
-    few: {
-        chip: "bg-[#f0eee8] text-[#6f6857]",
-        label: "Trenger flere",
-    },
-    covered: {
-        chip: "bg-[#e8eeec] text-[#5f6973]",
-        label: "Full",
-    },
-};
 
 export const DugnadTable = ({
     rows,
@@ -142,184 +117,23 @@ export const DugnadTable = ({
                         </thead>
                         <tbody>
                             {rows.length > 0 ? (
-                                rows.map(
-                                    (
-                                        { task, members, registrationsCount, isRegistered },
-                                        rowIndex,
-                                    ) => {
-                                        const regLevel = getRegistrationLevel(
-                                            registrationsCount,
-                                            task.maxParticipants,
-                                        );
-                                        const status = task.isCompleted
-                                            ? {
-                                                  chip: "bg-[#d4e4d0] text-[#5a7356]",
-                                                  label: "Utført",
-                                              }
-                                            : REG_UI[regLevel];
-                                        const isFull = regLevel === "covered";
-                                        const disableSignup =
-                                            task.isCompleted || (!isRegistered && isFull);
-                                        const isOpen = openId === task.id;
-                                        const isPending = pendingTaskId === task.id;
-                                        const isAdminActionPending = adminActionTaskId === task.id;
-
-                                        return (
-                                            <tr
-                                                key={task.id}
-                                                onClick={() => toggleOpen(task.id)}
-                                                className={cn(
-                                                    "cursor-pointer border-t border-[#bfd1e2] align-top transition-[opacity,transform,background-color] duration-200",
-                                                    "hover:bg-white/34",
-                                                    isOpen && "bg-white/40",
-                                                    !loading &&
-                                                        "animate-[dugnad-row-in_220ms_ease-out_both]",
-                                                    task.isCompleted &&
-                                                        "bg-[#e8efe6] hover:bg-[#e8efe6] text-[#9aaa96]",
-                                                )}
-                                                style={{
-                                                    animationDelay: !loading
-                                                        ? `${Math.min(rowIndex, 8) * 20}ms`
-                                                        : "0ms",
-                                                }}
-                                            >
-                                                <td className="py-4 pl-4 pr-3 align-top">
-                                                    <p className="text-sm text-[#5f6973]">
-                                                        {formatDeadline(task.deadline)}
-                                                    </p>
-                                                </td>
-                                                <td className="py-4 px-3">
-                                                    <p className="font-medium text-[#2d3338]">
-                                                        {task.name}
-                                                    </p>
-                                                    <p className="mt-0.5 text-sm text-[#68737e]">
-                                                        {task.description}
-                                                    </p>
-
-                                                    <div className="mt-2 md:hidden">
-                                                        <span
-                                                            className={cn(
-                                                                "inline-flex rounded-full px-2.5 py-1 text-xs font-medium",
-                                                                status.chip,
-                                                            )}
-                                                        >
-                                                            {status.label}
-                                                        </span>
-                                                    </div>
-
-                                                    {isOpen && (
-                                                        <div className="mt-3 border-t border-white/50 pt-2.5">
-                                                            <p className="text-[11px] font-medium text-[#6a737d]">
-                                                                Påmeldte medlemmer
-                                                            </p>
-                                                            <div className="mt-1.5 flex flex-wrap items-center text-sm text-[#5f6973]">
-                                                                {members.length > 0 ? (
-                                                                    members.map((p, idx) => (
-                                                                        <span
-                                                                            key={p.id}
-                                                                            className={cn(
-                                                                                "leading-5",
-                                                                                idx > 0 &&
-                                                                                    "ml-2 border-l border-[#c8d0d8] pl-2",
-                                                                                p.id === meId &&
-                                                                                    "font-medium text-[#46535d]",
-                                                                            )}
-                                                                        >
-                                                                            {p.id === meId
-                                                                                ? meName
-                                                                                : p.name}
-                                                                        </span>
-                                                                    ))
-                                                                ) : (
-                                                                    <span className="text-sm text-[#95a0ab]">
-                                                                        Ingen påmeldte
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </td>
-                                                <td className="hidden py-4 px-3 text-center lg:table-cell">
-                                                    <span
-                                                        className={cn(
-                                                            "inline-flex rounded-full px-2.5 py-1 text-xs font-medium",
-                                                            status.chip,
-                                                        )}
-                                                    >
-                                                        {status.label}
-                                                    </span>
-                                                </td>
-                                                <td className="py-4 px-3 text-center">
-                                                    <p className="text-sm font-medium text-[#2d3338]">
-                                                        {task.workload}t
-                                                    </p>
-                                                    <p
-                                                        className={cn(
-                                                            "mt-0.5 text-xs",
-                                                            registrationsCount > 0
-                                                                ? "text-[#5f6973]"
-                                                                : "text-[#95a0ab]",
-                                                        )}
-                                                    >
-                                                        {registrationsCount}/{task.maxParticipants}
-                                                    </p>
-                                                </td>
-                                                <td className="py-4 pl-3 pr-4 text-right">
-                                                    <div
-                                                        className="flex items-center justify-end gap-2"
-                                                        onClick={(e) => e.stopPropagation()}
-                                                    >
-                                                        <div className="flex w-[6.5rem] shrink-0 items-center justify-end gap-2">
-                                                            <span className="inline-flex text-xs text-[#7a838d]">
-                                                                {isOpen ? "▾" : "▸"}
-                                                            </span>
-                                                            <button
-                                                                onClick={() => onToggle(task.id)}
-                                                                disabled={
-                                                                    disableSignup || isPending
-                                                                }
-                                                                aria-busy={isPending}
-                                                                className={cn(
-                                                                    "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-xs",
-                                                                    (disableSignup || isPending) &&
-                                                                        "cursor-not-allowed border border-[#d0d7de] bg-[#eef2f5] text-[#98a3ad]",
-                                                                    !disableSignup && isRegistered
-                                                                        ? "border border-[#b7c9b2] bg-[#eaf1e8] text-[#60705f] hover:bg-[#dfe9dc]"
-                                                                        : !disableSignup
-                                                                          ? "cursor-pointer border border-[#8f7648] bg-[#9d8557] text-[#f7f3e9] hover:bg-[#8f7648]"
-                                                                          : "",
-                                                                )}
-                                                            >
-                                                                {isPending
-                                                                    ? "Lagrer..."
-                                                                    : task.isCompleted
-                                                                      ? "Utført"
-                                                                      : isRegistered
-                                                                        ? "Påmeldt"
-                                                                        : isFull
-                                                                          ? "Full"
-                                                                          : "+"}
-                                                            </button>
-                                                        </div>
-                                                        {isAdmin && (
-                                                            <button
-                                                                type="button"
-                                                                disabled={isAdminActionPending}
-                                                                onClick={(event) =>
-                                                                    openAdminMenu(event, task)
-                                                                }
-                                                                className="cursor-pointer rounded-lg border border-white/55 bg-white/58 px-2.5 py-1.5 text-xs font-semibold text-[#5f6973] transition-colors hover:border-[#b8c7d5] hover:bg-white/88 hover:text-[#3f4b56] disabled:cursor-not-allowed disabled:opacity-70"
-                                                                aria-label={`Handlinger for ${task.name}`}
-                                                            >
-                                                                ...
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    },
-                                )
+                                rows.map((row, rowIndex) => (
+                                    <DugnadTableRow
+                                        key={row.task.id}
+                                        row={row}
+                                        rowIndex={rowIndex}
+                                        meId={meId}
+                                        meName={meName}
+                                        openId={openId}
+                                        loading={loading}
+                                        pendingTaskId={pendingTaskId}
+                                        adminActionTaskId={adminActionTaskId}
+                                        isAdmin={isAdmin}
+                                        toggleOpen={toggleOpen}
+                                        onToggle={onToggle}
+                                        openAdminMenu={openAdminMenu}
+                                    />
+                                ))
                             ) : loading ? (
                                 Array.from({ length: 6 }, (_, idx) => (
                                     <tr

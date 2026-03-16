@@ -8,6 +8,14 @@ interface AuthIdentityRecord {
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
+/**
+ * Creates or updates the auth identity row.
+ *
+ * @param authUserId Auth user id.
+ * @param email Login email for the user.
+ * @param memberId Optional linked member id.
+ * @returns `true` if the identity row was saved; otherwise `false`.
+ */
 export const upsertAuthIdentity = async (
     authUserId: string,
     email: string,
@@ -34,6 +42,13 @@ export const upsertAuthIdentity = async (
     return !result.error;
 };
 
+/**
+ * Links an auth identity row to a member row.
+ *
+ * @param authUserId Auth user id.
+ * @param memberId Member id from the local member table.
+ * @returns `true` if the link was saved; otherwise `false`.
+ */
 export const linkAuthIdentityToMember = async (authUserId: string, memberId: string) => {
     const adminClient = createAdminClient();
 
@@ -45,6 +60,12 @@ export const linkAuthIdentityToMember = async (authUserId: string, memberId: str
     return !result.error;
 };
 
+/**
+ * Loads the auth identity row.
+ *
+ * @param authUserId Auth user id.
+ * @returns Auth identity row, or `null` if it does not exist.
+ */
 export const getAuthIdentity = async (authUserId: string): Promise<AuthIdentityRecord | null> => {
     const adminClient = createAdminClient();
 
