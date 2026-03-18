@@ -4,6 +4,7 @@ import { type MouseEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { type Task, type TaskRow } from "@/app/dugnad/data";
 import { DugnadTableRow } from "@/components/dugnad/DugnadTableRow";
+import { cn } from "@/lib/utils/tw";
 
 interface DugnadTableProps {
     rows: TaskRow[];
@@ -14,12 +15,14 @@ interface DugnadTableProps {
     pendingTaskId?: string | null;
     adminActionTaskId?: string | null;
     onAdminEdit?: (task: Task) => void;
-    onAdminDelete?: (task: Task) => void | Promise<void>;
+    onAdminDelete?: (task: Task) => void | Promise<unknown>;
+    onAdminToggleComplete?: (task: Task) => void | Promise<unknown>;
     onToggle: (taskId: string) => void;
 }
 
 interface AdminMenuState {
     task: Task;
+    isRegistered: boolean;
     top: number;
     left: number;
 }
@@ -34,6 +37,7 @@ export const DugnadTable = ({
     adminActionTaskId = null,
     onAdminEdit,
     onAdminDelete,
+    onAdminToggleComplete,
     onToggle,
 }: DugnadTableProps) => {
     const [openId, setOpenId] = useState<string | null>(null);
@@ -69,7 +73,11 @@ export const DugnadTable = ({
         };
     }, [menuState]);
 
-    const openAdminMenu = (event: MouseEvent<HTMLButtonElement>, task: Task) => {
+    const openAdminMenu = (
+        event: MouseEvent<HTMLButtonElement>,
+        task: Task,
+        registered: boolean,
+    ) => {
         event.preventDefault();
         event.stopPropagation();
 
@@ -80,7 +88,14 @@ export const DugnadTable = ({
 
         const rect = event.currentTarget.getBoundingClientRect();
         const menuWidth = 128;
-        const menuHeight = 82;
+        const showMeldAv = registered && !task.isCompleted;
+        const adminButtonCount = isAdmin
+            ? Number(Boolean(onAdminToggleComplete)) +
+              Number(Boolean(onAdminEdit)) +
+              Number(Boolean(onAdminDelete))
+            : 0;
+        const btnCount = (showMeldAv ? 1 : 0) + adminButtonCount;
+        const menuHeight = btnCount * 38 + 6;
 
         let left = rect.right + 6;
         if (left + menuWidth > window.innerWidth - 8) {
@@ -93,7 +108,7 @@ export const DugnadTable = ({
         const maxTop = window.innerHeight - 8 - halfMenuHeight;
         top = Math.min(Math.max(top, minTop), maxTop);
 
-        setMenuState({ task, top, left });
+        setMenuState({ task, isRegistered: registered, top, left });
     };
 
     const adminMenuPending =
@@ -184,28 +199,62 @@ export const DugnadTable = ({
                             }}
                             onClick={(event) => event.stopPropagation()}
                         >
-                            <button
-                                type="button"
-                                disabled={adminMenuPending}
-                                onClick={() => {
-                                    closeMenu();
-                                    onAdminEdit?.(menuState.task);
-                                }}
-                                className="block w-full cursor-pointer border-b border-[#eef2f5] px-3 py-2 text-left text-xs font-medium text-[#4f5963] hover:bg-[#f3f7fb] disabled:cursor-not-allowed disabled:opacity-70"
-                            >
-                                Rediger
-                            </button>
-                            <button
-                                type="button"
-                                disabled={adminMenuPending}
-                                onClick={() => {
-                                    closeMenu();
-                                    void onAdminDelete?.(menuState.task);
-                                }}
-                                className="block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-[#b34a3f] hover:bg-[#fcf1ef] disabled:cursor-not-allowed disabled:opacity-70"
-                            >
-                                Slett
-                            </button>
+                            {menuState.isRegistered && !menuState.task.isCompleted && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        closeMenu();
+                                        onToggle(menuState.task.id);
+                                    }}
+                                    className={cn(
+                                        "block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-[#4f5963] hover:bg-[#f3f7fb]",
+                                        isAdmin && "border-b border-[#eef2f5]",
+                                    )}
+                                >
+                                    Meld av
+                                </button>
+                            )}
+                            {isAdmin && (
+                                <>
+                                    {onAdminToggleComplete && (
+                                        <button
+                                            type="button"
+                                            disabled={adminMenuPending}
+                                            onClick={() => {
+                                                closeMenu();
+                                                void onAdminToggleComplete(menuState.task);
+                                            }}
+                                            className="block w-full cursor-pointer border-b border-[#eef2f5] px-3 py-2 text-left text-xs font-medium text-[#4f5963] hover:bg-[#f3f7fb] disabled:cursor-not-allowed disabled:opacity-70"
+                                        >
+                                            {menuState.task.isCompleted
+                                                ? "Åpne igjen"
+                                                : "Marker utført"}
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        disabled={adminMenuPending}
+                                        onClick={() => {
+                                            closeMenu();
+                                            onAdminEdit?.(menuState.task);
+                                        }}
+                                        className="block w-full cursor-pointer border-b border-[#eef2f5] px-3 py-2 text-left text-xs font-medium text-[#4f5963] hover:bg-[#f3f7fb] disabled:cursor-not-allowed disabled:opacity-70"
+                                    >
+                                        Rediger
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={adminMenuPending}
+                                        onClick={() => {
+                                            closeMenu();
+                                            void onAdminDelete?.(menuState.task);
+                                        }}
+                                        className="block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-[#b34a3f] hover:bg-[#fcf1ef] disabled:cursor-not-allowed disabled:opacity-70"
+                                    >
+                                        Slett
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>,
                     document.body,

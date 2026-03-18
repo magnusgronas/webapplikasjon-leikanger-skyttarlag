@@ -1,7 +1,4 @@
-import { NextResponse } from "next/server";
-import { applyRollingSession } from "@/lib/auth/session";
-import { resolveCurrentMember } from "@/lib/dugnad/current-member";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { buildDugnadJson, requireDugnadMember } from "@/lib/dugnad/route-auth";
 
 interface TaskEligibilityRecord {
     id: number;
@@ -12,9 +9,6 @@ interface TaskEligibilityRecord {
     }[];
 }
 
-const json = (req: Request, body: unknown, init?: ResponseInit) =>
-    applyRollingSession(req, NextResponse.json(body, init));
-
 /**
  * Toggles the current member's registration for one dugnad task.
  *
@@ -23,22 +17,30 @@ const json = (req: Request, body: unknown, init?: ResponseInit) =>
  * @returns Registration status, or an auth, validation, or persistence error response.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ taskId: string }> }) {
-    const currentMember = await resolveCurrentMember(req);
-    if (!currentMember.ok) {
-        return json(req, { error: currentMember.error }, { status: currentMember.status });
+    const memberGuard = await requireDugnadMember(req);
+    if (!memberGuard.ok) {
+        return memberGuard.response;
     }
+
+    const { currentMember, routeClient } = memberGuard;
 
     const { taskId: taskIdParam } = await ctx.params;
     const taskId = Number(taskIdParam);
 
     if (!Number.isFinite(taskId) || taskId <= 0) {
-        return json(req, { error: "invalid_task_id" }, { status: 400 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "invalid_task_id" },
+            {
+                status: 400,
+            },
+        );
     }
 
-    const adminClient = createAdminClient();
-    const { memberId, clubId } = currentMember.context;
+    const { memberId, clubId } = currentMember;
 
-    const taskResult = await adminClient
+    const taskResult = await routeClient.supabase
         .from("volunteer_task")
         .select("id, is_completed, max_participants, volunteer_list!inner(shooting_club_id)")
         .eq("id", taskId)
@@ -46,12 +48,19 @@ export async function POST(req: Request, ctx: { params: Promise<{ taskId: string
         .single();
 
     if (taskResult.error || !taskResult.data) {
-        return json(req, { error: "task_not_found" }, { status: 404 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "task_not_found" },
+            {
+                status: 404,
+            },
+        );
     }
 
     const task = taskResult.data as TaskEligibilityRecord;
 
-    const existingRegistrationResult = await adminClient
+    const existingRegistrationResult = await routeClient.supabase
         .from("member_volunteer_task")
         .select("member_id")
         .eq("member_id", memberId)
@@ -59,48 +68,90 @@ export async function POST(req: Request, ctx: { params: Promise<{ taskId: string
         .maybeSingle();
 
     if (existingRegistrationResult.error) {
-        return json(req, { error: "registration_lookup_failed" }, { status: 500 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "registration_lookup_failed" },
+            {
+                status: 500,
+            },
+        );
     }
 
     if (existingRegistrationResult.data) {
-        const deleteResult = await adminClient
+        const deleteResult = await routeClient.supabase
             .from("member_volunteer_task")
             .delete()
             .eq("member_id", memberId)
             .eq("volunteer_task_id", task.id);
 
         if (deleteResult.error) {
-            return json(req, { error: "registration_delete_failed" }, { status: 500 });
+            return buildDugnadJson(
+                req,
+                routeClient.applyCookies,
+                { error: "registration_delete_failed" },
+                {
+                    status: 500,
+                },
+            );
         }
 
-        return json(req, { status: "removed" });
+        return buildDugnadJson(req, routeClient.applyCookies, { status: "removed" });
     }
 
     if (task.is_completed) {
-        return json(req, { error: "task_completed" }, { status: 409 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "task_completed" },
+            {
+                status: 409,
+            },
+        );
     }
 
-    const registrationCountResult = await adminClient
+    const registrationCountResult = await routeClient.supabase
         .from("member_volunteer_task")
         .select("*", { count: "exact", head: true })
         .eq("volunteer_task_id", task.id);
 
     if (registrationCountResult.error) {
-        return json(req, { error: "registration_count_failed" }, { status: 500 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "registration_count_failed" },
+            {
+                status: 500,
+            },
+        );
     }
 
     const registrationCount = registrationCountResult.count ?? 0;
     if (registrationCount >= task.max_participants) {
-        return json(req, { error: "task_full" }, { status: 409 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "task_full" },
+            {
+                status: 409,
+            },
+        );
     }
 
-    const insertResult = await adminClient
+    const insertResult = await routeClient.supabase
         .from("member_volunteer_task")
         .insert({ member_id: memberId, volunteer_task_id: task.id });
 
     if (insertResult.error) {
-        return json(req, { error: "registration_insert_failed" }, { status: 500 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "registration_insert_failed" },
+            {
+                status: 500,
+            },
+        );
     }
 
-    return json(req, { status: "added" });
+    return buildDugnadJson(req, routeClient.applyCookies, { status: "added" });
 }

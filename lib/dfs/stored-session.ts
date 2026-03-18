@@ -8,10 +8,12 @@ import {
 } from "@/lib/dfs/cookies";
 import { createAdminClient } from "@/lib/supabase/admin";
 const FALLBACK_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14;
+const TRUSTED_DEVICE_TTL_MS = 1000 * 60 * 60 * 24 * 365;
 
 interface StoredSessionRecord {
     encrypted_cookies: string;
     expires_at: string | null;
+    trusted_until: string | null;
 }
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -88,6 +90,94 @@ const decrypt = (ciphertext: string, key: Buffer): string | null => {
     } catch {
         return null;
     }
+};
+
+/**
+ * Returns whether a stored timestamp is in the past.
+ *
+ * @param value Stored ISO timestamp.
+ * @returns `true` when the timestamp is valid and expired.
+ */
+const isExpiredTimestamp = (value: string | null): boolean => {
+    if (!value) {
+        return false;
+    }
+
+    const parsed = new Date(value);
+    return !Number.isNaN(parsed.getTime()) && parsed.getTime() <= Date.now();
+};
+
+/**
+ * Loads one encrypted stored-session row.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ * @returns Stored row, or `null` when missing.
+ */
+const loadStoredSessionRecord = async (
+    authUserId: string,
+    deviceId: string,
+): Promise<StoredSessionRecord | null> => {
+    const adminClient = createAdminClient();
+    const result = await adminClient
+        .from("member_dfs_session")
+        .select("encrypted_cookies, expires_at, trusted_until")
+        .eq("auth_user_id", authUserId)
+        .eq("device_id", deviceId)
+        .maybeSingle();
+
+    if (result.error || !result.data) {
+        return null;
+    }
+
+    return result.data as StoredSessionRecord;
+};
+
+/**
+ * Decrypts one stored DFS session row.
+ *
+ * @param row Stored encrypted session row.
+ * @param key 32-byte encryption key.
+ * @returns Stored DFS cookies, or `null` if the payload is invalid.
+ */
+const decodeStoredSession = (
+    row: StoredSessionRecord,
+    key: Buffer,
+): Record<string, string> | null => {
+    const decrypted = decrypt(row.encrypted_cookies, key);
+    if (!decrypted) return null;
+
+    try {
+        const parsed = JSON.parse(decrypted) as Record<string, string>;
+        if (!parsed[".EPiServerLogin"]) return null;
+        return parsed;
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * Loads stored DFS cookies after validating one expiry field.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ * @param expiryField Stored expiry field that must still be valid.
+ * @returns Stored DFS cookies, or `null` if the row is missing, expired, or invalid.
+ */
+const getStoredSessionByExpiry = async (
+    authUserId: string,
+    deviceId: string,
+    expiryField: "expires_at" | "trusted_until",
+): Promise<Record<string, string> | null> => {
+    const key = decodeEncryptionKey();
+    if (!key) return null;
+
+    const row = await loadStoredSessionRecord(authUserId, deviceId);
+    if (!row || isExpiredTimestamp(row[expiryField])) {
+        return null;
+    }
+
+    return decodeStoredSession(row, key);
 };
 
 /**
@@ -177,6 +267,7 @@ export const saveStoredDfsSession = async (
             device_id: deviceId,
             encrypted_cookies: encryptedCookies,
             expires_at: merged.expiresAt.toISOString(),
+            trusted_until: new Date(Date.now() + TRUSTED_DEVICE_TTL_MS).toISOString(),
             updated_at: new Date().toISOString(),
         },
         { onConflict: "auth_user_id,device_id" },
@@ -195,42 +286,21 @@ export const saveStoredDfsSession = async (
 export const getStoredDfsSession = async (
     authUserId: string,
     deviceId: string,
-): Promise<Record<string, string> | null> => {
-    const key = decodeEncryptionKey();
-    if (!key) return null;
+): Promise<Record<string, string> | null> =>
+    getStoredSessionByExpiry(authUserId, deviceId, "expires_at");
 
-    const adminClient = createAdminClient();
-    const result = await adminClient
-        .from("member_dfs_session")
-        .select("encrypted_cookies, expires_at")
-        .eq("auth_user_id", authUserId)
-        .eq("device_id", deviceId)
-        .maybeSingle();
-
-    if (result.error || !result.data) {
-        return null;
-    }
-
-    const row = result.data as StoredSessionRecord;
-
-    if (row.expires_at) {
-        const expiresAt = new Date(row.expires_at);
-        if (!Number.isNaN(expiresAt.getTime()) && expiresAt.getTime() <= Date.now()) {
-            return null;
-        }
-    }
-
-    const decrypted = decrypt(row.encrypted_cookies, key);
-    if (!decrypted) return null;
-
-    try {
-        const parsed = JSON.parse(decrypted) as Record<string, string>;
-        if (!parsed[".EPiServerLogin"]) return null;
-        return parsed;
-    } catch {
-        return null;
-    }
-};
+/**
+ * Loads stored DFS cookies for trusted-device login.
+ *
+ * @param authUserId Auth user id.
+ * @param deviceId Stable browser device id.
+ * @returns Stored DFS cookies, or `null` if device trust is missing or expired.
+ */
+export const getStoredTrustedDfsSession = async (
+    authUserId: string,
+    deviceId: string,
+): Promise<Record<string, string> | null> =>
+    getStoredSessionByExpiry(authUserId, deviceId, "trusted_until");
 
 /**
  * Deletes the stored DFS session for one auth user and device.

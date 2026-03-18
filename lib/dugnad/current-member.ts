@@ -2,7 +2,7 @@ import { getAuthIdentity } from "@/lib/auth/identity";
 import { getSessionUserId } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-interface CurrentMemberContext {
+export interface CurrentMemberContext {
     memberId: string;
     memberName: string;
     clubId: number;
