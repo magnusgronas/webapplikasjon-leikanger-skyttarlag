@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils/tw";
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const Sidebar = () => {
@@ -21,13 +22,14 @@ export const Sidebar = () => {
             <ThemeToggle />
 
             {loggedIn && (
-                <button
-                    type="button"
+                <Button
+                    variant="outline"
+                    size="sm"
                     onClick={logout}
-                    className="cursor-pointer text-left text-sm text-muted hover:text-foreground"
+                    className="mt-3 mb-10 self-start"
                 >
                     Logg ut
-                </button>
+                </Button>
             )}
         </aside>
     );

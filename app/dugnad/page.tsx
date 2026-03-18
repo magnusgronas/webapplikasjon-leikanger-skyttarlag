@@ -89,7 +89,7 @@ export default function Page() {
                         <p className="mt-1 text-sm text-t-text-secondary">Meld deg på oppgaver.</p>
                     </div>
 
-                    <section className="rounded-md border border-white/50 bg-white/48 p-1 backdrop-blur-md shadow-[0_10px_28px_rgba(65,110,158,0.14)]">
+                    <section className="rounded-md border border-t-glass-border bg-t-glass p-1 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
                         <div className="flex flex-col md:flex-row md:items-center md:gap-0">
                             <label className="flex min-w-0 flex-col border-b border-t-border px-2.5 py-1 md:flex-[1.15] md:border-r md:border-b-0 md:border-t-border-focus">
                                 <span className="text-[11px] font-medium text-t-text-secondary">
@@ -162,7 +162,7 @@ export default function Page() {
 
                     <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
                         {loading ? (
-                            <div className="h-5 w-[11.5rem] animate-pulse rounded bg-white/58" />
+                            <div className="h-5 w-[11.5rem] animate-pulse rounded bg-t-glass-field" />
                         ) : (
                             <p className="text-sm text-t-text-tertiary transition-opacity duration-200">
                                 Totalt antall påmeldte:{" "}
@@ -174,10 +174,10 @@ export default function Page() {
 
                         <div className="flex flex-wrap items-center gap-2">
                             {loading ? (
-                                <span className="h-8 w-[7.5rem] animate-pulse rounded-full bg-white/58" />
+                                <span className="h-8 w-[7.5rem] animate-pulse rounded-full bg-t-glass-field" />
                             ) : (
                                 <>
-                                    <span className="rounded-full border border-white/55 bg-white/52 px-3 py-1.5 text-sm text-t-text-tertiary backdrop-blur-sm transition-opacity duration-200">
+                                    <span className="rounded-full border border-t-glass-inner-border bg-t-glass-inner px-3 py-1.5 text-sm text-t-text-tertiary backdrop-blur-sm transition-opacity duration-200">
                                         Påmeldt{" "}
                                         <span className="font-semibold text-t-text">
                                             {myRegistrationCount}
@@ -186,7 +186,7 @@ export default function Page() {
                                     </span>
 
                                     {isAdmin && (
-                                        <div className="inline-flex rounded-full border border-white/55 bg-white/52 p-1 backdrop-blur-sm">
+                                        <div className="inline-flex rounded-full border border-t-glass-inner-border bg-t-glass-inner p-1 backdrop-blur-sm">
                                             {[
                                                 { value: "active", label: "Aktive" },
                                                 { value: "archived", label: "Arkiv" },
@@ -208,7 +208,7 @@ export default function Page() {
                                                         className={`rounded-full px-3 py-1 text-sm transition-colors ${
                                                             selected
                                                                 ? "bg-t-primary text-t-primary-fg"
-                                                                : "text-t-text-tertiary hover:bg-white/65"
+                                                                : "text-t-text-tertiary hover:bg-t-glass-hover"
                                                         }`}
                                                     >
                                                         {option.label}

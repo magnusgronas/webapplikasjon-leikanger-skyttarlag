@@ -43,7 +43,7 @@ export const ForgotForm = ({
                 autoComplete="email"
                 value={email}
                 onChange={(e) => onEmailChange(e.target.value)}
-                className="mt-1 w-full border-t-border bg-white/60 text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus"
+                className="mt-1 w-full border-t-border bg-t-glass-field text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus"
                 placeholder="Skriv inn e-post"
             />
         </div>

@@ -116,10 +116,10 @@ export const DugnadTable = ({
 
     return (
         <>
-            <div className="overflow-hidden rounded-md bg-white/44 backdrop-blur-md shadow-[0_14px_34px_rgba(63,106,153,0.16)]">
+            <div className="overflow-hidden rounded-md bg-t-glass-table backdrop-blur-md shadow-[0_14px_34px_var(--t-glass-table-shadow)]">
                 <div className="overflow-x-auto">
                     <table className="w-full bg-transparent text-left lg:min-w-245">
-                        <thead className="bg-white/50">
+                        <thead className="bg-t-glass-thead">
                             <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
                                 <th className="py-3.5 pl-4 pr-3">Frist</th>
                                 <th className="py-3.5 px-3">Oppgave</th>
@@ -191,7 +191,7 @@ export const DugnadTable = ({
                 createPortal(
                     <div className="fixed inset-0 z-[190]" onClick={closeMenu}>
                         <div
-                            className="absolute min-w-[7rem] overflow-hidden rounded-lg border border-t-border-subtle bg-white shadow-[0_12px_24px_rgba(63,106,153,0.18)]"
+                            className="absolute min-w-[7rem] overflow-hidden rounded-lg border border-t-border-subtle bg-background shadow-[0_12px_24px_var(--t-glass-table-shadow)]"
                             style={{
                                 top: `${menuState.top}px`,
                                 left: `${menuState.left}px`,

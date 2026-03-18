@@ -31,7 +31,7 @@ export const MemberInfo = ({ card }: MemberInfoProps) => (
             </div>
         )}
 
-        <div className="rounded-full border border-white/55 bg-white/52 px-4 py-2 text-center backdrop-blur-sm">
+        <div className="rounded-full border border-t-glass-inner-border bg-t-glass-inner px-4 py-2 text-center backdrop-blur-sm">
             <span className="text-xs text-t-text-secondary">Skytter-ID</span>
             <p className="text-lg font-semibold tracking-tight text-t-text">{card.skytterId}</p>
         </div>
@@ -40,7 +40,7 @@ export const MemberInfo = ({ card }: MemberInfoProps) => (
             {CARD_FIELDS.filter((f) => f.key !== "skytterId").map(({ key, label }) => (
                 <div
                     key={key}
-                    className="flex items-baseline justify-between border-b border-white/40 py-2.5"
+                    className="flex items-baseline justify-between border-b border-t-glass-divider py-2.5"
                 >
                     <span className="text-[11px] font-medium text-t-text-secondary">{label}</span>
                     <span className="text-sm text-t-text">
@@ -55,7 +55,7 @@ export const MemberInfo = ({ card }: MemberInfoProps) => (
             ))}
         </div>
 
-        <div className="rounded-2xl border border-white/45 bg-white/40 px-4 py-3 backdrop-blur-sm">
+        <div className="rounded-2xl border border-t-glass-divider bg-t-glass-active px-4 py-3 backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3">
                 <span className="text-[11px] font-medium text-t-text-secondary">
                     Utførte dugnader
@@ -70,7 +70,7 @@ export const MemberInfo = ({ card }: MemberInfoProps) => (
                     {card.completedDugnadTasks.slice(0, 3).map((task) => (
                         <div
                             key={`${task.name}-${task.completedAt}`}
-                            className="flex items-center justify-between gap-3 border-t border-white/40 pt-2 text-sm"
+                            className="flex items-center justify-between gap-3 border-t border-t-glass-divider pt-2 text-sm"
                         >
                             <span className="text-t-text">{task.name}</span>
                             <span className="text-t-text-secondary">{task.completedAt}</span>

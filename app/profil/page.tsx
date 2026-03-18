@@ -18,7 +18,7 @@ export default function Page() {
                         </p>
                     </div>
 
-                    <section className="rounded-md border border-white/50 bg-white/48 p-5 backdrop-blur-md shadow-[0_10px_28px_rgba(65,110,158,0.14)]">
+                    <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
                         {loading && (
                             <p className="py-8 text-center text-sm text-t-text-muted">Laster...</p>
                         )}

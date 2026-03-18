@@ -31,7 +31,7 @@ export default function Page() {
     return (
         <div className="-m-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
             <div className="mx-auto w-full max-w-sm py-12 sm:py-20">
-                <section className="rounded-md border border-white/50 bg-white/48 p-5 backdrop-blur-md shadow-[0_10px_28px_rgba(65,110,158,0.14)]">
+                <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
                     <div className="mb-5">
                         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             {STEP_TITLES[state.step]}

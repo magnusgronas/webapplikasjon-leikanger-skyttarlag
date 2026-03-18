@@ -5,7 +5,7 @@ import { AuthError } from "@/components/logg-inn/AuthError";
 import { Input } from "@/components/ui/DugnadInput";
 
 const inputCls =
-    "mt-1 w-full border-t-border bg-white/60 text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus";
+    "mt-1 w-full border-t-border bg-t-glass-field text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus";
 
 interface LoginFormProps {
     email: string;

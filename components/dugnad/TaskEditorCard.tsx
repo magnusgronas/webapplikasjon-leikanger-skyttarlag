@@ -40,7 +40,7 @@ export const TaskEditorCard = ({
     onSubmit,
     onCancel,
 }: TaskEditorCardProps) => (
-    <section className="rounded-md border border-white/50 bg-white/48 p-3 backdrop-blur-md shadow-[0_10px_28px_rgba(65,110,158,0.14)] sm:p-4">
+    <section className="rounded-md border border-t-glass-border bg-t-glass p-3 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)] sm:p-4">
         <h2 className="text-sm font-semibold text-t-text">{heading}</h2>
         <form onSubmit={onSubmit} className="mt-3 space-y-3">
             <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">
@@ -49,7 +49,7 @@ export const TaskEditorCard = ({
                     type="text"
                     value={titleValue}
                     onChange={(e) => onTitleChange(e.target.value)}
-                    className="border border-white/60 bg-white/70 px-2.5 py-2 text-sm text-t-text-body"
+                    className="border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body"
                     required
                     minLength={2}
                 />
@@ -60,7 +60,7 @@ export const TaskEditorCard = ({
                 <textarea
                     value={descriptionValue}
                     onChange={(e) => onDescriptionChange(e.target.value)}
-                    className="min-h-20 rounded-md border border-white/60 bg-white/70 px-2.5 py-2 text-sm text-t-text-body outline-none transition-colors focus:border-t-primary-hover"
+                    className="min-h-20 rounded-md border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body outline-none transition-colors focus:border-t-primary-hover"
                     required
                     minLength={2}
                 />
@@ -73,7 +73,7 @@ export const TaskEditorCard = ({
                         type="date"
                         value={deadlineValue}
                         onChange={(e) => onDeadlineChange(e.target.value)}
-                        className="border border-white/60 bg-white/70 px-2.5 py-2 text-sm text-t-text-body"
+                        className="border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body"
                         required
                     />
                 </label>
@@ -87,7 +87,7 @@ export const TaskEditorCard = ({
                         step={1}
                         value={workloadValue}
                         onChange={(e) => onWorkloadChange(e.target.value)}
-                        className="border border-white/60 bg-white/70 px-2.5 py-2 text-sm text-t-text-body"
+                        className="border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body"
                         required
                     />
                 </label>
@@ -101,7 +101,7 @@ export const TaskEditorCard = ({
                         step={1}
                         value={maxParticipantsValue}
                         onChange={(e) => onMaxParticipantsChange(e.target.value)}
-                        className="border border-white/60 bg-white/70 px-2.5 py-2 text-sm text-t-text-body"
+                        className="border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body"
                         required
                     />
                 </label>
@@ -111,7 +111,7 @@ export const TaskEditorCard = ({
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="rounded-lg border border-t-border-cancel bg-white/65 px-3 py-2 text-sm font-medium text-t-text-tertiary"
+                    className="rounded-lg border border-t-border-cancel bg-t-glass-field px-3 py-2 text-sm font-medium text-t-text-tertiary"
                 >
                     Avbryt
                 </button>
