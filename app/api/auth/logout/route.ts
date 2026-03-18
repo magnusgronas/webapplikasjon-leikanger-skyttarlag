@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { clearSessionCookie, getDeviceId, getSessionUserId } from "@/lib/auth/session";
+import { clearSessionCookie } from "@/lib/auth/session";
 import { dfs, forwardCookies, extractSetCookies } from "@/lib/dfs/client";
-import { deleteStoredDfsSession } from "@/lib/dfs/stored-session";
 
 const COOKIES_TO_CLEAR = [
     ".EPiServerLogin",
@@ -11,19 +10,13 @@ const COOKIES_TO_CLEAR = [
 ] as const;
 
 /**
- * Logs the current browser out of the app and clears any stored DFS session.
+ * Logs the current browser out of the app and clears active DFS cookies.
  *
  * @param req Incoming request with app and DFS cookies.
  * @returns Logout response with cleared cookies.
  */
 export async function POST(req: Request) {
     const resp = NextResponse.json({ ok: true });
-
-    const authUserId = getSessionUserId(req);
-    const deviceId = getDeviceId(req);
-    if (authUserId && deviceId) {
-        await deleteStoredDfsSession(authUserId, deviceId);
-    }
 
     try {
         const res = await dfs("/Auth/Logout", {
