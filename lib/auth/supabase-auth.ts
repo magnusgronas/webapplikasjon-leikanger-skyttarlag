@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createRouteClient } from "@/lib/supabase/route";
 
 /**
  * Creates a short-lived Supabase client for email/password auth calls.
@@ -99,6 +101,48 @@ export const signInLocalAuth = async (
     }
 
     return { userId: result.data.user.id };
+};
+
+/**
+ * Signs in with Supabase email/password auth and stores the route session cookies.
+ *
+ * @param req Incoming request.
+ * @param resp Response that should receive Supabase auth cookies.
+ * @param email Login email.
+ * @param password Login password.
+ * @returns Auth user id if the credentials are valid, or `null` otherwise.
+ */
+export const signInRouteAuth = async (
+    req: Request,
+    email: string,
+    password: string,
+): Promise<{ userId: string; applyCookies: (resp: NextResponse) => NextResponse } | null> => {
+    const { supabase, applyCookies } = createRouteClient(req);
+    const result = await supabase.auth.signInWithPassword({
+        email: normalizeEmail(email),
+        password,
+    });
+
+    if (result.error || !result.data.user) {
+        return null;
+    }
+
+    return {
+        userId: result.data.user.id,
+        applyCookies,
+    };
+};
+
+/**
+ * Clears the Supabase route session cookies from the current browser session.
+ *
+ * @param req Incoming request.
+ * @param resp Response that should clear Supabase auth cookies.
+ */
+export const signOutRouteAuth = async (req: Request, resp: NextResponse) => {
+    const { supabase, applyCookies } = createRouteClient(req);
+    await supabase.auth.signOut();
+    applyCookies(resp);
 };
 
 /**

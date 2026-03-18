@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TaskRow, VolunteerTasksPayload } from "@/app/dugnad/data";
-import { applyRollingSession } from "@/lib/auth/session";
-import { resolveCurrentMember } from "@/lib/dugnad/current-member";
+import { buildDugnadJson, requireDugnadAdmin, requireDugnadMember } from "@/lib/dugnad/route-auth";
 import { parseTaskMutationInput } from "@/lib/dugnad/task-mutation";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,13 +24,8 @@ interface MemberRecord {
     name: string;
 }
 
-const json = (req: Request, body: unknown, init?: ResponseInit) =>
-    applyRollingSession(req, NextResponse.json(body, init));
-
-const resolveVolunteerListId = async (clubId: number) => {
-    const adminClient = createAdminClient();
-
-    const existingListResult = await adminClient
+const resolveVolunteerListId = async (supabase: SupabaseClient, clubId: number) => {
+    const existingListResult = await supabase
         .from("volunteer_list")
         .select("id")
         .eq("shooting_club_id", clubId)
@@ -47,7 +41,7 @@ const resolveVolunteerListId = async (clubId: number) => {
         return { ok: true as const, volunteerListId: Number(existingListResult.data.id) };
     }
 
-    const createdListResult = await adminClient
+    const createdListResult = await supabase
         .from("volunteer_list")
         .insert({
             shooting_club_id: clubId,
@@ -73,15 +67,15 @@ const resolveVolunteerListId = async (clubId: number) => {
  * @returns Task rows, or an auth or fetch error response.
  */
 export async function GET(req: Request) {
-    const currentMember = await resolveCurrentMember(req);
-    if (!currentMember.ok) {
-        return json(req, { error: currentMember.error }, { status: currentMember.status });
+    const memberGuard = await requireDugnadMember(req);
+    if (!memberGuard.ok) {
+        return memberGuard.response;
     }
 
-    const adminClient = createAdminClient();
-    const { memberId, memberName, clubId } = currentMember.context;
+    const { currentMember, routeClient } = memberGuard;
+    const { memberId, memberName, clubId } = currentMember;
 
-    const tasksResult = await adminClient
+    const tasksResult = await routeClient.supabase
         .from("volunteer_task")
         .select(
             "id, title, description, deadline, workload, is_completed, max_participants, volunteer_list!inner(shooting_club_id)",
@@ -90,7 +84,12 @@ export async function GET(req: Request) {
         .order("deadline", { ascending: true });
 
     if (tasksResult.error) {
-        return json(req, { error: "tasks_fetch_failed" }, { status: 500 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "tasks_fetch_failed" },
+            { status: 500 },
+        );
     }
 
     const tasks = (tasksResult.data ?? []) as TaskRecord[];
@@ -98,13 +97,20 @@ export async function GET(req: Request) {
 
     let registrations: TaskRegistrationRecord[] = [];
     if (taskIds.length > 0) {
-        const registrationsResult = await adminClient
+        const registrationsResult = await routeClient.supabase
             .from("member_volunteer_task")
             .select("member_id, volunteer_task_id")
             .in("volunteer_task_id", taskIds);
 
         if (registrationsResult.error) {
-            return json(req, { error: "registrations_fetch_failed" }, { status: 500 });
+            return buildDugnadJson(
+                req,
+                routeClient.applyCookies,
+                { error: "registrations_fetch_failed" },
+                {
+                    status: 500,
+                },
+            );
         }
 
         registrations = (registrationsResult.data ?? []) as TaskRegistrationRecord[];
@@ -114,13 +120,19 @@ export async function GET(req: Request) {
     const membersById = new Map<string, string>();
 
     if (memberIds.length > 0) {
+        const adminClient = createAdminClient();
         const membersResult = await adminClient
             .from("member")
             .select("id, name")
             .in("id", memberIds);
 
         if (membersResult.error) {
-            return json(req, { error: "members_fetch_failed" }, { status: 500 });
+            return buildDugnadJson(
+                req,
+                routeClient.applyCookies,
+                { error: "members_fetch_failed" },
+                { status: 500 },
+            );
         }
 
         const members = (membersResult.data ?? []) as MemberRecord[];
@@ -168,12 +180,12 @@ export async function GET(req: Request) {
         currentMember: {
             id: String(memberId),
             name: memberName,
-            isAdmin: currentMember.context.isAdmin,
+            isAdmin: currentMember.isAdmin,
         },
         rows,
     };
 
-    return json(req, payload);
+    return buildDugnadJson(req, routeClient.applyCookies, payload);
 }
 
 /**
@@ -183,28 +195,39 @@ export async function GET(req: Request) {
  * @returns Created task id, or an auth, validation, or persistence error response.
  */
 export async function POST(req: Request) {
-    const currentMember = await resolveCurrentMember(req);
-    if (!currentMember.ok) {
-        return json(req, { error: currentMember.error }, { status: currentMember.status });
+    const adminGuard = await requireDugnadAdmin(req);
+    if (!adminGuard.ok) {
+        return adminGuard.response;
     }
 
-    if (!currentMember.context.isAdmin) {
-        return json(req, { error: "admin_required" }, { status: 403 });
-    }
+    const { currentMember, routeClient } = adminGuard;
 
     const body = await req.json().catch(() => null);
     const parsed = parseTaskMutationInput(body);
     if (!parsed.ok) {
-        return json(req, { error: parsed.error }, { status: 400 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: parsed.error },
+            {
+                status: 400,
+            },
+        );
     }
 
-    const volunteerList = await resolveVolunteerListId(currentMember.context.clubId);
+    const volunteerList = await resolveVolunteerListId(routeClient.supabase, currentMember.clubId);
     if (!volunteerList.ok) {
-        return json(req, { error: volunteerList.error }, { status: 500 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: volunteerList.error },
+            {
+                status: 500,
+            },
+        );
     }
 
-    const adminClient = createAdminClient();
-    const createTaskResult = await adminClient
+    const createTaskResult = await routeClient.supabase
         .from("volunteer_task")
         .insert({
             volunteer_list_id: volunteerList.volunteerListId,
@@ -219,10 +242,15 @@ export async function POST(req: Request) {
         .single();
 
     if (createTaskResult.error || !createTaskResult.data) {
-        return json(req, { error: "task_create_failed" }, { status: 500 });
+        return buildDugnadJson(
+            req,
+            routeClient.applyCookies,
+            { error: "task_create_failed" },
+            { status: 500 },
+        );
     }
 
-    return json(req, {
+    return buildDugnadJson(req, routeClient.applyCookies, {
         status: "created",
         taskId: String(createTaskResult.data.id),
     });

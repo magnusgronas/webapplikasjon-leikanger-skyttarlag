@@ -13,6 +13,8 @@ export default function Page() {
         setQuery,
         deadlineQuery,
         setDeadlineQuery,
+        adminTaskFilter,
+        setAdminTaskFilter,
         filteredRows,
         myRegistrationCount,
         totalRegistrations,
@@ -24,6 +26,7 @@ export default function Page() {
         createTask,
         updateTask,
         deleteTask,
+        setTaskCompletion,
         creatingTask,
         loading,
         refreshing,
@@ -173,13 +176,48 @@ export default function Page() {
                             {loading ? (
                                 <span className="h-8 w-[7.5rem] animate-pulse rounded-full bg-white/58" />
                             ) : (
-                                <span className="rounded-full border border-white/55 bg-white/52 px-3 py-1.5 text-sm text-[#5f6973] backdrop-blur-sm transition-opacity duration-200">
-                                    Påmeldt{" "}
-                                    <span className="font-semibold text-[#2d3338]">
-                                        {myRegistrationCount}
-                                    </span>{" "}
-                                    av {taskCount}
-                                </span>
+                                <>
+                                    <span className="rounded-full border border-white/55 bg-white/52 px-3 py-1.5 text-sm text-[#5f6973] backdrop-blur-sm transition-opacity duration-200">
+                                        Påmeldt{" "}
+                                        <span className="font-semibold text-[#2d3338]">
+                                            {myRegistrationCount}
+                                        </span>{" "}
+                                        av {taskCount}
+                                    </span>
+
+                                    {isAdmin && (
+                                        <div className="inline-flex rounded-full border border-white/55 bg-white/52 p-1 backdrop-blur-sm">
+                                            {[
+                                                { value: "active", label: "Aktive" },
+                                                { value: "archived", label: "Arkiv" },
+                                                { value: "all", label: "Alle" },
+                                            ].map((option) => {
+                                                const selected = adminTaskFilter === option.value;
+                                                return (
+                                                    <button
+                                                        key={option.value}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setAdminTaskFilter(
+                                                                option.value as
+                                                                    | "active"
+                                                                    | "archived"
+                                                                    | "all",
+                                                            )
+                                                        }
+                                                        className={`rounded-full px-3 py-1 text-sm transition-colors ${
+                                                            selected
+                                                                ? "bg-[#9d8557] text-[#f7f3e9]"
+                                                                : "text-[#5f6973] hover:bg-white/65"
+                                                        }`}
+                                                    >
+                                                        {option.label}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </>
                             )}
                             {isAdmin && (
                                 <button
@@ -262,6 +300,9 @@ export default function Page() {
                         adminActionTaskId={adminActionTaskId}
                         onAdminEdit={startEditTask}
                         onAdminDelete={handleDeleteTask}
+                        onAdminToggleComplete={(task) =>
+                            setTaskCompletion(task.id, !task.isCompleted)
+                        }
                         onToggle={toggleRegistration}
                     />
                 </div>

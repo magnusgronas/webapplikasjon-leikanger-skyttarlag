@@ -26,6 +26,7 @@ jobs:
 
             - run: pnpm type-check
             - run: pnpm lint
+            - run: pnpm test
             - run: pnpm dup-check
 
             - run: pnpm build

@@ -6,7 +6,15 @@ interface MemberInfoProps {
     card: MemberCard;
 }
 
-const formatValue = (key: keyof MemberCard, value: string): string => {
+const formatValue = (key: keyof MemberCard, value: string | number | boolean): string => {
+    if (typeof value === "number") {
+        return String(value);
+    }
+
+    if (typeof value !== "string") {
+        return value ? "Ja" : "Nei";
+    }
+
     if (key !== "memberType") return value;
     if (!value) return value;
 
@@ -36,10 +44,42 @@ export const MemberInfo = ({ card }: MemberInfoProps) => (
                 >
                     <span className="text-[11px] font-medium text-[#66707a]">{label}</span>
                     <span className="text-sm text-[#2d3338]">
-                        {formatValue(key, card[key] || "—")}
+                        {formatValue(
+                            key,
+                            card[key] === "" || card[key] === null || card[key] === undefined
+                                ? "—"
+                                : card[key],
+                        )}
                     </span>
                 </div>
             ))}
+        </div>
+
+        <div className="rounded-2xl border border-white/45 bg-white/40 px-4 py-3 backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-medium text-[#66707a]">Utførte dugnader</span>
+                <span className="text-sm font-semibold text-[#2d3338]">
+                    {card.completedDugnadCount}
+                </span>
+            </div>
+
+            {card.completedDugnadTasks.length > 0 ? (
+                <div className="mt-3 space-y-2">
+                    {card.completedDugnadTasks.slice(0, 3).map((task) => (
+                        <div
+                            key={`${task.name}-${task.completedAt}`}
+                            className="flex items-center justify-between gap-3 border-t border-white/40 pt-2 text-sm"
+                        >
+                            <span className="text-[#2d3338]">{task.name}</span>
+                            <span className="text-[#66707a]">{task.completedAt}</span>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <p className="mt-2 text-sm text-[#95a0ab]">
+                    Ingen registrerte utførte dugnader ennå.
+                </p>
+            )}
         </div>
     </div>
 );

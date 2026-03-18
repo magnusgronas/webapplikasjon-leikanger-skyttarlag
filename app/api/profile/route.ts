@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAuthIdentity } from "@/lib/auth/identity";
-import { applyRollingSession, getSessionUserId } from "@/lib/auth/session";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { buildAuthenticatedJson, getAuthenticatedRouteClient } from "@/lib/auth/route-session";
+import { applyRollingSession } from "@/lib/auth/session";
+import { createRouteClient } from "@/lib/supabase/route";
 
 interface LocalMemberRecord {
     id: string;
@@ -20,6 +21,61 @@ interface LocalMemberRecord {
           }[]
         | null;
 }
+
+interface CompletedTaskRecord {
+    completed_at: string | null;
+    volunteer_task:
+        | {
+              title: string;
+              deadline: string;
+          }
+        | {
+              title: string;
+              deadline: string;
+          }[]
+        | null;
+}
+
+type AuthenticatedSupabaseClient = NonNullable<
+    Awaited<ReturnType<typeof getAuthenticatedRouteClient>>
+>["supabase"];
+
+const readCompletedTask = (task: CompletedTaskRecord["volunteer_task"]) => {
+    if (!task) return null;
+    if (Array.isArray(task)) {
+        return task[0] ?? null;
+    }
+
+    return task;
+};
+
+const loadCompletedDugnadTasks = async (
+    supabase: AuthenticatedSupabaseClient,
+    memberId: string,
+): Promise<{ name: string; completedAt: string }[] | null> => {
+    const result = await supabase
+        .from("member_volunteer_task")
+        .select("completed_at, volunteer_task!inner(title, deadline)")
+        .eq("member_id", memberId)
+        .not("completed_at", "is", null)
+        .order("completed_at", { ascending: false });
+
+    if (result.error) {
+        return null;
+    }
+
+    return ((result.data ?? []) as CompletedTaskRecord[])
+        .map((row) => {
+            const task = readCompletedTask(row.volunteer_task);
+            if (!task) return null;
+
+            return {
+                name: task.title,
+                completedAt: formatIsoDateToNorwegian(row.completed_at!),
+            };
+        })
+        .filter((task): task is { name: string; completedAt: string } => task !== null);
+};
 
 /**
  * Reads a club name from the joined shooting-club payload.
@@ -58,8 +114,15 @@ const formatIsoDateToNorwegian = (value: string | null): string => {
  * @param req Incoming request.
  * @returns 401 profile response with rolling-session handling.
  */
-const buildNotAuthenticatedResponse = (req: Request) =>
-    applyRollingSession(req, NextResponse.json({ error: "not_authenticated" }, { status: 401 }));
+const buildNotAuthenticatedResponse = (req: Request) => {
+    const { applyCookies } = createRouteClient(req);
+    return applyCookies(
+        applyRollingSession(
+            req,
+            NextResponse.json({ error: "not_authenticated" }, { status: 401 }),
+        ),
+    );
+};
 
 /**
  * Loads the local profile for one signed-in auth user.
@@ -67,14 +130,16 @@ const buildNotAuthenticatedResponse = (req: Request) =>
  * @param authUserId Auth user id.
  * @returns Local profile payload, or `null` if no linked member exists.
  */
-const buildLocalProfileResponse = async (authUserId: string) => {
+const buildLocalProfileResponse = async (
+    authUserId: string,
+    supabase: AuthenticatedSupabaseClient,
+) => {
     const identity = await getAuthIdentity(authUserId);
     if (!identity?.member_id) {
         return null;
     }
 
-    const adminClient = createAdminClient();
-    const memberResult = await adminClient
+    const memberResult = await supabase
         .from("member")
         .select("id, name, is_admin, klasse, member_type, dob, address, shooting_club(name)")
         .eq("id", identity.member_id)
@@ -85,6 +150,7 @@ const buildLocalProfileResponse = async (authUserId: string) => {
     }
 
     const member = memberResult.data as LocalMemberRecord;
+    const completedDugnadTasks = await loadCompletedDugnadTasks(supabase, member.id);
 
     return {
         skytterId: member.id,
@@ -94,6 +160,8 @@ const buildLocalProfileResponse = async (authUserId: string) => {
         memberType: member.member_type ?? "Ukjent",
         dob: formatIsoDateToNorwegian(member.dob),
         address: member.address ?? "-",
+        completedDugnadCount: completedDugnadTasks?.length ?? 0,
+        completedDugnadTasks: completedDugnadTasks ?? [],
         isAdmin: Boolean(member.is_admin),
     };
 };
@@ -105,15 +173,18 @@ const buildLocalProfileResponse = async (authUserId: string) => {
  * @returns Member profile response, or `not_authenticated` if no linked member exists.
  */
 export async function GET(req: Request) {
-    const authUserId = getSessionUserId(req);
-    if (!authUserId) {
+    const routeClient = await getAuthenticatedRouteClient(req);
+    if (!routeClient) {
         return buildNotAuthenticatedResponse(req);
     }
 
-    const localProfile = await buildLocalProfileResponse(authUserId);
+    const localProfile = await buildLocalProfileResponse(
+        routeClient.authUserId,
+        routeClient.supabase,
+    );
     if (!localProfile) {
         return buildNotAuthenticatedResponse(req);
     }
 
-    return applyRollingSession(req, NextResponse.json(localProfile));
+    return buildAuthenticatedJson(req, routeClient.applyCookies, localProfile);
 }

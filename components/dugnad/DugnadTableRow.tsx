@@ -27,11 +27,20 @@ const formatDeadline = (iso: string): string => {
     return date.toLocaleDateString("nb-NO", { day: "numeric", month: "short" });
 };
 
+const isPastDeadline = (iso: string): boolean => iso < new Date().toISOString().slice(0, 10);
+
 const getStatus = (task: Task, regLevel: RegistrationLevel) => {
     if (task.isCompleted) {
         return {
             chip: "bg-[#d4e4d0] text-[#5a7356]",
             label: "Utført",
+        };
+    }
+
+    if (isPastDeadline(task.deadline)) {
+        return {
+            chip: "bg-[#e7ebee] text-[#65717c]",
+            label: "Utgått",
         };
     }
 
@@ -102,7 +111,11 @@ interface DugnadTableRowProps {
     isAdmin: boolean;
     toggleOpen: (taskId: string) => void;
     onToggle: (taskId: string) => void;
-    openAdminMenu: (event: MouseEvent<HTMLButtonElement>, task: Task) => void;
+    openAdminMenu: (
+        event: MouseEvent<HTMLButtonElement>,
+        task: Task,
+        isRegistered: boolean,
+    ) => void;
 }
 
 export const DugnadTableRow = ({
@@ -123,33 +136,76 @@ export const DugnadTableRow = ({
     const regLevel = getRegistrationLevel(registrationsCount, task.maxParticipants);
     const status = getStatus(task, regLevel);
     const isFull = regLevel === "covered";
+    const isArchived = task.isCompleted || isPastDeadline(task.deadline);
     const disableSignup = task.isCompleted || (!isRegistered && isFull);
     const isOpen = openId === task.id;
     const isPending = pendingTaskId === task.id;
     const isAdminActionPending = adminActionTaskId === task.id;
+    const showActionsButton = isAdmin || (isRegistered && !task.isCompleted);
+    const rowClasses = cn(
+        "cursor-pointer border-t border-[#bfd1e2] align-top transition-[opacity,transform,background-color] duration-200",
+        "hover:bg-white/34",
+        isOpen && "bg-white/40",
+        !loading && "animate-[dugnad-row-in_220ms_ease-out_both]",
+        task.isCompleted && "bg-[#e8efe6] hover:bg-[#e8efe6] text-[#9aaa96]",
+        !task.isCompleted && isArchived && "bg-[#eef2f5] hover:bg-[#eef2f5] text-[#8a96a1]",
+    );
+    const deadlineClass = cn("text-sm text-[#5f6973]", isArchived && "text-[#7b8792]");
+    const titleClass = cn("font-medium text-[#2d3338]", isArchived && "text-[#55616c]");
+    const descriptionClass = cn("mt-0.5 text-sm text-[#68737e]", isArchived && "text-[#7b8792]");
+    const countClass = cn(
+        "text-xs",
+        registrationsCount > 0 ? "text-[#5f6973]" : "text-[#95a0ab]",
+        isArchived && registrationsCount > 0 && "text-[#7b8792]",
+    );
+    const membersClass = cn(
+        "mt-1.5 flex flex-wrap items-center text-sm text-[#5f6973]",
+        isArchived && "text-[#7b8792]",
+    );
+    const workloadClass = cn("text-sm font-medium text-[#2d3338]", isArchived && "text-[#55616c]");
 
     return (
         <tr
             onClick={() => toggleOpen(task.id)}
-            className={cn(
-                "cursor-pointer border-t border-[#bfd1e2] align-top transition-[opacity,transform,background-color] duration-200",
-                "hover:bg-white/34",
-                isOpen && "bg-white/40",
-                !loading && "animate-[dugnad-row-in_220ms_ease-out_both]",
-                task.isCompleted && "bg-[#e8efe6] hover:bg-[#e8efe6] text-[#9aaa96]",
-            )}
+            className={rowClasses}
             style={{
                 animationDelay: !loading ? `${Math.min(rowIndex, 8) * 20}ms` : "0ms",
             }}
         >
             <td className="py-4 pl-4 pr-3 align-top">
-                <p className="text-sm text-[#5f6973]">{formatDeadline(task.deadline)}</p>
+                <p className={deadlineClass}>{formatDeadline(task.deadline)}</p>
             </td>
             <td className="py-4 px-3">
-                <p className="font-medium text-[#2d3338]">{task.name}</p>
-                <p className="mt-0.5 text-sm text-[#68737e]">{task.description}</p>
+                <p className={titleClass}>{task.name}</p>
+                <p className={descriptionClass}>{task.description}</p>
 
                 <div className="mt-2 md:hidden">
+                    <div className="inline-flex flex-col items-start gap-1">
+                        <span
+                            className={cn(
+                                "inline-flex rounded-full px-2.5 py-1 text-xs font-medium",
+                                status.chip,
+                            )}
+                        >
+                            {status.label}
+                        </span>
+                        <p className={countClass}>
+                            {registrationsCount}/{task.maxParticipants}
+                        </p>
+                    </div>
+                </div>
+
+                {isOpen && (
+                    <div className="mt-3 border-t border-white/50 pt-2.5">
+                        <p className="text-[11px] font-medium text-[#6a737d]">Påmeldte medlemmer</p>
+                        <div className={membersClass}>
+                            <RegisteredMembers meId={meId} meName={meName} row={row} />
+                        </div>
+                    </div>
+                )}
+            </td>
+            <td className="hidden py-4 px-3 text-center lg:table-cell">
+                <div className="inline-flex flex-col items-center gap-1">
                     <span
                         className={cn(
                             "inline-flex rounded-full px-2.5 py-1 text-xs font-medium",
@@ -158,37 +214,13 @@ export const DugnadTableRow = ({
                     >
                         {status.label}
                     </span>
+                    <p className={countClass}>
+                        {registrationsCount}/{task.maxParticipants}
+                    </p>
                 </div>
-
-                {isOpen && (
-                    <div className="mt-3 border-t border-white/50 pt-2.5">
-                        <p className="text-[11px] font-medium text-[#6a737d]">Påmeldte medlemmer</p>
-                        <div className="mt-1.5 flex flex-wrap items-center text-sm text-[#5f6973]">
-                            <RegisteredMembers meId={meId} meName={meName} row={row} />
-                        </div>
-                    </div>
-                )}
-            </td>
-            <td className="hidden py-4 px-3 text-center lg:table-cell">
-                <span
-                    className={cn(
-                        "inline-flex rounded-full px-2.5 py-1 text-xs font-medium",
-                        status.chip,
-                    )}
-                >
-                    {status.label}
-                </span>
             </td>
             <td className="py-4 px-3 text-center">
-                <p className="text-sm font-medium text-[#2d3338]">{task.workload}t</p>
-                <p
-                    className={cn(
-                        "mt-0.5 text-xs",
-                        registrationsCount > 0 ? "text-[#5f6973]" : "text-[#95a0ab]",
-                    )}
-                >
-                    {registrationsCount}/{task.maxParticipants}
-                </p>
+                <p className={workloadClass}>{task.workload}t</p>
             </td>
             <td className="py-4 pl-3 pr-4 text-right">
                 <div
@@ -211,11 +243,11 @@ export const DugnadTableRow = ({
                             {getToggleLabel(isPending, task.isCompleted, isRegistered, isFull)}
                         </button>
                     </div>
-                    {isAdmin && (
+                    {showActionsButton && (
                         <button
                             type="button"
                             disabled={isAdminActionPending}
-                            onClick={(event) => openAdminMenu(event, task)}
+                            onClick={(event) => openAdminMenu(event, task, isRegistered)}
                             className="cursor-pointer rounded-lg border border-white/55 bg-white/58 px-2.5 py-1.5 text-xs font-semibold text-[#5f6973] transition-colors hover:border-[#b8c7d5] hover:bg-white/88 hover:text-[#3f4b56] disabled:cursor-not-allowed disabled:opacity-70"
                             aria-label={`Handlinger for ${task.name}`}
                         >
