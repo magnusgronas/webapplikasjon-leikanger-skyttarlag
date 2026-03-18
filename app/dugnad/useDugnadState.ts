@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { VolunteerTasksPayload } from "@/app/dugnad/data";
+import { type AdminTaskFilter, matchesTaskFilter } from "@/lib/dugnad/task-filter";
 import type { TaskMutationInput } from "@/lib/dugnad/task-mutation";
-
-type AdminTaskFilter = "active" | "archived" | "all";
 
 const EMPTY_PAYLOAD: VolunteerTasksPayload = {
     currentMember: { id: "", name: "Deg", isAdmin: false },
@@ -308,8 +307,6 @@ export const useDugnadState = () => {
             rows.filter(({ task, members }) => {
                 const textFilter = query.trim().toLowerCase();
                 const dateFilter = deadlineQuery;
-                const today = new Date().toISOString().slice(0, 10);
-                const isArchived = task.isCompleted || task.deadline < today;
 
                 const matchesText =
                     task.name.toLowerCase().includes(textFilter) ||
@@ -317,15 +314,12 @@ export const useDugnadState = () => {
                     members.some((member) => member.name.toLowerCase().includes(textFilter));
 
                 const matchesDate = dateFilter === "" || task.deadline === dateFilter;
-                const matchesAdminFilter = isAdmin
-                    ? adminTaskFilter === "all"
-                        ? true
-                        : adminTaskFilter === "archived"
-                          ? isArchived
-                          : !isArchived
-                    : !isArchived;
 
-                return matchesText && matchesDate && matchesAdminFilter;
+                return (
+                    matchesText &&
+                    matchesDate &&
+                    matchesTaskFilter(isAdmin, adminTaskFilter, task.isCompleted, task.deadline)
+                );
             }),
         [adminTaskFilter, deadlineQuery, isAdmin, query, rows],
     );

@@ -30,6 +30,12 @@ const eslintConfig = defineConfig([
             "sonarjs/pseudo-random": "off",
         },
     },
+    {
+        files: ["test/**/*.ts"],
+        rules: {
+            "no-secrets/no-secrets": "off",
+        },
+    },
     // Override default ignores of eslint-config-next.
     globalIgnores([
         // Default ignores of eslint-config-next:
