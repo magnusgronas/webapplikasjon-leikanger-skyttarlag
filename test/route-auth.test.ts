@@ -40,9 +40,8 @@ vi.mock("@/lib/supabase/route", () => ({
     })),
 }));
 
-const { requireDugnadMember, requireDugnadAdmin, resolveDugnadAdminTask } = await import(
-    "@/lib/dugnad/route-auth"
-);
+const { requireDugnadMember, requireDugnadAdmin, resolveDugnadAdminTask } =
+    await import("@/lib/dugnad/route-auth");
 const { getAuthenticatedRouteClient } = await import("@/lib/auth/route-session");
 const { resolveCurrentMember } = await import("@/lib/dugnad/current-member");
 

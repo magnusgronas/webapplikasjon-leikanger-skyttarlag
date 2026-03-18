@@ -56,7 +56,7 @@ const items: Item[] = [
 
 export default function Page() {
     return (
-        <div className="flex flex-col gap-6 min-h-full items-center p-4 md:justify-center">
+        <div className="-m-4 flex min-h-[calc(100%+2rem)] flex-col items-center gap-6 app-bg p-4 text-t-text-body md:justify-center">
             <div className="text-center space-y-4 max-w-lg">
                 <h1 className="font-title text-3xl">Dugnadsoppgaver</h1>
                 <p>
@@ -64,12 +64,15 @@ export default function Page() {
                     innebærer
                 </p>
             </div>
-            <Accordion type="multiple" className="w-full max-w-lg border rounded-lg">
+            <Accordion
+                type="multiple"
+                className="w-full max-w-lg rounded-md border border-t-glass-border bg-t-glass backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]"
+            >
                 {items.map((item) => (
                     <AccordionItem
                         key={item.value}
                         value={item.value}
-                        className="px-4 border-b last:border-0"
+                        className="border-b border-t-glass-divider px-4 last:border-0"
                     >
                         <AccordionTrigger className="font-semibold text-lg hover:cursor-pointer">
                             {item.trigger}
@@ -78,7 +81,7 @@ export default function Page() {
                     </AccordionItem>
                 ))}
             </Accordion>
-            <div className="text-gray-500 italic text-xs">
+            <div className="text-xs italic text-t-text-muted">
                 Beskrivelser foreløpig generert av Google Gemini
             </div>
             <Button>

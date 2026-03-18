@@ -19,7 +19,7 @@ interface OtpFormProps {
     onBack: () => void;
 }
 
-const backBtn = "block w-full text-center text-sm text-[#5f6973] hover:text-[#2d3338]";
+const backBtn = "block w-full text-center text-sm text-t-text-tertiary hover:text-t-text";
 
 export const OtpForm = ({
     otp,
@@ -36,7 +36,7 @@ export const OtpForm = ({
     if (!otpSent) {
         return (
             <div className="space-y-4">
-                <p className="text-sm text-[#5f6973]">
+                <p className="text-sm text-t-text-tertiary">
                     Kontoen din krever tofaktorautentisering. Velg hvordan du vil motta koden.
                 </p>
 
@@ -48,7 +48,7 @@ export const OtpForm = ({
                             onClick={() => onSendOtp("sms")}
                             className={cn(
                                 "rounded-lg py-2.5 text-sm font-semibold transition-colors",
-                                "border border-[#8f7648] bg-[#9d8557] text-[#f7f3e9] hover:bg-[#8f7648]",
+                                "border border-t-primary-hover bg-t-primary text-t-primary-fg hover:bg-t-primary-hover",
                                 loading ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                             )}
                         >
@@ -62,7 +62,7 @@ export const OtpForm = ({
                             onClick={() => onSendOtp("email")}
                             className={cn(
                                 "rounded-lg py-2.5 text-sm font-semibold transition-colors",
-                                "border border-[#b7c9b2] bg-[#eaf1e8] text-[#60705f] hover:bg-[#dfe9dc]",
+                                "border border-t-secondary-border bg-t-secondary text-t-secondary-fg hover:bg-t-secondary-hover",
                                 loading ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                             )}
                         >
@@ -88,10 +88,10 @@ export const OtpForm = ({
             }}
             className="space-y-4"
         >
-            <p className="text-sm text-[#5f6973]">Skriv inn engangskoden du mottok.</p>
+            <p className="text-sm text-t-text-tertiary">Skriv inn engangskoden du mottok.</p>
 
             <div>
-                <label className="text-[11px] font-medium text-[#66707a]">Engangskode</label>
+                <label className="text-[11px] font-medium text-t-text-secondary">Engangskode</label>
                 <Input
                     size="md"
                     type="text"
@@ -99,7 +99,7 @@ export const OtpForm = ({
                     autoComplete="one-time-code"
                     value={otp}
                     onChange={(e) => onOtpChange(e.target.value)}
-                    className="mt-1 w-full border-[#bfd1e2] bg-white/60 text-[#2f3338] placeholder:text-[#7f8d99] focus:border-[#a9bfd4]"
+                    className="mt-1 w-full border-t-border bg-t-glass-field text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus"
                     placeholder="123456"
                 />
             </div>

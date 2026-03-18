@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useLoginState } from "@/app/logg-inn/useLoginState";
 
-const FormLoader = () => <p className="text-sm text-[#5f6973]">Laster skjema...</p>;
+const FormLoader = () => <p className="text-sm text-t-text-tertiary">Laster skjema...</p>;
 
 const LoginForm = dynamic(
     () => import("@/components/logg-inn/LoginForm").then((mod) => mod.LoginForm),
@@ -29,14 +29,14 @@ export default function Page() {
     const state = useLoginState();
 
     return (
-        <div className="-m-4 min-h-[calc(100%+2rem)] app-bg p-3 text-[#2f3338] sm:p-4">
+        <div className="-m-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
             <div className="mx-auto w-full max-w-sm py-12 sm:py-20">
-                <section className="rounded-md border border-white/50 bg-white/48 p-5 backdrop-blur-md shadow-[0_10px_28px_rgba(65,110,158,0.14)]">
+                <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
                     <div className="mb-5">
                         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             {STEP_TITLES[state.step]}
                         </h1>
-                        <p className="mt-1 text-sm text-[#66707a]">Leikanger Skytterlag</p>
+                        <p className="mt-1 text-sm text-t-text-secondary">Leikanger Skytterlag</p>
                     </div>
                     {state.step === "credentials" && (
                         <LoginForm

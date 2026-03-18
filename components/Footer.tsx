@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils/tw";
 export const Footer = () => {
     return (
         <footer>
-            <div className="bg-[#2f4358] px-4 py-8 text-[#edf2f6] sm:px-6 md:px-8">
+            <div className="bg-t-footer px-4 py-8 text-t-footer-fg sm:px-6 md:px-8">
                 <div className={cn("mx-auto grid w-full max-w-280 gap-8 text-sm md:grid-cols-3")}>
                     <section>
                         <h3 className="text-3xl font-semibold tracking-tight">Nettkart</h3>
                         <nav
                             aria-label="Nettkart"
-                            className="mt-3 flex flex-col gap-2.5 text-[#e6edf3]"
+                            className="mt-3 flex flex-col gap-2.5 text-t-footer-link"
                         >
                             <Link href="/" className="hover:text-white hover:underline">
                                 Hjem
@@ -41,14 +41,14 @@ export const Footer = () => {
 
                     <section>
                         <h3 className="text-3xl font-semibold tracking-tight">Om oss</h3>
-                        <p className="mt-3 max-w-prose leading-relaxed text-[#dce6ee]">
+                        <p className="mt-3 max-w-prose leading-relaxed text-t-footer-muted">
                             Leikanger Skyttarlag er eit skytterlag i Sogn Indre og del av DFS.
                         </p>
                     </section>
 
                     <section>
                         <h3 className="text-3xl font-semibold tracking-tight">Kontakt</h3>
-                        <div className="mt-3 flex flex-col gap-2.5 text-[#e6edf3]">
+                        <div className="mt-3 flex flex-col gap-2.5 text-t-footer-link">
                             <a
                                 href="mailto:kontakt@leikangerskytterlag.no"
                                 className="hover:text-white hover:underline"

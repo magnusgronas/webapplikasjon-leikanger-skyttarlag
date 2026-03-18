@@ -9,15 +9,15 @@ import { cn } from "@/lib/utils/tw";
 
 const REG_UI: Record<RegistrationLevel, { chip: string; label: string }> = {
     missing: {
-        chip: "bg-[#efe9e8] text-[#766462]",
+        chip: "bg-t-status-missing text-t-status-missing-fg",
         label: "Mangler folk",
     },
     few: {
-        chip: "bg-[#f0eee8] text-[#6f6857]",
+        chip: "bg-t-status-few text-t-status-few-fg",
         label: "Trenger flere",
     },
     covered: {
-        chip: "bg-[#e8eeec] text-[#5f6973]",
+        chip: "bg-t-status-covered text-t-status-covered-fg",
         label: "Full",
     },
 };
@@ -32,14 +32,14 @@ const isPastDeadline = (iso: string): boolean => iso < new Date().toISOString().
 const getStatus = (task: Task, regLevel: RegistrationLevel) => {
     if (task.isCompleted) {
         return {
-            chip: "bg-[#d4e4d0] text-[#5a7356]",
+            chip: "bg-t-status-completed text-t-status-completed-fg",
             label: "Utført",
         };
     }
 
     if (isPastDeadline(task.deadline)) {
         return {
-            chip: "bg-[#e7ebee] text-[#65717c]",
+            chip: "bg-t-status-expired text-t-status-expired-fg",
             label: "Utgått",
         };
     }
@@ -50,11 +50,13 @@ const getStatus = (task: Task, regLevel: RegistrationLevel) => {
 const getToggleLabel = (
     isPending: boolean,
     isCompleted: boolean,
+    isExpired: boolean,
     isRegistered: boolean,
     isFull: boolean,
 ) => {
     if (isPending) return "Lagrer...";
     if (isCompleted) return "Utført";
+    if (isExpired) return "Utgått";
     if (isRegistered) return "Påmeldt";
     if (isFull) return "Full";
     return "+";
@@ -62,14 +64,14 @@ const getToggleLabel = (
 
 const getToggleClasses = (disableSignup: boolean, isPending: boolean, isRegistered: boolean) => {
     if (disableSignup || isPending) {
-        return "cursor-not-allowed border border-[#d0d7de] bg-[#eef2f5] text-[#98a3ad]";
+        return "cursor-not-allowed border border-t-disabled-border bg-t-disabled text-t-disabled-fg";
     }
 
     if (isRegistered) {
-        return "border border-[#b7c9b2] bg-[#eaf1e8] text-[#60705f] hover:bg-[#dfe9dc]";
+        return "border border-t-secondary-border bg-t-secondary text-t-secondary-fg hover:bg-t-secondary-hover";
     }
 
-    return "cursor-pointer border border-[#8f7648] bg-[#9d8557] text-[#f7f3e9] hover:bg-[#8f7648]";
+    return "cursor-pointer border border-t-primary-hover bg-t-primary text-t-primary-fg hover:bg-t-primary-hover";
 };
 
 const RegisteredMembers = ({
@@ -82,7 +84,7 @@ const RegisteredMembers = ({
     row: TaskRow;
 }) => {
     if (row.members.length === 0) {
-        return <span className="text-sm text-[#95a0ab]">Ingen påmeldte</span>;
+        return <span className="text-sm text-t-text-muted">Ingen påmeldte</span>;
     }
 
     return row.members.map((member, index) => (
@@ -90,13 +92,57 @@ const RegisteredMembers = ({
             key={member.id}
             className={cn(
                 "leading-5",
-                index > 0 && "ml-2 border-l border-[#c8d0d8] pl-2",
-                member.id === meId && "font-medium text-[#46535d]",
+                index > 0 && "ml-2 border-l border-t-border-separator pl-2",
+                member.id === meId && "font-medium text-t-text-emphasis",
             )}
         >
             {member.id === meId ? meName : member.name}
         </span>
     ));
+};
+
+const getStateOverride = (isCompleted: boolean, isExpired: boolean) => {
+    if (isExpired) return "text-t-row-expired-fg";
+    if (isCompleted) return "text-t-archived-text";
+    return false;
+};
+
+const getTitleOverride = (isCompleted: boolean, isExpired: boolean) => {
+    if (isExpired) return "text-t-row-expired-fg";
+    if (isCompleted) return "text-t-archived-title";
+    return false;
+};
+
+const getRowStyles = (
+    isCompleted: boolean,
+    isExpired: boolean,
+    isOpen: boolean,
+    loading: boolean,
+    regCount: number,
+) => {
+    const txt = getStateOverride(isCompleted, isExpired);
+    const heading = getTitleOverride(isCompleted, isExpired);
+
+    return {
+        row: cn(
+            "cursor-pointer border-t border-t-border align-top transition-[opacity,transform,background-color] duration-200",
+            "hover:bg-t-glass-hover",
+            isOpen && "bg-t-glass-active",
+            !loading && "animate-[dugnad-row-in_220ms_ease-out_both]",
+            isCompleted && "bg-t-row-completed hover:bg-t-row-completed text-t-row-completed-fg",
+            isExpired && "bg-t-row-expired hover:bg-t-row-expired text-t-row-expired-fg",
+        ),
+        deadline: cn("text-sm text-t-text-tertiary", txt),
+        title: cn("font-medium text-t-text", heading),
+        description: cn("mt-0.5 text-sm text-t-archived-description", txt),
+        count: cn(
+            "text-xs",
+            regCount > 0 ? "text-t-text-tertiary" : "text-t-text-muted",
+            regCount > 0 && txt,
+        ),
+        members: cn("mt-1.5 flex flex-wrap items-center text-sm text-t-text-tertiary", txt),
+        workload: cn("text-sm font-medium text-t-text", heading),
+    };
 };
 
 interface DugnadTableRowProps {
@@ -136,48 +182,28 @@ export const DugnadTableRow = ({
     const regLevel = getRegistrationLevel(registrationsCount, task.maxParticipants);
     const status = getStatus(task, regLevel);
     const isFull = regLevel === "covered";
-    const isArchived = task.isCompleted || isPastDeadline(task.deadline);
-    const disableSignup = task.isCompleted || (!isRegistered && isFull);
+    const isExpired = !task.isCompleted && isPastDeadline(task.deadline);
+    const disableSignup = task.isCompleted || isExpired || (!isRegistered && isFull);
     const isOpen = openId === task.id;
     const isPending = pendingTaskId === task.id;
     const isAdminActionPending = adminActionTaskId === task.id;
     const showActionsButton = isAdmin || (isRegistered && !task.isCompleted);
-    const rowClasses = cn(
-        "cursor-pointer border-t border-[#bfd1e2] align-top transition-[opacity,transform,background-color] duration-200",
-        "hover:bg-white/34",
-        isOpen && "bg-white/40",
-        !loading && "animate-[dugnad-row-in_220ms_ease-out_both]",
-        task.isCompleted && "bg-[#e8efe6] hover:bg-[#e8efe6] text-[#9aaa96]",
-        !task.isCompleted && isArchived && "bg-[#eef2f5] hover:bg-[#eef2f5] text-[#8a96a1]",
-    );
-    const deadlineClass = cn("text-sm text-[#5f6973]", isArchived && "text-[#7b8792]");
-    const titleClass = cn("font-medium text-[#2d3338]", isArchived && "text-[#55616c]");
-    const descriptionClass = cn("mt-0.5 text-sm text-[#68737e]", isArchived && "text-[#7b8792]");
-    const countClass = cn(
-        "text-xs",
-        registrationsCount > 0 ? "text-[#5f6973]" : "text-[#95a0ab]",
-        isArchived && registrationsCount > 0 && "text-[#7b8792]",
-    );
-    const membersClass = cn(
-        "mt-1.5 flex flex-wrap items-center text-sm text-[#5f6973]",
-        isArchived && "text-[#7b8792]",
-    );
-    const workloadClass = cn("text-sm font-medium text-[#2d3338]", isArchived && "text-[#55616c]");
+    const styles = getRowStyles(task.isCompleted, isExpired, isOpen, loading, registrationsCount);
 
     return (
         <tr
             onClick={() => toggleOpen(task.id)}
-            className={rowClasses}
+            className={styles.row}
             style={{
                 animationDelay: !loading ? `${Math.min(rowIndex, 8) * 20}ms` : "0ms",
             }}
         >
             <td className="py-4 pl-4 pr-3 align-top">
-                <p className={deadlineClass}>{formatDeadline(task.deadline)}</p>
+                <p className={styles.deadline}>{formatDeadline(task.deadline)}</p>
             </td>
             <td className="py-4 px-3">
-                <p className={titleClass}>{task.name}</p>
-                <p className={descriptionClass}>{task.description}</p>
+                <p className={styles.title}>{task.name}</p>
+                <p className={styles.description}>{task.description}</p>
 
                 <div className="mt-2 md:hidden">
                     <div className="inline-flex flex-col items-start gap-1">
@@ -189,16 +215,18 @@ export const DugnadTableRow = ({
                         >
                             {status.label}
                         </span>
-                        <p className={countClass}>
+                        <p className={styles.count}>
                             {registrationsCount}/{task.maxParticipants}
                         </p>
                     </div>
                 </div>
 
                 {isOpen && (
-                    <div className="mt-3 border-t border-white/50 pt-2.5">
-                        <p className="text-[11px] font-medium text-[#6a737d]">Påmeldte medlemmer</p>
-                        <div className={membersClass}>
+                    <div className="mt-3 border-t border-t-glass-border pt-2.5">
+                        <p className="text-[11px] font-medium text-t-label-header">
+                            Påmeldte medlemmer
+                        </p>
+                        <div className={styles.members}>
                             <RegisteredMembers meId={meId} meName={meName} row={row} />
                         </div>
                     </div>
@@ -214,13 +242,13 @@ export const DugnadTableRow = ({
                     >
                         {status.label}
                     </span>
-                    <p className={countClass}>
+                    <p className={styles.count}>
                         {registrationsCount}/{task.maxParticipants}
                     </p>
                 </div>
             </td>
             <td className="py-4 px-3 text-center">
-                <p className={workloadClass}>{task.workload}t</p>
+                <p className={styles.workload}>{task.workload}t</p>
             </td>
             <td className="py-4 pl-3 pr-4 text-right">
                 <div
@@ -228,7 +256,7 @@ export const DugnadTableRow = ({
                     onClick={(event) => event.stopPropagation()}
                 >
                     <div className="flex w-[6.5rem] shrink-0 items-center justify-end gap-2">
-                        <span className="inline-flex text-xs text-[#7a838d]">
+                        <span className="inline-flex text-xs text-t-text-hint">
                             {isOpen ? "▾" : "▸"}
                         </span>
                         <button
@@ -240,7 +268,13 @@ export const DugnadTableRow = ({
                                 getToggleClasses(disableSignup, isPending, isRegistered),
                             )}
                         >
-                            {getToggleLabel(isPending, task.isCompleted, isRegistered, isFull)}
+                            {getToggleLabel(
+                                isPending,
+                                task.isCompleted,
+                                isExpired,
+                                isRegistered,
+                                isFull,
+                            )}
                         </button>
                     </div>
                     {showActionsButton && (
@@ -248,7 +282,7 @@ export const DugnadTableRow = ({
                             type="button"
                             disabled={isAdminActionPending}
                             onClick={(event) => openAdminMenu(event, task, isRegistered)}
-                            className="cursor-pointer rounded-lg border border-white/55 bg-white/58 px-2.5 py-1.5 text-xs font-semibold text-[#5f6973] transition-colors hover:border-[#b8c7d5] hover:bg-white/88 hover:text-[#3f4b56] disabled:cursor-not-allowed disabled:opacity-70"
+                            className="cursor-pointer rounded-lg border border-t-glass-inner-border bg-t-glass-field px-2.5 py-1.5 text-xs font-semibold text-t-text-tertiary transition-colors hover:border-t-border hover:bg-t-glass-field-inner hover:text-t-text disabled:cursor-not-allowed disabled:opacity-70"
                             aria-label={`Handlinger for ${task.name}`}
                         >
                             ...
