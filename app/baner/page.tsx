@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -8,6 +10,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface BaneData {
     id: number;
@@ -54,6 +57,7 @@ const mockData: BaneData[] = [
 ];
 
 export default function Page() {
+    const [baneLink, setBaneLink] = useState<string | null>(null)
 
     const ledigeBaner: BaneData[] = mockData.filter(bane => bane.ledig);
     const antallLedige: number = ledigeBaner.length
