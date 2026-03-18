@@ -1,14 +1,53 @@
-import { BookerEmbed } from "@calcom/atoms";
+"use client";
 
-interface BookerProps {
-    calUsername: string
-    calEventSlug: string
-    userId: string
+import { BookerEmbed } from "@calcom/atoms";
+import "@calcom/atoms/globals.min.css";
+
+interface UserProfile {
+    skytterId: string;
+    name: string;
+    email: string;
 }
 
-export default function Booker(props: BookerProps) {
+interface BookerProps {
+    calUsername: string;
+    calEventSlug: string;
+    profile?: UserProfile | null;
+    onSuccess?: () => void;
+}
+
+export default function Booker({ calUsername, calEventSlug, profile, onSuccess }: BookerProps) {
     return (
-        <BookerEmbed username={props.calUsername} eventSlug={props.calEventSlug}>
-        </BookerEmbed>
-    )
+        <div>
+            <BookerEmbed
+                username={calUsername}
+                eventSlug={calEventSlug}
+                view="MONTH_VIEW"
+                defaultFormValues={
+                    profile
+                        ? {
+                              name: profile.name,
+                              email: profile.email,
+                          }
+                        : undefined
+                }
+                metadata={
+                    profile
+                        ? {
+                              skytterId: profile.skytterId,
+                              systemUser: "true",
+                          }
+                        : undefined
+                }
+                onCreateBookingSuccess={() => {
+                    if (onSuccess) {
+                        onSuccess();
+                    }
+                }}
+                customClassNames={{
+                    bookerContainer: "border-subtle border cal-mobile-grid",
+                }}
+            />
+        </div>
+    );
 }

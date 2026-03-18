@@ -292,3 +292,20 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* HACK: Fiks for Cal.com Atoms mobilvisning
+ * https://github.com/calcom/cal.com/issues/26543
+ */
+@media (max-width: 767px) {
+    .cal-mobile-grid {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 100% !important;
+        grid-template-rows: minmax(min-content, max-content) 1fr !important;
+        grid-template-areas:
+            "meta"
+            "header"
+            "main"
+            "timeslots" !important;
+    }
+} 

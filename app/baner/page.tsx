@@ -9,7 +9,9 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
+import { useAuth } from "@/lib/auth/auth-context";
 import { Calendar } from "lucide-react";
+import Booker from "@/components/booking/Booker";
 import { useEffect, useState } from "react";
 
 interface BaneData {
@@ -56,11 +58,31 @@ const mockData: BaneData[] = [
     },
 ];
 
-export default function Page() {
-    const [baneLink, setBaneLink] = useState<string | null>(null)
+interface UserProfile {
+    skytterId: string;
+    name: string;
+    email: string;
+}
 
-    const ledigeBaner: BaneData[] = mockData.filter(bane => bane.ledig);
-    const antallLedige: number = ledigeBaner.length
+export default function Page() {
+    const { loggedIn } = useAuth();
+    const [valgtBaneId, setValgtBaneId] = useState<number | null>(null);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
+
+    const ledigeBaner: BaneData[] = mockData.filter((bane) => bane.ledig);
+    const antallLedige: number = ledigeBaner.length;
+
+    const calUsername = "magnus-gronas";
+
+    useEffect(() => {
+        if (loggedIn) {
+            fetch("/api/profile")
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => {
+                    if (data) setProfile(data);
+                });
+        }
+    }, [loggedIn]);
 
     return (
         <>
@@ -73,12 +95,14 @@ export default function Page() {
                         <span className="text-2xl font-extrabold text-foreground">
                             {antallLedige} / {mockData.length}
                         </span>
-                        <span className="text-muted-foreground font-medium ml-2">baner ledig nå</span>
+                        <span className="text-muted-foreground font-medium ml-2">
+                            baner ledig nå
+                        </span>
                     </div>
                     {antallLedige > 0 && (
                         <div className="text-sm text-muted-foreground md:border-l md:border-foreground md:pl-6">
                             <span className="font-semibold block mb-1">Du kan booke:</span>
-                            {ledigeBaner.map(bane => bane.navn).join(", ")}
+                            {ledigeBaner.map((bane) => bane.navn).join(", ")}
                         </div>
                     )}
                 </div>
@@ -90,10 +114,28 @@ export default function Page() {
                                 <CardTitle>{bane.navn}</CardTitle>
                                 <CardDescription>{bane.beskrivelse}</CardDescription>
                                 <CardAction>
-                                    <Button variant={"outline"}><Calendar data-icon="inline-start"/>Book bane</Button>
+                                    <Button
+                                        variant={"outline"}
+                                        onClick={() =>
+                                            setValgtBaneId(valgtBaneId === bane.id ? null : bane.id)
+                                        }
+                                    >
+                                        <Calendar data-icon="inline-start" />
+                                        {valgtBaneId === bane.id ? "Fjern Booking" : "Book Bane"}
+                                    </Button>
                                 </CardAction>
                             </CardHeader>
                             <CardContent>
+                                {valgtBaneId === bane.id && (
+                                    <Booker
+                                        calUsername={calUsername}
+                                        calEventSlug={bane.calLink}
+                                        profile={profile}
+                                        onSuccess={() => {
+                                            console.log("Bane booket");
+                                        }}
+                                    />
+                                )}
                                 <p>
                                     <span
                                         className={
