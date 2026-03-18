@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { upsertAuthIdentity } from "@/lib/auth/identity";
-import { ensureDeviceId, setDeviceCookie, setSessionCookie } from "@/lib/auth/session";
+import {
+    syncMemberFromDfsSetCookies,
+    syncMemberFromStoredDfsCookies,
+} from "@/lib/auth/member-sync";
+import { ensureDeviceId, getDeviceId, setDeviceCookie, setSessionCookie } from "@/lib/auth/session";
 import { signInLocalAuth, syncLocalAuthFromDfsLogin } from "@/lib/auth/supabase-auth";
 import { dfs, extractSetCookies, forwardCookies } from "@/lib/dfs/client";
 import {
@@ -32,8 +36,20 @@ interface CompleteAuthOptions {
     localFailureStatus: string;
 }
 
+/**
+ * Normalizes a login email before it is sent to DFS or Supabase.
+ *
+ * @param email Raw login email.
+ * @returns Trimmed lowercase email.
+ */
 const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
+/**
+ * Validates a DFS auth payload that contains a status field.
+ *
+ * @param value Raw parsed JSON value.
+ * @returns DFS auth payload, or `null` if the shape is invalid.
+ */
 const parseStatusPayload = (value: unknown): DfsAuthPayload | null => {
     if (typeof value !== "object" || value === null) return null;
     const parsed = value as Record<string, unknown>;
@@ -41,6 +57,12 @@ const parseStatusPayload = (value: unknown): DfsAuthPayload | null => {
     return parsed as DfsAuthPayload;
 };
 
+/**
+ * Validates login credentials with email and password.
+ *
+ * @param value Raw request payload.
+ * @returns Parsed credentials, or `null` if required fields are missing.
+ */
 const parseEmailPassword = (value: unknown): BaseCredentials | null => {
     if (typeof value !== "object" || value === null) return null;
 
@@ -52,6 +74,12 @@ const parseEmailPassword = (value: unknown): BaseCredentials | null => {
     return { email, password };
 };
 
+/**
+ * Validates OTP verification credentials.
+ *
+ * @param value Raw request payload.
+ * @returns Parsed verification credentials, or `null` if required fields are missing.
+ */
 const parseVerifyCredentials = (value: unknown): VerifyCredentials | null => {
     const parsed = parseEmailPassword(value);
     if (!parsed || typeof value !== "object" || value === null) return null;
@@ -66,6 +94,12 @@ const parseVerifyCredentials = (value: unknown): VerifyCredentials | null => {
     };
 };
 
+/**
+ * Reads a DFS auth payload from a JSON response.
+ *
+ * @param response DFS response.
+ * @returns DFS auth payload, or `null` if parsing fails.
+ */
 const readStatusPayload = async (response: Response): Promise<DfsAuthPayload | null> => {
     try {
         const json = await response.json();
@@ -75,6 +109,16 @@ const readStatusPayload = async (response: Response): Promise<DfsAuthPayload | n
     }
 };
 
+/**
+ * Finalizes login state from a DFS response.
+ *
+ * @param req Incoming request.
+ * @param payload Parsed DFS auth payload.
+ * @param setCookies DFS cookies returned from the auth response.
+ * @param email Login email.
+ * @param password Login password.
+ * @returns Login response with DFS and local auth state applied.
+ */
 const finalizeFromDfs = async (
     req: Request,
     payload: DfsAuthPayload,
@@ -103,12 +147,22 @@ const finalizeFromDfs = async (
     }
 
     await upsertAuthIdentity(synced.userId, email);
+    await syncMemberFromDfsSetCookies({ authUserId: synced.userId, email, setCookies });
     setSessionCookie(response, synced.userId);
     await saveStoredDfsSession(synced.userId, deviceId, setCookies);
 
     return response;
 };
 
+/**
+ * Falls back to local auth when DFS is unavailable or returns invalid data.
+ *
+ * @param req Incoming request.
+ * @param email Login email.
+ * @param password Login password.
+ * @param localFailureStatus Status returned when local auth also fails.
+ * @returns Local login response.
+ */
 const fallbackToLocal = async (
     req: Request,
     email: string,
@@ -137,12 +191,70 @@ const fallbackToLocal = async (
     }
 
     if (storedDfsCookies) {
+        await syncMemberFromStoredDfsCookies({
+            authUserId: signedIn.userId,
+            email,
+            cookies: storedDfsCookies,
+        });
         applyStoredDfsCookies(response, storedDfsCookies);
     }
 
     return response;
 };
 
+/**
+ * Signs in with a stored trusted-device DFS session when available.
+ *
+ * @param req Incoming request.
+ * @param email Login email.
+ * @param password Login password.
+ * @returns Trusted-device login response, or `null` if the browser cannot be trusted.
+ */
+const tryTrustedDeviceLogin = async (
+    req: Request,
+    email: string,
+    password: string,
+): Promise<NextResponse | null> => {
+    const deviceId = getDeviceId(req);
+    if (!deviceId) {
+        return null;
+    }
+
+    const signedIn = await signInLocalAuth(email, password);
+    if (!signedIn) {
+        return null;
+    }
+
+    const storedDfsCookies = await getStoredDfsSession(signedIn.userId, deviceId);
+    if (!storedDfsCookies) {
+        return null;
+    }
+
+    await upsertAuthIdentity(signedIn.userId, email);
+    await syncMemberFromStoredDfsCookies({
+        authUserId: signedIn.userId,
+        email,
+        cookies: storedDfsCookies,
+    });
+
+    const response = NextResponse.json({
+        status: "SUCCESSFULLY_LOGGED_IN",
+        authSource: "trusted_device",
+        dfsSessionActive: true,
+    });
+
+    setSessionCookie(response, signedIn.userId);
+    applyStoredDfsCookies(response, storedDfsCookies);
+
+    return response;
+};
+
+/**
+ * Executes the shared DFS auth flow for login and OTP verification.
+ *
+ * @param options DFS auth options for the request.
+ * @returns Login response from DFS or the local fallback flow.
+ */
 const completeAuth = async ({
     req,
     email,
@@ -171,10 +283,21 @@ const completeAuth = async ({
     }
 };
 
+/**
+ * Handles the initial DFS login attempt.
+ *
+ * @param req Request body with email and password.
+ * @returns Login status from the trusted-device, DFS, or local fallback flow.
+ */
 export async function handleLoginRequest(req: Request) {
     const parsed = parseEmailPassword(await req.json());
     if (!parsed) {
         return NextResponse.json({ status: "WRONG_USERNAME_OR_PASSWORD" });
+    }
+
+    const trustedDeviceResponse = await tryTrustedDeviceLogin(req, parsed.email, parsed.password);
+    if (trustedDeviceResponse) {
+        return trustedDeviceResponse;
     }
 
     return completeAuth({
@@ -190,6 +313,12 @@ export async function handleLoginRequest(req: Request) {
     });
 }
 
+/**
+ * Verifies a DFS one-time password and finalizes sign-in.
+ *
+ * @param req Request body with email, password, and one-time password.
+ * @returns Login status after OTP verification or local fallback.
+ */
 export async function handleVerifyOtpRequest(req: Request) {
     const parsed = parseVerifyCredentials(await req.json());
     if (!parsed) {

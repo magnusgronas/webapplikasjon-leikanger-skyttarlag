@@ -66,6 +66,12 @@ const resolveVolunteerListId = async (clubId: number) => {
     };
 };
 
+/**
+ * Returns dugnad tasks and registrations for the current member's club.
+ *
+ * @param req Incoming request with the app session cookie.
+ * @returns Task rows, or an auth or fetch error response.
+ */
 export async function GET(req: Request) {
     const currentMember = await resolveCurrentMember(req);
     if (!currentMember.ok) {
@@ -170,6 +176,12 @@ export async function GET(req: Request) {
     return json(req, payload);
 }
 
+/**
+ * Creates a new dugnad task for the current member's club.
+ *
+ * @param req Incoming request with the app session cookie and task payload.
+ * @returns Created task id, or an auth, validation, or persistence error response.
+ */
 export async function POST(req: Request) {
     const currentMember = await resolveCurrentMember(req);
     if (!currentMember.ok) {

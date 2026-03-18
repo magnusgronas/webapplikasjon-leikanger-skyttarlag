@@ -3,6 +3,12 @@ import { applyRollingSession, getDeviceId, getSessionUserId } from "@/lib/auth/s
 import { forwardCookies } from "@/lib/dfs/client";
 import { getStoredDfsSession } from "@/lib/dfs/stored-session";
 
+/**
+ * Returns whether the current browser has an app session or DFS session.
+ *
+ * @param req Incoming request with app and DFS cookies.
+ * @returns Session status for the current browser.
+ */
 export async function GET(req: Request) {
     const forwardedCookies = forwardCookies(req);
     const hasDfsCookie = forwardedCookies.includes(".EPiServerLogin");

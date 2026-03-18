@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { dfs, extractSetCookies } from "@/lib/dfs/client";
 
+/**
+ * Proxies a POST request to DFS and forwards any response cookies.
+ *
+ * @param path DFS path relative to `https://mittdfs.no`.
+ * @param body JSON payload sent to DFS.
+ * @returns JSON response with rewritten DFS cookies.
+ */
 export const proxyPost = async (
     path: string,
     body: Record<string, string>,

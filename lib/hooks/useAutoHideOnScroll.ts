@@ -9,6 +9,12 @@ interface UseAutoHideOnScrollArgs {
     delta?: number;
 }
 
+/**
+ * Hides UI while the user scrolls down and shows it again near the top or on upward scroll.
+ *
+ * @param args Hook options for enablement, target element, and scroll thresholds.
+ * @returns `true` if the UI should be hidden; otherwise `false`.
+ */
 export const useAutoHideOnScroll = ({
     enabled,
     scrollTargetId,

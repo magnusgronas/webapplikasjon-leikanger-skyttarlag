@@ -16,6 +16,12 @@ type ParseTaskMutationResult =
           error: string;
       };
 
+/**
+ * Validates and normalizes task input used by dugnad create and update routes.
+ *
+ * @param value Raw request payload.
+ * @returns Parsed task input, or a route-safe validation error code.
+ */
 export const parseTaskMutationInput = (value: unknown): ParseTaskMutationResult => {
     if (typeof value !== "object" || value === null) {
         return { ok: false, error: "invalid_payload" };
