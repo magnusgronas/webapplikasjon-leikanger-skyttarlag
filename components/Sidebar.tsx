@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils/tw";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const Sidebar = () => {
     const { loggedIn, logout } = useAuth();
@@ -17,6 +18,7 @@ export const Sidebar = () => {
                 <Link href="/dugnad/oppgaver">Dugnadsoppgaver</Link>
                 {loggedIn && <Link href="/profil">Profil</Link>}
             </nav>
+            <ThemeToggle />
 
             {loggedIn && (
                 <button

@@ -33,11 +33,11 @@ export const Header = () => {
                         {!loading &&
                             (loggedIn ? (
                                 <Link href="/profil">
-                                    <Button size="sm">Profil</Button>
+                                    <Button variant="outline" size="sm">Profil</Button>
                                 </Link>
                             ) : (
                                 <Link href="/logg-inn">
-                                    <Button size="sm">Logg inn</Button>
+                                    <Button variant="outline" size="sm">Logg inn</Button>
                                 </Link>
                             ))}
                     </>
@@ -47,11 +47,11 @@ export const Header = () => {
                         {!loading &&
                             (loggedIn ? (
                                 <Link href="/profil">
-                                    <Button>Profil</Button>
+                                    <Button variant="outline">Profil</Button>
                                 </Link>
                             ) : (
                                 <Link href="/logg-inn">
-                                    <Button>Logg inn</Button>
+                                    <Button variant="outline">Logg inn</Button>
                                 </Link>
                             ))}
                     </>
