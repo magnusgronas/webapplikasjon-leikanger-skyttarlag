@@ -3,7 +3,7 @@
  */
 export interface CompletedDugnadTask {
     name: string;
-    deadline: string;
+    completedAt: string;
 }
 
 /**
@@ -33,7 +33,6 @@ export const CARD_FIELDS: { key: MemberCardFieldKey; label: string }[] = [
     { key: "club", label: "Skytterlag" },
     { key: "klasse", label: "Klasse" },
     { key: "memberType", label: "Medlemstype" },
-    { key: "completedDugnadCount", label: "Utført dugnad" },
     { key: "dob", label: "Fødselsdato" },
     { key: "address", label: "Adresse" },
 ];

@@ -65,13 +65,13 @@ export const MemberInfo = ({ card }: MemberInfoProps) => (
 
             {card.completedDugnadTasks.length > 0 ? (
                 <div className="mt-3 space-y-2">
-                    {card.completedDugnadTasks.map((task) => (
+                    {card.completedDugnadTasks.slice(0, 3).map((task) => (
                         <div
-                            key={`${task.name}-${task.deadline}`}
+                            key={`${task.name}-${task.completedAt}`}
                             className="flex items-center justify-between gap-3 border-t border-white/40 pt-2 text-sm"
                         >
                             <span className="text-[#2d3338]">{task.name}</span>
-                            <span className="text-[#66707a]">{task.deadline}</span>
+                            <span className="text-[#66707a]">{task.completedAt}</span>
                         </div>
                     ))}
                 </div>

@@ -52,7 +52,7 @@ const readCompletedTask = (task: CompletedTaskRecord["volunteer_task"]) => {
 const loadCompletedDugnadTasks = async (
     supabase: AuthenticatedSupabaseClient,
     memberId: string,
-): Promise<{ name: string; deadline: string }[] | null> => {
+): Promise<{ name: string; completedAt: string }[] | null> => {
     const result = await supabase
         .from("member_volunteer_task")
         .select("completed_at, volunteer_task!inner(title, deadline)")
@@ -71,10 +71,10 @@ const loadCompletedDugnadTasks = async (
 
             return {
                 name: task.title,
-                deadline: formatIsoDateToNorwegian(task.deadline),
+                completedAt: formatIsoDateToNorwegian(row.completed_at!),
             };
         })
-        .filter((task): task is { name: string; deadline: string } => task !== null);
+        .filter((task): task is { name: string; completedAt: string } => task !== null);
 };
 
 /**
