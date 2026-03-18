@@ -128,6 +128,7 @@ const buildNotAuthenticatedResponse = (req: Request) => {
  * Loads the local profile for one signed-in auth user.
  *
  * @param authUserId Auth user id.
+ * @param supabase Authenticated Supabase client.
  * @returns Local profile payload, or `null` if no linked member exists.
  */
 const buildLocalProfileResponse = async (

@@ -1,8 +1,8 @@
 export default function Page() {
     return (
-        <section className="mx-auto w-full max-w-220 space-y-4 py-4 text-[#2f3338]">
+        <section className="mx-auto w-full max-w-220 space-y-4 py-4 text-t-text-body">
             <h1 className="text-2xl font-semibold">Informasjonskapsler</h1>
-            <p className="text-sm text-[#5f6973]">
+            <p className="text-sm text-t-text-tertiary">
                 Vi bruker nødvendige informasjonskapsler for at innlogging og grunnleggende
                 funksjoner skal virke. Eventuelle analysekapsler brukes bare ved samtykke.
             </p>

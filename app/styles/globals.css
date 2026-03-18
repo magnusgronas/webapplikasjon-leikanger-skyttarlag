@@ -17,6 +17,82 @@
     --accent-fg: #ffffff;
     --danger: #c44a3a;
     --warning: #c49a20;
+
+    /* text hierarchy */
+    --t-text: #2d3338;
+    --t-text-body: #2f3338;
+    --t-text-secondary: #66707a;
+    --t-text-tertiary: #5f6973;
+    --t-text-muted: #95a0ab;
+    --t-text-interactive: #4f5963;
+    --t-text-hint: #7a838d;
+    --t-text-placeholder: #7f8d99;
+    --t-text-emphasis: #46535d;
+
+    /* primary action (tan) */
+    --t-primary: #9d8557;
+    --t-primary-hover: #8f7648;
+    --t-primary-fg: #f7f3e9;
+
+    /* secondary action (green) */
+    --t-secondary: #eaf1e8;
+    --t-secondary-border: #b7c9b2;
+    --t-secondary-fg: #60705f;
+    --t-secondary-hover: #dfe9dc;
+
+    /* disabled state */
+    --t-disabled: #eef2f5;
+    --t-disabled-border: #d0d7de;
+    --t-disabled-fg: #98a3ad;
+
+    /* borders */
+    --t-border: #bfd1e2;
+    --t-border-focus: #a9bfd4;
+    --t-border-subtle: #d7e1ea;
+    --t-border-separator: #c8d0d8;
+    --t-border-cancel: #c4cdd6;
+
+    /* error */
+    --t-error: #c44a3a;
+    --t-error-delete: #b34a3f;
+
+    /* status chips */
+    --t-status-missing: #efe9e8;
+    --t-status-missing-fg: #766462;
+    --t-status-few: #f0eee8;
+    --t-status-few-fg: #6f6857;
+    --t-status-covered: #e8eeec;
+    --t-status-covered-fg: #5f6973;
+    --t-status-completed: #d4e4d0;
+    --t-status-completed-fg: #5a7356;
+    --t-status-expired: #e7ebee;
+    --t-status-expired-fg: #65717c;
+
+    /* archived row states */
+    --t-archived-text: #7b8792;
+    --t-archived-title: #55616c;
+    --t-archived-description: #68737e;
+    --t-row-completed: #e8efe6;
+    --t-row-completed-fg: #9aaa96;
+    --t-row-expired: #eef2f5;
+    --t-row-expired-fg: #8a96a1;
+
+    /* skeleton */
+    --t-skeleton: #d6e0e9;
+    --t-skeleton-light: #e1e8ee;
+
+    /* menu */
+    --t-menu-hover: #f3f7fb;
+    --t-menu-border: #eef2f5;
+
+    /* label header */
+    --t-label-header: #6a737d;
+
+    /* footer */
+    --t-footer: #2f4358;
+    --t-footer-fg: #edf2f6;
+    --t-footer-link: #e6edf3;
+    --t-footer-muted: #dce6ee;
     --radius: 0.625rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -102,6 +178,71 @@
     --radius-2xl: calc(var(--radius) + 8px);
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
+
+    /* app theme tokens */
+    --color-t-text: var(--t-text);
+    --color-t-text-body: var(--t-text-body);
+    --color-t-text-secondary: var(--t-text-secondary);
+    --color-t-text-tertiary: var(--t-text-tertiary);
+    --color-t-text-muted: var(--t-text-muted);
+    --color-t-text-interactive: var(--t-text-interactive);
+    --color-t-text-hint: var(--t-text-hint);
+    --color-t-text-placeholder: var(--t-text-placeholder);
+    --color-t-text-emphasis: var(--t-text-emphasis);
+
+    --color-t-primary: var(--t-primary);
+    --color-t-primary-hover: var(--t-primary-hover);
+    --color-t-primary-fg: var(--t-primary-fg);
+
+    --color-t-secondary: var(--t-secondary);
+    --color-t-secondary-border: var(--t-secondary-border);
+    --color-t-secondary-fg: var(--t-secondary-fg);
+    --color-t-secondary-hover: var(--t-secondary-hover);
+
+    --color-t-disabled: var(--t-disabled);
+    --color-t-disabled-border: var(--t-disabled-border);
+    --color-t-disabled-fg: var(--t-disabled-fg);
+
+    --color-t-border: var(--t-border);
+    --color-t-border-focus: var(--t-border-focus);
+    --color-t-border-subtle: var(--t-border-subtle);
+    --color-t-border-separator: var(--t-border-separator);
+    --color-t-border-cancel: var(--t-border-cancel);
+
+    --color-t-error: var(--t-error);
+    --color-t-error-delete: var(--t-error-delete);
+
+    --color-t-status-missing: var(--t-status-missing);
+    --color-t-status-missing-fg: var(--t-status-missing-fg);
+    --color-t-status-few: var(--t-status-few);
+    --color-t-status-few-fg: var(--t-status-few-fg);
+    --color-t-status-covered: var(--t-status-covered);
+    --color-t-status-covered-fg: var(--t-status-covered-fg);
+    --color-t-status-completed: var(--t-status-completed);
+    --color-t-status-completed-fg: var(--t-status-completed-fg);
+    --color-t-status-expired: var(--t-status-expired);
+    --color-t-status-expired-fg: var(--t-status-expired-fg);
+
+    --color-t-archived-text: var(--t-archived-text);
+    --color-t-archived-title: var(--t-archived-title);
+    --color-t-archived-description: var(--t-archived-description);
+    --color-t-row-completed: var(--t-row-completed);
+    --color-t-row-completed-fg: var(--t-row-completed-fg);
+    --color-t-row-expired: var(--t-row-expired);
+    --color-t-row-expired-fg: var(--t-row-expired-fg);
+
+    --color-t-skeleton: var(--t-skeleton);
+    --color-t-skeleton-light: var(--t-skeleton-light);
+
+    --color-t-menu-hover: var(--t-menu-hover);
+    --color-t-menu-border: var(--t-menu-border);
+
+    --color-t-label-header: var(--t-label-header);
+
+    --color-t-footer: var(--t-footer);
+    --color-t-footer-fg: var(--t-footer-fg);
+    --color-t-footer-link: var(--t-footer-link);
+    --color-t-footer-muted: var(--t-footer-muted);
 }
 
 @keyframes dugnad-row-in {

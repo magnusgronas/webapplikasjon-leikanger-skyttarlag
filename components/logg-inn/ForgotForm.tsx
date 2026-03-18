@@ -31,24 +31,28 @@ export const ForgotForm = ({
         }}
         className="space-y-4"
     >
-        <p className="text-sm text-[#5f6973]">Skriv inn e-posten din, så sender vi nytt passord.</p>
+        <p className="text-sm text-t-text-tertiary">
+            Skriv inn e-posten din, så sender vi nytt passord.
+        </p>
 
         <div>
-            <label className="text-[11px] font-medium text-[#66707a]">E-post</label>
+            <label className="text-[11px] font-medium text-t-text-secondary">E-post</label>
             <Input
                 size="md"
                 type="email"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => onEmailChange(e.target.value)}
-                className="mt-1 w-full border-[#bfd1e2] bg-white/60 text-[#2f3338] placeholder:text-[#7f8d99] focus:border-[#a9bfd4]"
+                className="mt-1 w-full border-t-border bg-white/60 text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus"
                 placeholder="Skriv inn e-post"
             />
         </div>
 
         <AuthError error={error} />
 
-        {info === "PASSWORD_SENT" && <p className="text-sm text-[#60705f]">{statusMsg(info)}</p>}
+        {info === "PASSWORD_SENT" && (
+            <p className="text-sm text-t-secondary-fg">{statusMsg(info)}</p>
+        )}
 
         <AuthButton
             label="Send nytt passord"
@@ -60,7 +64,7 @@ export const ForgotForm = ({
         <button
             type="button"
             onClick={onBack}
-            className="block w-full text-center text-sm text-[#5f6973] hover:text-[#2d3338]"
+            className="block w-full text-center text-sm text-t-text-tertiary hover:text-t-text"
         >
             Tilbake til innlogging
         </button>
