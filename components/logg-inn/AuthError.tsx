@@ -7,7 +7,7 @@ interface AuthErrorProps {
 export const AuthError = ({ error }: AuthErrorProps) => {
     if (!error) return null;
     return (
-        <p className="text-sm text-[#c44a3a]">
+        <p className="text-sm text-t-error">
             {error === "NETWORK_ERROR" ? "Kunne ikke koble til" : statusMsg(error)}
         </p>
     );

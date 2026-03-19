@@ -4,6 +4,7 @@ import { type MouseEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { type Task, type TaskRow } from "@/app/dugnad/data";
 import { DugnadTableRow } from "@/components/dugnad/DugnadTableRow";
+import { cn } from "@/lib/utils/tw";
 
 interface DugnadTableProps {
     rows: TaskRow[];
@@ -14,12 +15,14 @@ interface DugnadTableProps {
     pendingTaskId?: string | null;
     adminActionTaskId?: string | null;
     onAdminEdit?: (task: Task) => void;
-    onAdminDelete?: (task: Task) => void | Promise<void>;
+    onAdminDelete?: (task: Task) => void | Promise<unknown>;
+    onAdminToggleComplete?: (task: Task) => void | Promise<unknown>;
     onToggle: (taskId: string) => void;
 }
 
 interface AdminMenuState {
     task: Task;
+    isRegistered: boolean;
     top: number;
     left: number;
 }
@@ -34,6 +37,7 @@ export const DugnadTable = ({
     adminActionTaskId = null,
     onAdminEdit,
     onAdminDelete,
+    onAdminToggleComplete,
     onToggle,
 }: DugnadTableProps) => {
     const [openId, setOpenId] = useState<string | null>(null);
@@ -69,7 +73,11 @@ export const DugnadTable = ({
         };
     }, [menuState]);
 
-    const openAdminMenu = (event: MouseEvent<HTMLButtonElement>, task: Task) => {
+    const openAdminMenu = (
+        event: MouseEvent<HTMLButtonElement>,
+        task: Task,
+        registered: boolean,
+    ) => {
         event.preventDefault();
         event.stopPropagation();
 
@@ -80,7 +88,14 @@ export const DugnadTable = ({
 
         const rect = event.currentTarget.getBoundingClientRect();
         const menuWidth = 128;
-        const menuHeight = 82;
+        const showMeldAv = registered && !task.isCompleted;
+        const adminButtonCount = isAdmin
+            ? Number(Boolean(onAdminToggleComplete)) +
+              Number(Boolean(onAdminEdit)) +
+              Number(Boolean(onAdminDelete))
+            : 0;
+        const btnCount = (showMeldAv ? 1 : 0) + adminButtonCount;
+        const menuHeight = btnCount * 38 + 6;
 
         let left = rect.right + 6;
         if (left + menuWidth > window.innerWidth - 8) {
@@ -93,7 +108,7 @@ export const DugnadTable = ({
         const maxTop = window.innerHeight - 8 - halfMenuHeight;
         top = Math.min(Math.max(top, minTop), maxTop);
 
-        setMenuState({ task, top, left });
+        setMenuState({ task, isRegistered: registered, top, left });
     };
 
     const adminMenuPending =
@@ -101,11 +116,11 @@ export const DugnadTable = ({
 
     return (
         <>
-            <div className="overflow-hidden rounded-md bg-white/44 backdrop-blur-md shadow-[0_14px_34px_rgba(63,106,153,0.16)]">
+            <div className="overflow-hidden rounded-md bg-t-glass-table backdrop-blur-md shadow-[0_14px_34px_var(--t-glass-table-shadow)]">
                 <div className="overflow-x-auto">
                     <table className="w-full bg-transparent text-left lg:min-w-245">
-                        <thead className="bg-white/50">
-                            <tr className="text-xs font-medium tracking-wide text-[#66707a]">
+                        <thead className="bg-t-glass-thead">
+                            <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
                                 <th className="py-3.5 pl-4 pr-3">Frist</th>
                                 <th className="py-3.5 px-3">Oppgave</th>
                                 <th className="hidden py-3.5 px-3 text-center lg:table-cell">
@@ -138,29 +153,29 @@ export const DugnadTable = ({
                                 Array.from({ length: 6 }, (_, idx) => (
                                     <tr
                                         key={`loading-row-${idx}`}
-                                        className="border-t border-[#bfd1e2]"
+                                        className="border-t border-t-border"
                                     >
                                         <td className="py-4 pl-4 pr-3">
-                                            <div className="h-4 w-14 animate-pulse rounded bg-[#d6e0e9]" />
+                                            <div className="h-4 w-14 animate-pulse rounded bg-t-skeleton" />
                                         </td>
                                         <td className="py-4 px-3">
-                                            <div className="h-4 w-44 animate-pulse rounded bg-[#d6e0e9]" />
-                                            <div className="mt-2 h-3 w-64 animate-pulse rounded bg-[#e1e8ee]" />
+                                            <div className="h-4 w-44 animate-pulse rounded bg-t-skeleton" />
+                                            <div className="mt-2 h-3 w-64 animate-pulse rounded bg-t-skeleton-light" />
                                         </td>
                                         <td className="hidden py-4 px-3 text-center lg:table-cell">
-                                            <div className="mx-auto h-6 w-[5.5rem] animate-pulse rounded-full bg-[#e1e8ee]" />
+                                            <div className="mx-auto h-6 w-[5.5rem] animate-pulse rounded-full bg-t-skeleton-light" />
                                         </td>
                                         <td className="py-4 px-3 text-center">
-                                            <div className="mx-auto h-4 w-10 animate-pulse rounded bg-[#d6e0e9]" />
+                                            <div className="mx-auto h-4 w-10 animate-pulse rounded bg-t-skeleton" />
                                         </td>
                                         <td className="py-4 pl-3 pr-4 text-right">
-                                            <div className="ml-auto h-8 w-[4.5rem] animate-pulse rounded-lg bg-[#e1e8ee]" />
+                                            <div className="ml-auto h-8 w-[4.5rem] animate-pulse rounded-lg bg-t-skeleton-light" />
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={5} className="py-16 text-center text-[#95a0ab]">
+                                    <td colSpan={5} className="py-16 text-center text-t-text-muted">
                                         Ingen treff funnet.
                                     </td>
                                 </tr>
@@ -176,7 +191,7 @@ export const DugnadTable = ({
                 createPortal(
                     <div className="fixed inset-0 z-[190]" onClick={closeMenu}>
                         <div
-                            className="absolute min-w-[7rem] overflow-hidden rounded-lg border border-[#d7e1ea] bg-white shadow-[0_12px_24px_rgba(63,106,153,0.18)]"
+                            className="absolute min-w-[7rem] overflow-hidden rounded-lg border border-t-border-subtle bg-background shadow-[0_12px_24px_var(--t-glass-table-shadow)]"
                             style={{
                                 top: `${menuState.top}px`,
                                 left: `${menuState.left}px`,
@@ -184,28 +199,62 @@ export const DugnadTable = ({
                             }}
                             onClick={(event) => event.stopPropagation()}
                         >
-                            <button
-                                type="button"
-                                disabled={adminMenuPending}
-                                onClick={() => {
-                                    closeMenu();
-                                    onAdminEdit?.(menuState.task);
-                                }}
-                                className="block w-full cursor-pointer border-b border-[#eef2f5] px-3 py-2 text-left text-xs font-medium text-[#4f5963] hover:bg-[#f3f7fb] disabled:cursor-not-allowed disabled:opacity-70"
-                            >
-                                Rediger
-                            </button>
-                            <button
-                                type="button"
-                                disabled={adminMenuPending}
-                                onClick={() => {
-                                    closeMenu();
-                                    void onAdminDelete?.(menuState.task);
-                                }}
-                                className="block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-[#b34a3f] hover:bg-[#fcf1ef] disabled:cursor-not-allowed disabled:opacity-70"
-                            >
-                                Slett
-                            </button>
+                            {menuState.isRegistered && !menuState.task.isCompleted && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        closeMenu();
+                                        onToggle(menuState.task.id);
+                                    }}
+                                    className={cn(
+                                        "block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-t-text-interactive hover:bg-t-menu-hover",
+                                        isAdmin && "border-b border-t-menu-border",
+                                    )}
+                                >
+                                    Meld av
+                                </button>
+                            )}
+                            {isAdmin && (
+                                <>
+                                    {onAdminToggleComplete && (
+                                        <button
+                                            type="button"
+                                            disabled={adminMenuPending}
+                                            onClick={() => {
+                                                closeMenu();
+                                                void onAdminToggleComplete(menuState.task);
+                                            }}
+                                            className="block w-full cursor-pointer border-b border-t-menu-border px-3 py-2 text-left text-xs font-medium text-t-text-interactive hover:bg-t-menu-hover disabled:cursor-not-allowed disabled:opacity-70"
+                                        >
+                                            {menuState.task.isCompleted
+                                                ? "Åpne igjen"
+                                                : "Marker utført"}
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        disabled={adminMenuPending}
+                                        onClick={() => {
+                                            closeMenu();
+                                            onAdminEdit?.(menuState.task);
+                                        }}
+                                        className="block w-full cursor-pointer border-b border-t-menu-border px-3 py-2 text-left text-xs font-medium text-t-text-interactive hover:bg-t-menu-hover disabled:cursor-not-allowed disabled:opacity-70"
+                                    >
+                                        Rediger
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={adminMenuPending}
+                                        onClick={() => {
+                                            closeMenu();
+                                            void onAdminDelete?.(menuState.task);
+                                        }}
+                                        className="block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-t-error-delete hover:bg-[#fcf1ef] disabled:cursor-not-allowed disabled:opacity-70"
+                                    >
+                                        Slett
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>,
                     document.body,

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { VolunteerTasksPayload } from "@/app/dugnad/data";
+import { type AdminTaskFilter, matchesTaskFilter } from "@/lib/dugnad/task-filter";
 import type { TaskMutationInput } from "@/lib/dugnad/task-mutation";
 
 const EMPTY_PAYLOAD: VolunteerTasksPayload = {
@@ -26,8 +27,11 @@ const SERVER_ERROR_MESSAGES = new Map<string, string>([
     ["invalid_deadline", "Ugyldig fristdato."],
     ["invalid_workload", "Arbeidsmengde må være et heltall på 0 eller mer."],
     ["invalid_max_participants", "Maks antall må være et heltall større enn 0."],
+    ["invalid_completion_state", "Ugyldig fullføringsstatus."],
     ["task_update_failed", "Kunne ikke oppdatere oppgaven."],
     ["task_delete_failed", "Kunne ikke slette oppgaven."],
+    ["task_complete_failed", "Kunne ikke markere oppgaven som utført."],
+    ["task_reopen_failed", "Kunne ikke åpne oppgaven igjen."],
 ]);
 
 const getServerErrorMessage = (errorCode: string | undefined, fallback: string): string => {
@@ -38,6 +42,7 @@ const getServerErrorMessage = (errorCode: string | undefined, fallback: string):
 export const useDugnadState = () => {
     const [query, setQuery] = useState("");
     const [deadlineQuery, setDeadlineQuery] = useState("");
+    const [adminTaskFilter, setAdminTaskFilter] = useState<AdminTaskFilter>("active");
     const [payload, setPayload] = useState<VolunteerTasksPayload>(EMPTY_PAYLOAD);
     const [loading, setLoading] = useState(true);
     const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -253,11 +258,49 @@ export const useDugnadState = () => {
         }
     };
 
+    const setTaskCompletion = async (taskId: string, completed: boolean): Promise<boolean> => {
+        setLoadError("");
+        setAdminActionTaskId(taskId);
+
+        try {
+            const response = await fetch(`/api/dugnad/tasks/${taskId}/completion`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ completed }),
+            });
+
+            const failed = await handleFailedResponse(
+                response,
+                completed
+                    ? "Kunne ikke markere oppgaven som utført."
+                    : "Kunne ikke åpne oppgaven igjen.",
+            );
+            if (failed) {
+                return false;
+            }
+
+            await refresh({ silent: true });
+            return true;
+        } catch {
+            setLoadError(
+                completed
+                    ? "Nettverksfeil ved fullføring av oppgave."
+                    : "Nettverksfeil ved gjenåpning av oppgave.",
+            );
+            return false;
+        } finally {
+            setAdminActionTaskId(null);
+        }
+    };
+
     const initialLoading = loading && !hasLoadedOnce;
     const refreshing = pendingTaskId !== null || adminActionTaskId !== null;
 
     const rows = payload.rows;
     const currentMember = payload.currentMember;
+    const isAdmin = currentMember.isAdmin;
 
     const filteredRows = useMemo(
         () =>
@@ -272,19 +315,23 @@ export const useDugnadState = () => {
 
                 const matchesDate = dateFilter === "" || task.deadline === dateFilter;
 
-                return matchesText && matchesDate;
+                return (
+                    matchesText &&
+                    matchesDate &&
+                    matchesTaskFilter(isAdmin, adminTaskFilter, task.isCompleted, task.deadline)
+                );
             }),
-        [deadlineQuery, query, rows],
+        [adminTaskFilter, deadlineQuery, isAdmin, query, rows],
     );
 
     const myRegistrationCount = useMemo(
-        () => rows.filter((row) => row.isRegistered).length,
-        [rows],
+        () => filteredRows.filter((row) => row.isRegistered).length,
+        [filteredRows],
     );
 
     const totalRegistrations = useMemo(
-        () => rows.reduce((sum, row) => sum + row.registrationsCount, 0),
-        [rows],
+        () => filteredRows.reduce((sum, row) => sum + row.registrationsCount, 0),
+        [filteredRows],
     );
 
     return {
@@ -292,6 +339,8 @@ export const useDugnadState = () => {
         setQuery,
         deadlineQuery,
         setDeadlineQuery,
+        adminTaskFilter,
+        setAdminTaskFilter,
         filteredRows,
         loading: initialLoading,
         refreshing,
@@ -301,7 +350,7 @@ export const useDugnadState = () => {
         loadError,
         myRegistrationCount,
         totalRegistrations,
-        taskCount: rows.length,
+        taskCount: filteredRows.length,
         currentMemberId: currentMember.id,
         currentMemberName: currentMember.name,
         isAdmin: currentMember.isAdmin,
@@ -309,6 +358,7 @@ export const useDugnadState = () => {
         createTask,
         updateTask,
         deleteTask,
+        setTaskCompletion,
         creatingTask,
         refresh,
     };

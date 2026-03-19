@@ -5,11 +5,12 @@ import {
     syncMemberFromStoredDfsCookies,
 } from "@/lib/auth/member-sync";
 import { ensureDeviceId, getDeviceId, setDeviceCookie, setSessionCookie } from "@/lib/auth/session";
-import { signInLocalAuth, syncLocalAuthFromDfsLogin } from "@/lib/auth/supabase-auth";
+import { signInRouteAuth, syncLocalAuthFromDfsLogin } from "@/lib/auth/supabase-auth";
 import { dfs, extractSetCookies, forwardCookies } from "@/lib/dfs/client";
 import {
     applyStoredDfsCookies,
     getStoredDfsSession,
+    getStoredTrustedDfsSession,
     saveStoredDfsSession,
 } from "@/lib/dfs/stored-session";
 
@@ -146,10 +147,16 @@ const finalizeFromDfs = async (
         return response;
     }
 
-    await upsertAuthIdentity(synced.userId, email);
-    await syncMemberFromDfsSetCookies({ authUserId: synced.userId, email, setCookies });
-    setSessionCookie(response, synced.userId);
-    await saveStoredDfsSession(synced.userId, deviceId, setCookies);
+    const signedIn = await signInRouteAuth(req, email, password);
+    if (!signedIn) {
+        return response;
+    }
+
+    await upsertAuthIdentity(signedIn.userId, email);
+    await syncMemberFromDfsSetCookies({ authUserId: signedIn.userId, email, setCookies });
+    setSessionCookie(response, signedIn.userId);
+    await saveStoredDfsSession(signedIn.userId, deviceId, setCookies);
+    signedIn.applyCookies(response);
 
     return response;
 };
@@ -169,7 +176,7 @@ const fallbackToLocal = async (
     password: string,
     localFailureStatus: string,
 ) => {
-    const signedIn = await signInLocalAuth(email, password);
+    const signedIn = await signInRouteAuth(req, email, password);
     if (!signedIn) {
         return NextResponse.json({ status: localFailureStatus });
     }
@@ -199,6 +206,8 @@ const fallbackToLocal = async (
         applyStoredDfsCookies(response, storedDfsCookies);
     }
 
+    signedIn.applyCookies(response);
+
     return response;
 };
 
@@ -220,31 +229,40 @@ const tryTrustedDeviceLogin = async (
         return null;
     }
 
-    const signedIn = await signInLocalAuth(email, password);
-    if (!signedIn) {
+    const trustedDfsSession = await signInRouteAuth(req, email, password);
+    if (!trustedDfsSession) {
         return null;
     }
 
-    const storedDfsCookies = await getStoredDfsSession(signedIn.userId, deviceId);
-    if (!storedDfsCookies) {
+    const trustedDfsCookies = await getStoredTrustedDfsSession(trustedDfsSession.userId, deviceId);
+    if (!trustedDfsCookies) {
         return null;
     }
 
-    await upsertAuthIdentity(signedIn.userId, email);
-    await syncMemberFromStoredDfsCookies({
-        authUserId: signedIn.userId,
-        email,
-        cookies: storedDfsCookies,
-    });
+    const activeDfsCookies = await getStoredDfsSession(trustedDfsSession.userId, deviceId);
+
+    await upsertAuthIdentity(trustedDfsSession.userId, email);
+
+    if (activeDfsCookies) {
+        await syncMemberFromStoredDfsCookies({
+            authUserId: trustedDfsSession.userId,
+            email,
+            cookies: activeDfsCookies,
+        });
+    }
 
     const response = NextResponse.json({
         status: "SUCCESSFULLY_LOGGED_IN",
         authSource: "trusted_device",
-        dfsSessionActive: true,
+        dfsSessionActive: Boolean(activeDfsCookies),
     });
 
-    setSessionCookie(response, signedIn.userId);
-    applyStoredDfsCookies(response, storedDfsCookies);
+    setSessionCookie(response, trustedDfsSession.userId);
+    trustedDfsSession.applyCookies(response);
+
+    if (activeDfsCookies) {
+        applyStoredDfsCookies(response, activeDfsCookies);
+    }
 
     return response;
 };

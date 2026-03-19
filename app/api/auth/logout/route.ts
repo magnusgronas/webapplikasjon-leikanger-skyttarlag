@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { clearSessionCookie } from "@/lib/auth/session";
+import { signOutRouteAuth } from "@/lib/auth/supabase-auth";
 import { dfs, forwardCookies, extractSetCookies } from "@/lib/dfs/client";
 
 const COOKIES_TO_CLEAR = [
@@ -17,6 +18,8 @@ const COOKIES_TO_CLEAR = [
  */
 export async function POST(req: Request) {
     const resp = NextResponse.json({ ok: true });
+
+    await signOutRouteAuth(req, resp);
 
     try {
         const res = await dfs("/Auth/Logout", {

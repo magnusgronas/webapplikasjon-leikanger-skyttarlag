@@ -1,6 +1,6 @@
 import type { MemberCard } from "@/app/profil/data";
 
-type ProfileCardFieldKey = Exclude<keyof MemberCard, "isAdmin">;
+type ProfileCardFieldKey = "skytterId" | "club" | "klasse" | "memberType" | "dob" | "address";
 
 const FIELD_PATTERNS: Array<[ProfileCardFieldKey, RegExp]> = [
     ["skytterId", /<strong>\s*Skytter-ID:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
@@ -18,7 +18,11 @@ const FIELD_PATTERNS: Array<[ProfileCardFieldKey, RegExp]> = [
  * @returns Parsed member card, or `null` if the required member id is missing.
  */
 export const parseMemberCard = (html: string): MemberCard | null => {
-    const card: Partial<MemberCard> = {};
+    const card: Partial<MemberCard> = {
+        completedDugnadCount: 0,
+        completedDugnadTasks: [],
+        isAdmin: false,
+    };
     const nameMatch = html.match(/membershipcardblock-name">\s*([^<]+)/);
     if (nameMatch?.[1]) {
         card.name = nameMatch[1].trim();
@@ -34,8 +38,6 @@ export const parseMemberCard = (html: string): MemberCard | null => {
     if (card.memberType) {
         card.memberType = card.memberType.replace(/^Medlem\s*/i, "").replace(/\.\s*$/, "");
     }
-
-    card.isAdmin = false;
 
     if (!card.skytterId) return null;
     return card as MemberCard;

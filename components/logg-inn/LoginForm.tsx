@@ -5,7 +5,7 @@ import { AuthError } from "@/components/logg-inn/AuthError";
 import { Input } from "@/components/ui/DugnadInput";
 
 const inputCls =
-    "mt-1 w-full border-[#bfd1e2] bg-white/60 text-[#2f3338] placeholder:text-[#7f8d99] focus:border-[#a9bfd4]";
+    "mt-1 w-full border-t-border bg-t-glass-field text-t-text-body placeholder:text-t-text-placeholder focus:border-t-border-focus";
 
 interface LoginFormProps {
     email: string;
@@ -36,7 +36,7 @@ export const LoginForm = ({
         className="space-y-4"
     >
         <div>
-            <label className="text-[11px] font-medium text-[#66707a]">E-post</label>
+            <label className="text-[11px] font-medium text-t-text-secondary">E-post</label>
             <Input
                 size="md"
                 type="email"
@@ -49,7 +49,7 @@ export const LoginForm = ({
         </div>
 
         <div>
-            <label className="text-[11px] font-medium text-[#66707a]">Passord</label>
+            <label className="text-[11px] font-medium text-t-text-secondary">Passord</label>
             <Input
                 size="md"
                 type="password"
@@ -73,7 +73,7 @@ export const LoginForm = ({
         <button
             type="button"
             onClick={onForgot}
-            className="cursor-pointer text-sm text-[#5f6973] hover:text-[#2d3338]"
+            className="cursor-pointer text-sm text-t-text-tertiary hover:text-t-text"
         >
             Glemt passord?
         </button>
