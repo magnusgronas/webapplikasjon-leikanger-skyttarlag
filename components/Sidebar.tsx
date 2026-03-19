@@ -17,6 +17,7 @@ export const Sidebar = () => {
                 <Link href="/">Hjem</Link>
                 <Link href="/dugnad">Dugnad</Link>
                 <Link href="/dugnad/oppgaver">Dugnadsoppgaver</Link>
+                <Link href="/arrangement">Arrangement</Link>
                 {loggedIn && <Link href="/profil">Profil</Link>}
             </nav>
             <ThemeToggle />

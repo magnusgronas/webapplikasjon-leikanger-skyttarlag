@@ -339,6 +339,7 @@
 .app-bg {
     color-scheme: light;
     background-color: #deecf8;
+    background-attachment: fixed;
     background-image:
         radial-gradient(
             1240px 500px at 82% -16%,
@@ -418,6 +419,7 @@
 .dark .app-bg {
     color-scheme: dark;
     background-color: #0e1418;
+    background-attachment: fixed;
     background-image:
         radial-gradient(
             1240px 500px at 82% -16%,

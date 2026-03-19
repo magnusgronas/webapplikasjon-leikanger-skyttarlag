@@ -35,6 +35,9 @@ export const MobileNav = () => {
                         <SheetClose asChild>
                             <Link href="/dugnad/oppgaver">Dugnadsoppgaver</Link>
                         </SheetClose>
+                        <SheetClose asChild>
+                            <Link href="/arrangement">Arrangement</Link>
+                        </SheetClose>
                     </div>
                 </SheetContent>
             </Sheet>
