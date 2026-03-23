@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CalendarEvent, EventDetail, EventTab, TargetSlot } from "@/app/arrangement/data";
+import { useGeolocation } from "@/lib/hooks/useGeolocation";
+import { haversineKm } from "@/lib/utils/distance";
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const monthLater = () => {
@@ -24,11 +26,14 @@ export const useEventState = () => {
     const [tab, setTab] = useState<EventTab>("all");
     const [dateFrom, setDateFrom] = useState(todayStr);
     const [dateTo, setDateTo] = useState(monthLater);
+    const [nearMe, setNearMe] = useState(false);
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // registration modal state
+    const geo = useGeolocation(nearMe);
+    const activeTab = nearMe ? "all" : tab;
+
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [eventDetail, setEventDetail] = useState<EventDetail | null>(null);
     const [slots, setSlots] = useState<TargetSlot[]>([]);
@@ -39,7 +44,7 @@ export const useEventState = () => {
         setLoading(true);
         setError("");
 
-        const params = new URLSearchParams({ tab, dateFrom, dateTo });
+        const params = new URLSearchParams({ tab: activeTab, dateFrom, dateTo });
         const data = await json<{ events: CalendarEvent[] }>(`/api/events?${params}`);
 
         if (!data) {
@@ -50,7 +55,7 @@ export const useEventState = () => {
         }
 
         setLoading(false);
-    }, [tab, dateFrom, dateTo]);
+    }, [activeTab, dateFrom, dateTo]);
 
     useEffect(() => {
         let cancelled = false;
@@ -61,7 +66,7 @@ export const useEventState = () => {
             setEvents([]);
             setError("");
 
-            const params = new URLSearchParams({ tab, dateFrom, dateTo });
+            const params = new URLSearchParams({ tab: activeTab, dateFrom, dateTo });
             const data = await json<{ events: CalendarEvent[] }>(`/api/events?${params}`);
             if (cancelled) return;
 
@@ -76,7 +81,7 @@ export const useEventState = () => {
         return () => {
             cancelled = true;
         };
-    }, [tab, dateFrom, dateTo]);
+    }, [activeTab, dateFrom, dateTo]);
 
     const openRegistration = async (event: CalendarEvent) => {
         setSelectedEvent(event);
@@ -173,12 +178,33 @@ export const useEventState = () => {
         setSlots([]);
     };
 
+    const isValidCoord = (c: { lat: number; lng: number }) => c.lat !== 0 || c.lng !== 0;
+
+    const distanceMap = useMemo(() => {
+        if (!geo.coord) return new Map<number, number>();
+        const map = new Map<number, number>();
+        for (const e of events) {
+            if (isValidCoord(e.coordinate)) {
+                map.set(e.eventId, Math.round(haversineKm(geo.coord, e.coordinate)));
+            }
+        }
+        return map;
+    }, [events, geo.coord]);
+
     const sortedEvents = useMemo(() => {
         const from = dateFrom ? new Date(dateFrom).getTime() : 0;
-        return events
-            .filter((e) => new Date(e.startTime).getTime() >= from)
-            .sort((a, b) => a.startTime.localeCompare(b.startTime));
-    }, [events, dateFrom]);
+        const filtered = events.filter((e) => new Date(e.startTime).getTime() >= from);
+
+        if (nearMe && geo.coord) {
+            return filtered.sort((a, b) => {
+                const da = distanceMap.get(a.eventId) ?? Infinity;
+                const db = distanceMap.get(b.eventId) ?? Infinity;
+                return da - db;
+            });
+        }
+
+        return filtered.sort((a, b) => a.startTime.localeCompare(b.startTime));
+    }, [events, dateFrom, nearMe, geo.coord, distanceMap]);
 
     return {
         tab,
@@ -187,6 +213,12 @@ export const useEventState = () => {
         setDateFrom,
         dateTo,
         setDateTo,
+        nearMe,
+        setNearMe,
+        geoLoading: geo.loading,
+        geoDenied: geo.denied,
+        userCoord: geo.coord,
+        distanceMap,
         events: sortedEvents,
         loading,
         error,

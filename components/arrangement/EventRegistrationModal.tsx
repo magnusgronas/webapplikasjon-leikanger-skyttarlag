@@ -46,31 +46,35 @@ const ConfirmForm = ({
 
     return (
         <div className="rounded-lg border border-t-primary/20 bg-t-primary/5 p-3.5">
-            <div className="grid grid-cols-[5rem_1fr_auto] gap-2.5">
-                <label className="text-xs">
-                    <span className="font-medium tracking-wide text-t-text-hint">SkytterID</span>
-                    <input
-                        type="text"
-                        readOnly
-                        value={actor.skytterId}
-                        className="mt-1 block w-full rounded-md border border-t-glass-border bg-t-glass-field px-2.5 py-1.5 text-sm tabular-nums text-t-text"
-                    />
-                </label>
-                <label className="text-xs">
-                    <span className="font-medium tracking-wide text-t-text-hint">Navn</span>
-                    <input
-                        type="text"
-                        readOnly
-                        value={actor.name}
-                        className="mt-1 block w-full rounded-md border border-t-glass-border bg-t-glass-field px-2.5 py-1.5 text-sm text-t-text"
-                    />
-                </label>
+            <div className="flex flex-col gap-2.5">
+                <div className="grid grid-cols-[5.5rem_1fr] gap-2.5">
+                    <label className="text-xs">
+                        <span className="font-medium tracking-wide text-t-text-hint">
+                            SkytterID
+                        </span>
+                        <input
+                            type="text"
+                            readOnly
+                            value={actor.skytterId}
+                            className="mt-1 block w-full rounded-md border border-t-glass-border bg-t-glass-field px-2.5 py-2 text-sm tabular-nums text-t-text"
+                        />
+                    </label>
+                    <label className="text-xs">
+                        <span className="font-medium tracking-wide text-t-text-hint">Navn</span>
+                        <input
+                            type="text"
+                            readOnly
+                            value={actor.name}
+                            className="mt-1 block w-full rounded-md border border-t-glass-border bg-t-glass-field px-2.5 py-2 text-sm text-t-text"
+                        />
+                    </label>
+                </div>
                 <label className="text-xs">
                     <span className="font-medium tracking-wide text-t-text-hint">Klasse</span>
                     <select
                         value={gunClass}
                         onChange={(e) => setGunClass(e.target.value)}
-                        className="mt-1 block rounded-md border border-t-primary/30 bg-transparent px-2.5 py-1.5 text-sm text-t-text"
+                        className="mt-1 block w-full rounded-md border border-t-primary/30 bg-transparent px-2.5 py-2 text-sm text-t-text"
                     >
                         {gunClasses.map((gc) => (
                             <option key={gc.CompetenceId} value={gc.CompetenceId}>
@@ -341,13 +345,13 @@ export const EventRegistrationModal = ({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-6 backdrop-blur-sm sm:items-center sm:p-4 sm:pt-4"
             onClick={(e) => e.target === e.currentTarget && onClose()}
         >
-            <div className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-t-border-subtle bg-background shadow-[0_24px_48px_rgba(0,0,0,0.15)]">
-                <div className="flex items-start justify-between p-5 pb-4">
+            <div className="mx-4 flex max-h-[85vh] w-full flex-col overflow-hidden rounded-xl border border-t-border-subtle bg-background shadow-[0_24px_48px_rgba(0,0,0,0.15)] sm:mx-0 sm:max-w-xl">
+                <div className="flex items-start justify-between px-4 pb-3 pt-3 sm:p-5 sm:pb-4">
                     <div>
-                        <h2 className="font-title text-xl font-semibold tracking-tight text-t-text">
+                        <h2 className="font-title text-lg font-semibold tracking-tight text-t-text sm:text-xl">
                             {event.name}
                         </h2>
                         <p className="mt-0.5 text-sm text-t-text-secondary">{event.organizer}</p>
@@ -355,7 +359,7 @@ export const EventRegistrationModal = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="ml-4 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-t-text-hint transition-colors hover:bg-t-glass-hover hover:text-t-text"
+                        className="ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-t-glass-hover text-t-text-hint transition-colors hover:text-t-text"
                     >
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                             <path
@@ -368,7 +372,7 @@ export const EventRegistrationModal = ({
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-5 pb-5">
+                <div className="flex-1 overflow-y-auto px-4 pb-5 sm:px-5">
                     <div className="space-y-4">
                         {loading && !detail && (
                             <div className="flex items-center gap-2 py-6">
