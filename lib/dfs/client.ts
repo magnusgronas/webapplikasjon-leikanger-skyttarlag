@@ -12,7 +12,7 @@ const DFS_COOKIE_SET = new Set<string>(DFS_COOKIE_NAMES);
 
 interface FetchOpts {
     method?: "GET" | "POST";
-    body?: Record<string, string>;
+    body?: Record<string, unknown>;
     cookies?: string;
 }
 
@@ -27,7 +27,7 @@ export const dfs = async (path: string, opts: FetchOpts = {}): Promise<Response>
     const { method = "GET", body, cookies } = opts;
 
     const headers: Record<string, string> = {};
-    if (body) headers["Content-Type"] = "application/json";
+    if (body) headers["Content-Type"] = "application/json; charset=utf-8";
     if (cookies) headers["Cookie"] = cookies;
 
     return fetch(`${DFS_BASE}${path}`, {

@@ -215,7 +215,8 @@ export async function POST(req: Request) {
         );
     }
 
-    const volunteerList = await resolveVolunteerListId(routeClient.supabase, currentMember.clubId);
+    const adminClient = createAdminClient();
+    const volunteerList = await resolveVolunteerListId(adminClient, currentMember.clubId);
     if (!volunteerList.ok) {
         return buildDugnadJson(
             req,
@@ -227,7 +228,7 @@ export async function POST(req: Request) {
         );
     }
 
-    const createTaskResult = await routeClient.supabase
+    const createTaskResult = await adminClient
         .from("volunteer_task")
         .insert({
             volunteer_list_id: volunteerList.volunteerListId,
@@ -242,6 +243,7 @@ export async function POST(req: Request) {
         .single();
 
     if (createTaskResult.error || !createTaskResult.data) {
+        console.error("task_create_failed", createTaskResult.error);
         return buildDugnadJson(
             req,
             routeClient.applyCookies,
