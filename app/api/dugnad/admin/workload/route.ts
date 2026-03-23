@@ -16,6 +16,13 @@ interface MemberRecord {
     name: string;
 }
 
+/**
+ * Admin-only endpoint that returns workload per member for the current club.
+ *
+ * @param req Incoming request.
+ * @returns JSON response with `rows`:
+ *          [{ memberId, memberName, workload, registrationCount }]
+ */
 export async function GET(req: Request) {
     const adminGuard = await requireDugnadAdmin(req);
     if (!adminGuard.ok) {

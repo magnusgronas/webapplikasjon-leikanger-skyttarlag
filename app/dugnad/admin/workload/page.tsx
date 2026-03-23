@@ -2,6 +2,12 @@
 
 import { useAdminWorkloadState } from "@/app/dugnad/useAdminWorkloadState";
 
+
+/**
+ * Admin page that shows workload per member as a table.
+ *
+ * @returns Rendered workload table UI.
+ */
 export default function Page() {
     const { rows, loading, error } = useAdminWorkloadState({ enabled: true });
 

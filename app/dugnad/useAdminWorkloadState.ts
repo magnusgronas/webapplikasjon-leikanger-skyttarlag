@@ -1,5 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+
+/**
+ * One row in the admin workload table.
+ */
 export interface AdminWorkloadRow {
     memberId: string;
     memberName: string;
@@ -13,6 +17,13 @@ interface AdminWorkloadResponse {
 interface UseAdminWorkloadStateArgs {
     enabled: boolean;
 }
+
+/**
+ * Loads admin workload data from `/api/dugnad/admin/workload`.
+ *
+ * @param enabled If false, the hook does not fetch and returns empty state.
+ * @returns An object containing: `rows`, `loading`, `error`, and `refresh()`.
+ */
 export const useAdminWorkloadState = ({ enabled }: UseAdminWorkloadStateArgs) => {
     const [rows, setRows] = useState<AdminWorkloadRow[]>([]);
     const [loading, setLoading] = useState(false);
