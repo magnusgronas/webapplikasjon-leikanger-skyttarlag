@@ -16,6 +16,14 @@ interface MemberRecord {
     name: string;
 }
 
+const buildWorkloadServerError = (
+    req: Request,
+    applyCookies: (
+        response: import("next/server").NextResponse,
+    ) => import("next/server").NextResponse,
+    error: string,
+) => buildDugnadJson(req, applyCookies, { error }, { status: 500 });
+
 /**
  * Admin-only endpoint that returns workload per member for the current club.
  *
@@ -37,12 +45,7 @@ export async function GET(req: Request) {
         .eq("volunteer_list.shooting_club_id", currentMember.clubId);
 
     if (tasksResult.error) {
-        return buildDugnadJson(
-            req,
-            routeClient.applyCookies,
-            { error: "tasks_fetch_failed" },
-            { status: 500 },
-        );
+        return buildWorkloadServerError(req, routeClient.applyCookies, "tasks_fetch_failed");
     }
 
     const tasks = (tasksResult.data ?? []) as VolunteerTaskRecord[];
@@ -63,12 +66,7 @@ export async function GET(req: Request) {
         .in("volunteer_task_id", taskIds);
 
     if (registrationsResult.error) {
-        return buildDugnadJson(
-            req,
-            routeClient.applyCookies,
-            { error: "registrations_fetch_failed" },
-            { status: 500 },
-        );
+        return buildWorkloadServerError(req, routeClient.applyCookies, "registration_fetch_failed");
     }
 
     const registrations = (registrationsResult.data ?? []) as MemberVolunteerTaskRecord[];
@@ -98,21 +96,19 @@ export async function GET(req: Request) {
     const membersResult = await adminClient.from("member").select("id, name").in("id", memberIds);
 
     if (membersResult.error) {
-        return buildDugnadJson(
-            req,
-            routeClient.applyCookies,
-            { error: "members_fetch_failed" },
-            { status: 500 },
-        );
+        return buildWorkloadServerError(req, routeClient.applyCookies, "members_fetch_failed");
     }
 
     const members = (membersResult.data ?? []) as MemberRecord[];
-    const nameByMemberId = new Map(members.map((m) => [m.id, m.name]));
+    const nameByMemberId: Record<string, string> = {};
+    for (const member of members) {
+        nameByMemberId[member.id] = member.name;
+    }
 
     const rows = Array.from(aggByMemberId.entries())
         .map(([memberId, agg]) => ({
             memberId,
-            memberName: nameByMemberId.get(memberId) ?? memberId,
+            memberName: nameByMemberId[memberId] ?? memberId,
             workload: agg.workload,
             registrationCount: agg.registrationCount,
         }))
