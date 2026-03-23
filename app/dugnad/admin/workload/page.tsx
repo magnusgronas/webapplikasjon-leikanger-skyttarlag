@@ -11,10 +11,10 @@ export default function Page() {
                 <div className="space-y-4 sm:space-y-5">
                     <div>
                         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                            Belastning per medlem (admin)
+                            Belastningsoversikt
                         </h1>
                         <p className="mt-1 text-sm text-t-text-secondary">
-                            Oversikt basert på påmelding per oppgave.
+                            Oversikt på belastning til hvert enkelt medlem
                         </p>
                     </div>
 
@@ -37,7 +37,7 @@ export default function Page() {
                                             <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
                                                 <th className="py-3.5 pl-4 pr-3">Medlem</th>
                                                 <th className="py-3.5 px-3 text-center">
-                                                    Workload
+                                                    Belastning
                                                 </th>
                                                 <th className="py-3.5 px-3 text-center">
                                                     Registreringer
