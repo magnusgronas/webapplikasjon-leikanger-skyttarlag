@@ -7,7 +7,7 @@ import { createRouteClient } from "@/lib/supabase/route";
 interface LocalMemberRecord {
     id: string;
     name: string;
-    email: string
+    email: string;
     is_admin: boolean;
     klasse: string | null;
     member_type: string | null;

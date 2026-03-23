@@ -2,7 +2,6 @@
 
 import { useAdminWorkloadState } from "@/app/dugnad/useAdminWorkloadState";
 
-
 /**
  * Admin page that shows workload per member as a table.
  *

@@ -9,7 +9,7 @@ export async function GET() {
         .order("distance", { ascending: true });
 
     if (error) {
-        console.log(error.message)
+        console.log(error.message);
         return NextResponse.json({ error: "Kunne ikke hente baner" }, { status: 500 });
     }
 

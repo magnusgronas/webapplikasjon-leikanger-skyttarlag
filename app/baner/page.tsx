@@ -267,7 +267,8 @@ export default function Page() {
                                                 const antallBookingerForTid =
                                                     tilgjengelighet?.bookings.filter(
                                                         (booking) =>
-                                                            booking.start_time?.substring(0, 5) === tid,
+                                                            booking.start_time?.substring(0, 5) ===
+                                                            tid,
                                                     ).length || 0;
                                                 const erFullbooket =
                                                     antallBookingerForTid >=

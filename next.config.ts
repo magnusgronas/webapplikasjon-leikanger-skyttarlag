@@ -8,14 +8,6 @@ const nextConfig: NextConfig = {
         root: projectRoot,
     },
     outputFileTracingRoot: projectRoot,
-    async rewrites() {
-        return [
-            {
-                source: "/atoms/:path*",
-                destination: "https://api.cal.com/v2/atoms/:path*"
-            },
-        ];
-    },
 };
 
 export default nextConfig;
