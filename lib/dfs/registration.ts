@@ -1,0 +1,264 @@
+import { dfs } from "@/lib/dfs/client";
+import {
+    parseRegistrationPage,
+    type RegistrationPageData,
+} from "@/lib/dfs/parse-registration-page";
+
+export interface TargetSlot {
+    targetId: string;
+    skiveNumber: string;
+    confirmed: boolean;
+    reserved: boolean;
+    actorId: string;
+    actorName: string;
+}
+
+export interface TargetGroupDetail {
+    slots: TargetSlot[];
+    statusText: string;
+}
+
+interface ExerciseModel {
+    EventId: string;
+    ArrType: string;
+    OrganizerActorId: string;
+    ExerciseId: string;
+    Date: string;
+}
+
+/** Optional exercise/date override for multi-exercise events. */
+export interface ExerciseOverride {
+    exerciseId?: string;
+    date?: string;
+}
+
+interface RegisterParams {
+    page: RegistrationPageData;
+    groupId: number;
+    targetId: string;
+    skytterId: string;
+    gunClassCode: string;
+    exercise?: ExerciseOverride;
+}
+
+const ASMX_BASE = "/AjaxServices/RegistrationService.asmx";
+
+const buildExerciseModel = (
+    page: RegistrationPageData,
+    override?: ExerciseOverride,
+): ExerciseModel => ({
+    EventId: page.eventId,
+    ArrType: page.arrType,
+    OrganizerActorId: page.organizerActorId,
+    ExerciseId: override?.exerciseId ?? page.exerciseId,
+    Date: override?.date ?? page.date,
+});
+
+/**
+ * Loads and parses the DFS event registration page.
+ *
+ * @param eventId DFS event id.
+ * @param arrType Event arrangement type (e.g. "STEVNE").
+ * @param cookies DFS cookie header.
+ */
+export const loadRegistrationPage = async (
+    eventId: string,
+    arrType: string,
+    cookies: string,
+): Promise<RegistrationPageData | null> => {
+    const path = `/hovedside/aktuelt-na/arrangementskalender/pamelding/?eventId=${eventId}&arrType=${arrType}`;
+    try {
+        const res = await dfs(path, { cookies });
+        if (!res.ok) return null;
+        return parseRegistrationPage(await res.text());
+    } catch {
+        return null;
+    }
+};
+
+const parseSlots = (html: string): TargetSlot[] => {
+    const slots: TargetSlot[] = [];
+    const rowPattern = /<tr[^>]*id="(\d+)"[^>]*data-confirmed="([^"]*)"[^>]*>([\s\S]*?)<\/tr>/gi;
+    let m: RegExpExecArray | null;
+
+    while ((m = rowPattern.exec(html)) !== null) {
+        const inner = m[3];
+        const actorMatch = /class="[^"]*actorId[^"]*"[^>]*value="([^"]*)"/i.exec(inner);
+        const nameMatch = /class="[^"]*actorName[^"]*"[^>]*value="([^"]*)"/i.exec(inner);
+        const skiveMatches = [...inner.matchAll(/class="tight"[^>]*>\s*(\d+)/gi)];
+        const skiveMatch = skiveMatches.length > 0 ? skiveMatches[skiveMatches.length - 1] : null;
+
+        slots.push({
+            targetId: m[1],
+            skiveNumber: skiveMatch?.[1] ?? m[1],
+            confirmed: m[2] === "True",
+            reserved: /reservert/i.test(inner),
+            actorId: actorMatch?.[1] ?? "",
+            actorName: nameMatch?.[1] ?? "",
+        });
+    }
+
+    return slots;
+};
+
+/** Parses an ASMX JSON response, unwrapping the double-encoded `d` field. */
+const parseAsmxResponse = async (res: Response): Promise<Record<string, unknown> | null> => {
+    if (!res.ok) return null;
+    const raw = (await res.json()) as { d?: unknown };
+    let data: unknown = raw.d ?? raw;
+    if (typeof data === "string") {
+        try {
+            data = JSON.parse(data);
+        } catch {
+            return null;
+        }
+    }
+    return data as Record<string, unknown>;
+};
+
+/**
+ * Loads a target group's slots via AJAX.
+ *
+ * @param page Registration page data.
+ * @param groupId Target group id (data-lag-id).
+ * @param cookies DFS cookie header.
+ * @param exercise Optional exercise override for multi-exercise events.
+ */
+export const loadTargetGroup = async (
+    page: RegistrationPageData,
+    groupId: number,
+    cookies: string,
+    exercise?: ExerciseOverride,
+): Promise<TargetGroupDetail | null> => {
+    try {
+        const res = await dfs(`${ASMX_BASE}/LoadTargetGroup`, {
+            method: "POST",
+            body: {
+                currentExercise: JSON.stringify(buildExerciseModel(page, exercise)),
+                groupId,
+                gunClassesRegular: JSON.stringify(page.gunClassesRegular),
+                gunClassesTerrain: JSON.stringify(page.gunClassesTerrain),
+            },
+            cookies,
+        });
+
+        const data = await parseAsmxResponse(res);
+        if (!data) return null;
+        const html = (data.html as string) ?? "";
+
+        return {
+            slots: parseSlots(html),
+            statusText: (data.targetGroupStatus as string) ?? "",
+        };
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * Registers the user on a specific target slot using the two-step DFS flow:
+ * 1. Reserve the slot
+ * 2. Save with user data
+ *
+ * @param params Registration parameters.
+ * @param cookies DFS cookie header.
+ */
+export const registerOnTarget = async (
+    params: RegisterParams,
+    cookies: string,
+): Promise<{ ok: boolean; error?: string }> => {
+    const { page, groupId, targetId, skytterId, gunClassCode, exercise } = params;
+    const exerciseJson = JSON.stringify(buildExerciseModel(page, exercise));
+    const classesRegular = JSON.stringify(page.gunClassesRegular);
+    const classesTerrain = JSON.stringify(page.gunClassesTerrain);
+
+    const emptyTarget = {
+        ActorId: "",
+        GunClass: "",
+        SmallCaliber: false,
+        TargetId: targetId,
+        Confirmed: false,
+        ConditionsAccepted: false,
+    };
+
+    try {
+        const reserveRes = await dfs(`${ASMX_BASE}/TargetCommand`, {
+            method: "POST",
+            body: {
+                commandName: "reserve",
+                currentExercise: exerciseJson,
+                groupId,
+                isPartOfBatchRegistration: false,
+                modifiedTarget: JSON.stringify(emptyTarget),
+                gunClassesRegular: classesRegular,
+                gunClassesTerrain: classesTerrain,
+            },
+            cookies,
+        });
+
+        const reserveData = await parseAsmxResponse(reserveRes);
+        if (!reserveData) return { ok: false, error: "reserve_failed" };
+        if (reserveData.ErrorMessage) {
+            return { ok: false, error: String(reserveData.ErrorMessage) };
+        }
+
+        const saveTarget = {
+            ActorId: skytterId,
+            GunClass: gunClassCode,
+            SmallCaliber: false,
+            TargetId: targetId,
+            Confirmed: false,
+            ConditionsAccepted: true,
+        };
+
+        const saveRes = await dfs(`${ASMX_BASE}/TargetCommand`, {
+            method: "POST",
+            body: {
+                commandName: "save",
+                currentExercise: exerciseJson,
+                groupId,
+                isPartOfBatchRegistration: false,
+                modifiedTarget: JSON.stringify(saveTarget),
+                gunClassesRegular: classesRegular,
+                gunClassesTerrain: classesTerrain,
+            },
+            cookies,
+        });
+
+        const saveData = await parseAsmxResponse(saveRes);
+        if (!saveData) return { ok: false, error: "save_failed" };
+        if (saveData.ErrorMessage) {
+            return { ok: false, error: String(saveData.ErrorMessage) };
+        }
+
+        return { ok: true };
+    } catch {
+        return { ok: false, error: "dfs_unavailable" };
+    }
+};
+
+/**
+ * Unregisters the user from an event via the calendar API shortcut.
+ *
+ * @param eventId DFS event id.
+ * @param arrType Event arrangement type.
+ * @param skytterId The user's SkytterId.
+ * @param cookies DFS cookie header.
+ * @returns `true` if unregistration succeeded.
+ */
+export const unregisterFromEvent = async (
+    eventId: string,
+    arrType: string,
+    skytterId: string,
+    cookies: string,
+): Promise<boolean> => {
+    try {
+        const res = await dfs(`/api/unregister/${eventId}/${arrType}/${skytterId}`, {
+            method: "POST",
+            cookies,
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+};

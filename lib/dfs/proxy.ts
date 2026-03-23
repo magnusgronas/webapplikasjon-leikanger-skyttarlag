@@ -10,7 +10,7 @@ import { dfs, extractSetCookies } from "@/lib/dfs/client";
  */
 export const proxyPost = async (
     path: string,
-    body: Record<string, string>,
+    body: Record<string, unknown>,
 ): Promise<NextResponse> => {
     const res = await dfs(path, { method: "POST", body });
     const data: unknown = await res.json();

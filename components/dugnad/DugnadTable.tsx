@@ -1,10 +1,12 @@
 "use client";
 
-import { type MouseEvent, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useMemo, useState } from "react";
 import { type Task, type TaskRow } from "@/app/dugnad/data";
 import { DugnadTableRow } from "@/components/dugnad/DugnadTableRow";
-import { cn } from "@/lib/utils/tw";
+import { DugnadTaskCard } from "@/components/dugnad/DugnadTaskCard";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 10;
 
 interface DugnadTableProps {
     rows: TaskRow[];
@@ -18,13 +20,6 @@ interface DugnadTableProps {
     onAdminDelete?: (task: Task) => void | Promise<unknown>;
     onAdminToggleComplete?: (task: Task) => void | Promise<unknown>;
     onToggle: (taskId: string) => void;
-}
-
-interface AdminMenuState {
-    task: Task;
-    isRegistered: boolean;
-    top: number;
-    left: number;
 }
 
 export const DugnadTable = ({
@@ -41,224 +36,151 @@ export const DugnadTable = ({
     onToggle,
 }: DugnadTableProps) => {
     const [openId, setOpenId] = useState<string | null>(null);
-    const [menuState, setMenuState] = useState<AdminMenuState | null>(null);
+    const [actionsId, setActionsId] = useState<string | null>(null);
+    const [page, setPage] = useState(1);
 
-    const closeMenu = () => {
-        setMenuState(null);
+    const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+
+    const pageRows = useMemo(
+        () => rows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+        [rows, safePage],
+    );
+
+    // reset to page 1 when rows change (filter switch)
+    const [prevLen, setPrevLen] = useState(rows.length);
+    if (rows.length !== prevLen) {
+        setPrevLen(rows.length);
+        if (page !== 1) setPage(1);
+    }
+
+    const toggleOpen = (id: string) => {
+        setOpenId((prev) => (prev === id ? null : id));
     };
 
-    const toggleOpen = (actId: string) => {
-        closeMenu();
-        setOpenId((prev) => (prev === actId ? null : actId));
+    const toggleActions = (id: string) => {
+        setActionsId((prev) => (prev === id ? null : id));
     };
 
-    useEffect(() => {
-        if (!menuState) return;
-
-        const close = () => setMenuState(null);
-        const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                close();
-            }
-        };
-
-        window.addEventListener("resize", close);
-        window.addEventListener("scroll", close, true);
-        window.addEventListener("keydown", closeOnEscape);
-
-        return () => {
-            window.removeEventListener("resize", close);
-            window.removeEventListener("scroll", close, true);
-            window.removeEventListener("keydown", closeOnEscape);
-        };
-    }, [menuState]);
-
-    const openAdminMenu = (
-        event: MouseEvent<HTMLButtonElement>,
-        task: Task,
-        registered: boolean,
-    ) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (menuState?.task.id === task.id) {
-            closeMenu();
-            return;
-        }
-
-        const rect = event.currentTarget.getBoundingClientRect();
-        const menuWidth = 128;
-        const showMeldAv = registered && !task.isCompleted;
-        const adminButtonCount = isAdmin
-            ? Number(Boolean(onAdminToggleComplete)) +
-              Number(Boolean(onAdminEdit)) +
-              Number(Boolean(onAdminDelete))
-            : 0;
-        const btnCount = (showMeldAv ? 1 : 0) + adminButtonCount;
-        const menuHeight = btnCount * 38 + 6;
-
-        let left = rect.right + 6;
-        if (left + menuWidth > window.innerWidth - 8) {
-            left = Math.max(8, window.innerWidth - menuWidth - 8);
-        }
-
-        const halfMenuHeight = menuHeight / 2;
-        let top = rect.top + rect.height / 2;
-        const minTop = 8 + halfMenuHeight;
-        const maxTop = window.innerHeight - 8 - halfMenuHeight;
-        top = Math.min(Math.max(top, minTop), maxTop);
-
-        setMenuState({ task, isRegistered: registered, top, left });
-    };
-
-    const adminMenuPending =
-        menuState !== null && adminActionTaskId !== null && adminActionTaskId === menuState.task.id;
+    const noData = rows.length === 0;
 
     return (
         <>
-            <div className="overflow-hidden rounded-md bg-t-glass-table backdrop-blur-md shadow-[0_14px_34px_var(--t-glass-table-shadow)]">
-                <div className="overflow-x-auto">
-                    <table className="w-full bg-transparent text-left lg:min-w-245">
-                        <thead className="bg-t-glass-thead">
-                            <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
-                                <th className="py-3.5 pl-4 pr-3">Frist</th>
-                                <th className="py-3.5 px-3">Oppgave</th>
-                                <th className="hidden py-3.5 px-3 text-center lg:table-cell">
-                                    Status
-                                </th>
-                                <th className="py-3.5 px-3 text-center">Arbeidsmengde</th>
-                                <th className="py-3.5 pl-3 pr-4" />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.length > 0 ? (
-                                rows.map((row, rowIndex) => (
-                                    <DugnadTableRow
-                                        key={row.task.id}
-                                        row={row}
-                                        rowIndex={rowIndex}
-                                        meId={meId}
-                                        meName={meName}
-                                        openId={openId}
-                                        loading={loading}
-                                        pendingTaskId={pendingTaskId}
-                                        adminActionTaskId={adminActionTaskId}
-                                        isAdmin={isAdmin}
-                                        toggleOpen={toggleOpen}
-                                        onToggle={onToggle}
-                                        openAdminMenu={openAdminMenu}
-                                    />
-                                ))
-                            ) : loading ? (
-                                Array.from({ length: 6 }, (_, idx) => (
-                                    <tr
-                                        key={`loading-row-${idx}`}
-                                        className="border-t border-t-border"
-                                    >
-                                        <td className="py-4 pl-4 pr-3">
-                                            <div className="h-4 w-14 animate-pulse rounded bg-t-skeleton" />
-                                        </td>
-                                        <td className="py-4 px-3">
-                                            <div className="h-4 w-44 animate-pulse rounded bg-t-skeleton" />
-                                            <div className="mt-2 h-3 w-64 animate-pulse rounded bg-t-skeleton-light" />
-                                        </td>
-                                        <td className="hidden py-4 px-3 text-center lg:table-cell">
-                                            <div className="mx-auto h-6 w-[5.5rem] animate-pulse rounded-full bg-t-skeleton-light" />
-                                        </td>
-                                        <td className="py-4 px-3 text-center">
-                                            <div className="mx-auto h-4 w-10 animate-pulse rounded bg-t-skeleton" />
-                                        </td>
-                                        <td className="py-4 pl-3 pr-4 text-right">
-                                            <div className="ml-auto h-8 w-[4.5rem] animate-pulse rounded-lg bg-t-skeleton-light" />
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={5} className="py-16 text-center text-t-text-muted">
-                                        Ingen treff funnet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                <div aria-hidden className="table-tail hidden h-24 xl:block" />
+            {/* mobile: card layout */}
+            <div className="space-y-2 md:hidden">
+                {loading &&
+                    noData &&
+                    Array.from({ length: 4 }, (_, i) => (
+                        <div
+                            key={`m-skel-${i}`}
+                            className="h-28 animate-pulse rounded-lg bg-t-glass-field"
+                        />
+                    ))}
+                {!loading && noData && (
+                    <p className="py-12 text-center text-sm text-t-text-muted">
+                        Ingen treff funnet.
+                    </p>
+                )}
+                {pageRows.map((row) => (
+                    <DugnadTaskCard
+                        key={row.task.id}
+                        row={row}
+                        meId={meId}
+                        meName={meName}
+                        isOpen={openId === row.task.id}
+                        showActions={actionsId === row.task.id}
+                        isAdmin={isAdmin}
+                        pendingTaskId={pendingTaskId}
+                        adminActionTaskId={adminActionTaskId}
+                        onToggleOpen={() => toggleOpen(row.task.id)}
+                        onToggle={onToggle}
+                        onToggleActions={() => toggleActions(row.task.id)}
+                        onAdminEdit={onAdminEdit}
+                        onAdminDelete={onAdminDelete}
+                        onAdminToggleComplete={onAdminToggleComplete}
+                    />
+                ))}
+                <Pagination page={safePage} totalPages={totalPages} onPage={setPage} />
             </div>
 
-            {menuState &&
-                typeof document !== "undefined" &&
-                createPortal(
-                    <div className="fixed inset-0 z-[190]" onClick={closeMenu}>
-                        <div
-                            className="absolute min-w-[7rem] overflow-hidden rounded-lg border border-t-border-subtle bg-background shadow-[0_12px_24px_var(--t-glass-table-shadow)]"
-                            style={{
-                                top: `${menuState.top}px`,
-                                left: `${menuState.left}px`,
-                                transform: "translateY(-50%)",
-                            }}
-                            onClick={(event) => event.stopPropagation()}
-                        >
-                            {menuState.isRegistered && !menuState.task.isCompleted && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        closeMenu();
-                                        onToggle(menuState.task.id);
-                                    }}
-                                    className={cn(
-                                        "block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-t-text-interactive hover:bg-t-menu-hover",
-                                        isAdmin && "border-b border-t-menu-border",
-                                    )}
-                                >
-                                    Meld av
-                                </button>
-                            )}
-                            {isAdmin && (
-                                <>
-                                    {onAdminToggleComplete && (
-                                        <button
-                                            type="button"
-                                            disabled={adminMenuPending}
-                                            onClick={() => {
-                                                closeMenu();
-                                                void onAdminToggleComplete(menuState.task);
-                                            }}
-                                            className="block w-full cursor-pointer border-b border-t-menu-border px-3 py-2 text-left text-xs font-medium text-t-text-interactive hover:bg-t-menu-hover disabled:cursor-not-allowed disabled:opacity-70"
+            {/* desktop: table layout */}
+            <div className="hidden md:block">
+                <div className="overflow-hidden rounded-md bg-t-glass-table backdrop-blur-md shadow-[0_14px_34px_var(--t-glass-table-shadow)]">
+                    <div className="overflow-x-auto">
+                        <table className="w-full bg-transparent text-left lg:min-w-245">
+                            <thead className="bg-t-glass-thead">
+                                <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
+                                    <th className="py-3.5 pl-4 pr-3">Frist</th>
+                                    <th className="py-3.5 px-3">Oppgave</th>
+                                    <th className="hidden py-3.5 px-3 text-center lg:table-cell">
+                                        Status
+                                    </th>
+                                    <th className="py-3.5 px-3 text-center">Arbeidsmengde</th>
+                                    <th className="py-3.5 pl-3 pr-4" />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.length > 0 ? (
+                                    pageRows.map((row, idx) => (
+                                        <DugnadTableRow
+                                            key={row.task.id}
+                                            row={row}
+                                            rowIndex={idx}
+                                            meId={meId}
+                                            meName={meName}
+                                            openId={openId}
+                                            showActions={actionsId === row.task.id}
+                                            loading={loading}
+                                            pendingTaskId={pendingTaskId}
+                                            adminActionTaskId={adminActionTaskId}
+                                            isAdmin={isAdmin}
+                                            toggleOpen={toggleOpen}
+                                            onToggle={onToggle}
+                                            onToggleActions={() => toggleActions(row.task.id)}
+                                            onAdminEdit={onAdminEdit}
+                                            onAdminDelete={onAdminDelete}
+                                            onAdminToggleComplete={onAdminToggleComplete}
+                                        />
+                                    ))
+                                ) : loading ? (
+                                    Array.from({ length: 6 }, (_, i) => (
+                                        <tr key={`skel-${i}`} className="border-t border-t-border">
+                                            <td className="py-4 pl-4 pr-3">
+                                                <div className="h-4 w-14 animate-pulse rounded bg-t-skeleton" />
+                                            </td>
+                                            <td className="py-4 px-3">
+                                                <div className="h-4 w-44 animate-pulse rounded bg-t-skeleton" />
+                                                <div className="mt-2 h-3 w-64 animate-pulse rounded bg-t-skeleton-light" />
+                                            </td>
+                                            <td className="hidden py-4 px-3 text-center lg:table-cell">
+                                                <div className="mx-auto h-6 w-[5.5rem] animate-pulse rounded-full bg-t-skeleton-light" />
+                                            </td>
+                                            <td className="py-4 px-3 text-center">
+                                                <div className="mx-auto h-4 w-10 animate-pulse rounded bg-t-skeleton" />
+                                            </td>
+                                            <td className="py-4 pl-3 pr-4 text-right">
+                                                <div className="ml-auto h-8 w-[4.5rem] animate-pulse rounded-lg bg-t-skeleton-light" />
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td
+                                            colSpan={5}
+                                            className="py-16 text-center text-t-text-muted"
                                         >
-                                            {menuState.task.isCompleted
-                                                ? "Åpne igjen"
-                                                : "Marker utført"}
-                                        </button>
-                                    )}
-                                    <button
-                                        type="button"
-                                        disabled={adminMenuPending}
-                                        onClick={() => {
-                                            closeMenu();
-                                            onAdminEdit?.(menuState.task);
-                                        }}
-                                        className="block w-full cursor-pointer border-b border-t-menu-border px-3 py-2 text-left text-xs font-medium text-t-text-interactive hover:bg-t-menu-hover disabled:cursor-not-allowed disabled:opacity-70"
-                                    >
-                                        Rediger
-                                    </button>
-                                    <button
-                                        type="button"
-                                        disabled={adminMenuPending}
-                                        onClick={() => {
-                                            closeMenu();
-                                            void onAdminDelete?.(menuState.task);
-                                        }}
-                                        className="block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-t-error-delete hover:bg-[#fcf1ef] disabled:cursor-not-allowed disabled:opacity-70"
-                                    >
-                                        Slett
-                                    </button>
-                                </>
-                            )}
-                        </div>
-                    </div>,
-                    document.body,
-                )}
+                                            Ingen treff funnet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="py-3">
+                        <Pagination page={safePage} totalPages={totalPages} onPage={setPage} />
+                    </div>
+                </div>
+            </div>
         </>
     );
 };

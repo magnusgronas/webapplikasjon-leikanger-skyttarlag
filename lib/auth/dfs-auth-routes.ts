@@ -240,6 +240,7 @@ const tryTrustedDeviceLogin = async (
     }
 
     const activeDfsCookies = await getStoredDfsSession(trustedDfsSession.userId, deviceId);
+    if (!activeDfsCookies) return null;
 
     await upsertAuthIdentity(trustedDfsSession.userId, email);
 

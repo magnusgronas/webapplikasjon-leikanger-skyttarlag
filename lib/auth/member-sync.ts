@@ -1,5 +1,6 @@
 import type { MemberCard } from "@/app/profil/data";
 import { upsertAuthIdentity } from "@/lib/auth/identity";
+import { fetchActorData } from "@/lib/dfs/actor";
 import { dfs } from "@/lib/dfs/client";
 import { buildDfsCookieHeader, extractDfsCookies } from "@/lib/dfs/cookies";
 import { parseMemberCard } from "@/lib/dfs/parse-member-card";
@@ -160,12 +161,46 @@ const createMemberFromCard = async (clubId: number, card: MemberCard) => {
 };
 
 /**
+ * Enriches member and club rows with data from the DFS actor API.
+ *
+ * @param skytterId Member's SkytterId.
+ * @param clubId Local club id.
+ * @param cookieHeader DFS cookie header.
+ */
+const enrichFromActorData = async (
+    skytterId: string,
+    clubId: number,
+    cookieHeader: string,
+): Promise<void> => {
+    const actor = await fetchActorData(skytterId, cookieHeader);
+    if (!actor) return;
+
+    const adminClient = createAdminClient();
+
+    if (actor.RegularGunClassCode) {
+        await adminClient
+            .from("member")
+            .update({ gun_class_code: actor.RegularGunClassCode })
+            .eq("id", skytterId);
+    }
+
+    if (actor.GunteamActorId) {
+        await adminClient
+            .from("shooting_club")
+            .update({ dfs_actor_id: actor.GunteamActorId })
+            .eq("id", clubId)
+            .is("dfs_actor_id", null);
+    }
+};
+
+/**
  * Syncs the local member row from a DFS member card.
  *
  * @param card Parsed DFS member card.
+ * @param cookieHeader DFS cookie header for actor data enrichment.
  * @returns `true` if the local member row is now in sync; otherwise `false`.
  */
-const syncMemberRecord = async (card: MemberCard): Promise<boolean> => {
+const syncMemberRecord = async (card: MemberCard, cookieHeader: string): Promise<boolean> => {
     const clubId = await ensureClubId(card.club);
     if (!clubId) {
         return false;
@@ -182,16 +217,23 @@ const syncMemberRecord = async (card: MemberCard): Promise<boolean> => {
         return false;
     }
 
+    let synced: boolean;
     if (memberResult.data) {
-        return updateMemberFromCard(
+        synced = await updateMemberFromCard(
             card.skytterId,
             memberResult.data as MemberRecord,
             clubId,
             card,
         );
+    } else {
+        synced = await createMemberFromCard(clubId, card);
     }
 
-    return createMemberFromCard(clubId, card);
+    if (synced) {
+        await enrichFromActorData(card.skytterId, clubId, cookieHeader);
+    }
+
+    return synced;
 };
 
 /**
@@ -239,7 +281,7 @@ export const syncMemberFromDfsSession = async ({
         return false;
     }
 
-    const syncedMember = await syncMemberRecord(card);
+    const syncedMember = await syncMemberRecord(card, cookieHeader);
     if (!syncedMember) {
         return false;
     }
