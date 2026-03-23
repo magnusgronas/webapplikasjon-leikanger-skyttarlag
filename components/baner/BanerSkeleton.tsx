@@ -6,8 +6,8 @@ export default function BanerSkeleton() {
             <div className="flex items-center gap-4 md:gap-6">
                 <Skeleton className="w-12 h-12 rounded-full" />
                 <div className="space-y-3">
-                    <Skeleton className="h-5.5 w-42" />
-                    <Skeleton className="h-4 w-100" />
+                    <Skeleton className="h-5.5 w-30" />
+                    <Skeleton className="h-4 w-42" />
                 </div>
             </div>
             <div className="flex items-center gap-4">
