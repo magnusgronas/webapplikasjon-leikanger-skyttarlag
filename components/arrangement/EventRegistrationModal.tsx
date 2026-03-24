@@ -386,7 +386,8 @@ export const EventRegistrationModal = ({
                         {detail?.registrationClosed && (
                             <div className="rounded-lg border border-t-error/20 bg-t-error/5 px-4 py-3">
                                 <p className="text-sm font-medium text-t-error">
-                                    Påmeldingen er stengt for dette arrangementet.
+                                    {detail.closedReason ??
+                                        "Påmeldingen er stengt for dette arrangementet."}
                                 </p>
                             </div>
                         )}

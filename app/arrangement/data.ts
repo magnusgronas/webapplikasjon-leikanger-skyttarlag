@@ -18,6 +18,7 @@ export interface EventDetail {
     eventId: string;
     arrType: string;
     registrationClosed: boolean;
+    closedReason: string | null;
     currentActor: CurrentActor;
     gunClassesRegular: GunClass[];
     exercises: ExerciseOption[];

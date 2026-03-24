@@ -12,6 +12,51 @@ const monthLater = () => {
     return d.toISOString().slice(0, 10);
 };
 
+const CLOSED_CACHE_KEY = "closed-event-ids";
+const CACHE_TTL_MS = 1000 * 60 * 60 * 24;
+
+interface ClosedEntry {
+    id: number;
+    at: number;
+}
+
+const getClosedCache = (): Set<number> => {
+    try {
+        const raw = localStorage.getItem(CLOSED_CACHE_KEY);
+        if (!raw) return new Set();
+        const entries = JSON.parse(raw) as ClosedEntry[];
+        const now = Date.now();
+        const valid = entries.filter((e) => now - e.at < CACHE_TTL_MS);
+        if (valid.length !== entries.length) {
+            localStorage.setItem(CLOSED_CACHE_KEY, JSON.stringify(valid));
+        }
+        return new Set(valid.map((e) => e.id));
+    } catch {
+        return new Set();
+    }
+};
+
+const addClosedId = (id: number) => {
+    try {
+        const raw = localStorage.getItem(CLOSED_CACHE_KEY);
+        const entries: ClosedEntry[] = raw ? (JSON.parse(raw) as ClosedEntry[]) : [];
+        if (!entries.some((e) => e.id === id)) {
+            entries.push({ id, at: Date.now() });
+        }
+        localStorage.setItem(CLOSED_CACHE_KEY, JSON.stringify(entries));
+    } catch {
+        /* noop */
+    }
+};
+
+const markClosed = (events: CalendarEvent[]): CalendarEvent[] => {
+    const cached = getClosedCache();
+    if (cached.size === 0) return events;
+    return events.map((e) =>
+        cached.has(e.eventId) ? { ...e, registrationUrl: null, registrationTo: null } : e,
+    );
+};
+
 const json = async <T>(url: string, init?: RequestInit): Promise<T | null> => {
     try {
         const res = await fetch(url, { cache: "no-store", ...init });
@@ -51,7 +96,7 @@ export const useEventState = () => {
             setError("Kunne ikke laste arrangementer.");
             setEvents([]);
         } else {
-            setEvents(data.events);
+            setEvents(markClosed(data.events));
         }
 
         setLoading(false);
@@ -73,7 +118,7 @@ export const useEventState = () => {
             if (!data) {
                 setError("Kunne ikke laste arrangementer.");
             } else {
-                setEvents(data.events);
+                setEvents(markClosed(data.events));
             }
             setLoading(false);
         })();
@@ -94,6 +139,17 @@ export const useEventState = () => {
         );
         setEventDetail(detail);
         setLoadingDetail(false);
+
+        if (!detail || detail.registrationClosed) {
+            addClosedId(event.eventId);
+            setEvents((prev) =>
+                prev.map((e) =>
+                    e.eventId === event.eventId
+                        ? { ...e, registrationUrl: null, registrationTo: null }
+                        : e,
+                ),
+            );
+        }
     };
 
     const loadGroup = async (groupId: number, exerciseId?: string, date?: string) => {
