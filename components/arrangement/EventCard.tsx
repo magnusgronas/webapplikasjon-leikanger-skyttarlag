@@ -4,26 +4,28 @@ import { useState } from "react";
 import type { CalendarEvent } from "@/app/arrangement/data";
 import { cn } from "@/lib/utils/tw";
 
-type EventStatus = "registered" | "open" | "closed" | "phone";
-
-const isRegistrationOpen = (event: CalendarEvent): boolean => {
-    if (!event.registrationUrl) return false;
-    const now = new Date();
-    if (event.registrationFrom && new Date(event.registrationFrom) > now) return false;
-    if (event.registrationTo && new Date(event.registrationTo) < now) return false;
-    return true;
-};
+type EventStatus = "registered" | "open" | "pending" | "closed" | "phone";
 
 const getStatus = (event: CalendarEvent): EventStatus => {
     if (event.currentUserRegistered) return "registered";
     if (event.unregisterPhone) return "phone";
-    if (isRegistrationOpen(event)) return "open";
+
+    const now = new Date();
+
+    if (event.registrationUrl) {
+        if (event.registrationFrom && new Date(event.registrationFrom) > now) return "pending";
+        if (event.registrationTo && new Date(event.registrationTo) < now) return "closed";
+        return "open";
+    }
+
+    if (event.registrationTo && new Date(event.registrationTo) > now) return "pending";
     return "closed";
 };
 
 const STATUS_LABELS: Record<EventStatus, string> = {
     registered: "P\u00e5meldt",
     open: "\u00c5pen",
+    pending: "Ikke \u00e5pnet",
     closed: "Stengt",
     phone: "Tlf.",
 };
@@ -31,6 +33,7 @@ const STATUS_LABELS: Record<EventStatus, string> = {
 const STATUS_STYLES: Record<EventStatus, string> = {
     registered: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
     open: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+    pending: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
     closed: "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400",
     phone: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
 };

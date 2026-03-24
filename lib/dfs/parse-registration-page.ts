@@ -13,6 +13,7 @@ export interface RegistrationPageData {
     date: string;
     ovelseType: string;
     registrationClosed: boolean;
+    closedReason: string | null;
     currentActor: CurrentActor;
     gunClassesRegular: GunClass[];
     gunClassesTerrain: GunClass[];
@@ -144,9 +145,29 @@ const parseTargetGroups = (html: string): TargetGroupSummary[] => {
  * @param html Raw HTML from the DFS registration page.
  * @returns Extracted page data with hidden fields, exercises, and target groups.
  */
-const isRegistrationClosed = (html: string): boolean =>
-    /class="error"[^>]*>.*?(?:avsluttet|stengt|lukket)/i.test(html) ||
-    !html.includes("hiddenEventId");
+const isRegistrationClosed = (html: string): boolean => !html.includes("hiddenEventId");
+
+const extractClosedReason = (html: string): string | null => {
+    const start = html.search(/class="error"/i);
+    if (start === -1) return null;
+
+    const openTag = html.indexOf(">", start);
+    if (openTag === -1) return null;
+
+    const closeTag = html.indexOf("</", openTag);
+    if (closeTag === -1) return null;
+
+    const inner = html.slice(openTag + 1, closeTag);
+    let text = "";
+    let inTag = false;
+    for (const ch of inner) {
+        if (ch === "<") inTag = true;
+        else if (ch === ">") inTag = false;
+        else if (!inTag) text += ch;
+    }
+    const trimmed = text.replace(/\s+/g, " ").trim();
+    return trimmed || null;
+};
 
 /** Extracts the logged-in actor from hiddenCurrentActor (CSV: SkytterId,Name,Class,,,Gender,,Email,Phone,AssociationId). */
 const parseCurrentActor = (html: string): CurrentActor => {
@@ -159,17 +180,21 @@ const parseCurrentActor = (html: string): CurrentActor => {
     };
 };
 
-export const parseRegistrationPage = (html: string): RegistrationPageData => ({
-    eventId: getHiddenValue(html, "hiddenEventId"),
-    arrType: getHiddenValue(html, "hiddenArrType"),
-    organizerActorId: getHiddenValue(html, "hiddenOrganizerActorId"),
-    exerciseId: getHiddenValue(html, "hiddenExerciseId"),
-    date: getHiddenValue(html, "hiddenDate"),
-    ovelseType: getHiddenValue(html, "hiddenOvelseType"),
-    registrationClosed: isRegistrationClosed(html),
-    currentActor: parseCurrentActor(html),
-    gunClassesRegular: parseGunClasses(html, "Regular"),
-    gunClassesTerrain: parseGunClasses(html, "Terrain"),
-    exercises: parseExerciseOptions(html),
-    targetGroups: parseTargetGroups(html),
-});
+export const parseRegistrationPage = (html: string): RegistrationPageData => {
+    const closed = isRegistrationClosed(html);
+    return {
+        eventId: getHiddenValue(html, "hiddenEventId"),
+        arrType: getHiddenValue(html, "hiddenArrType"),
+        organizerActorId: getHiddenValue(html, "hiddenOrganizerActorId"),
+        exerciseId: getHiddenValue(html, "hiddenExerciseId"),
+        date: getHiddenValue(html, "hiddenDate"),
+        ovelseType: getHiddenValue(html, "hiddenOvelseType"),
+        registrationClosed: closed,
+        closedReason: closed ? extractClosedReason(html) : null,
+        currentActor: parseCurrentActor(html),
+        gunClassesRegular: parseGunClasses(html, "Regular"),
+        gunClassesTerrain: parseGunClasses(html, "Terrain"),
+        exercises: parseExerciseOptions(html),
+        targetGroups: parseTargetGroups(html),
+    };
+};

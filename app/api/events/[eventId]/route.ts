@@ -32,6 +32,7 @@ export const GET = async (req: Request, { params }: RouteParams) => {
         eventId: page.eventId,
         arrType: page.arrType,
         registrationClosed: page.registrationClosed,
+        closedReason: page.closedReason,
         currentActor: page.currentActor,
         exercises: page.exercises,
         targetGroups: page.targetGroups,

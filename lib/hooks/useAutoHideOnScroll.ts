@@ -31,6 +31,8 @@ export const useAutoHideOnScroll = ({
         if (!scrollEl) return;
         lastY.current = scrollEl.scrollTop;
 
+        const BOTTOM_GUARD = 60;
+
         const onScroll = () => {
             const y = scrollEl.scrollTop;
             const diff = y - lastY.current;
@@ -44,6 +46,15 @@ export const useAutoHideOnScroll = ({
             if (Math.abs(diff) <= delta) return;
 
             const nextHidden = diff > 0;
+
+            if (!nextHidden) {
+                const remaining = scrollEl.scrollHeight - scrollEl.clientHeight - y;
+                if (remaining < BOTTOM_GUARD) {
+                    lastY.current = y;
+                    return;
+                }
+            }
+
             setIsHidden((prev) => (prev === nextHidden ? prev : nextHidden));
             lastY.current = y;
         };

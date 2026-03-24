@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Noto_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/app/styles/globals.css";
@@ -20,6 +20,12 @@ const jetbrainsMono: NextFontWithVariable = JetBrains_Mono({
     subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
     title: "Leikanger Skytterlag",
     description: "Leikanger Skytterlag",
@@ -32,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 className={cn(
                     jetbrainsMono.variable,
                     notoSans.variable,
-                    "font-sans antialiased flex h-screen overflow-hidden",
+                    "font-sans antialiased flex h-dvh overflow-hidden",
                 )}
             >
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
