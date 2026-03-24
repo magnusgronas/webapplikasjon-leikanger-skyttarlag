@@ -22,8 +22,8 @@ const jetbrainsMono: NextFontWithVariable = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Leikanger Skytterlag",
-    description: "Leikanger Skytterlag",
+    title: "Leikanger Skyttarlag",
+    description: "Leikanger Skyttarlag",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

@@ -29,7 +29,7 @@ export const Header = () => {
                 {isMobile ? (
                     <>
                         <MobileNav />
-                        <div className="text-base font-medium">Leikanger Skytterlag</div>
+                        <div className="text-base font-medium">Leikanger Skyttarlag</div>
                         {!loading &&
                             (loggedIn ? (
                                 <Link href="/profil">

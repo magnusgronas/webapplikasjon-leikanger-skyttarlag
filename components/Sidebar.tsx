@@ -15,7 +15,7 @@ export const Sidebar = () => {
 
     return (
         <aside className={cn("hidden h-full w-64 flex-col bg-nav p-6 md:flex")}>
-            <div className="text-2xl font-title">Leikanger Skytterlag</div>
+            <div className="text-2xl font-title">Leikanger Skyttarlag</div>
 
             <nav className={cn("mt-6 flex flex-1 flex-col gap-y-1")}>
                 <Link href="/">Hjem</Link>
