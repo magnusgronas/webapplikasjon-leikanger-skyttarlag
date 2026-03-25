@@ -396,6 +396,17 @@
 
 @media (max-width: 767px) {
     .app-bg {
+        position: relative;
+        background-image: none;
+        background-attachment: scroll;
+    }
+
+    .app-bg::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-color: #deecf8;
         background-image:
             radial-gradient(
                 230px 110px at 12% 18%,
@@ -444,6 +455,12 @@
 
 @media (max-width: 767px) {
     .dark .app-bg {
+        background-image: none;
+        background-attachment: scroll;
+    }
+
+    .dark .app-bg::before {
+        background-color: #0e1418;
         background-image:
             radial-gradient(230px 110px at 12% 18%, rgba(30, 70, 110, 0.14) 0 36%, transparent 54%),
             radial-gradient(240px 114px at 82% 22%, rgba(25, 65, 105, 0.14) 0 36%, transparent 54%),
