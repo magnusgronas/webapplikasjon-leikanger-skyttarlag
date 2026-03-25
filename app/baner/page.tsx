@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils/tw";
 import { Calendar, ChevronRight, MapPin, Target } from "lucide-react";
+import { Metadata } from "next";
 import { useEffect, useState } from "react";
 
 interface BaneData {
@@ -21,6 +22,10 @@ interface BaneData {
 interface UserProfile {
     skytterId: string;
     name: string
+}
+
+const metadata: Metadata = {
+    title: "baner"
 }
 
 export default function Page() {
@@ -86,8 +91,8 @@ export default function Page() {
                 </div>
                 {/* Resultater */}
                 <div className="space-y-3">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-medium text-muted-foreground">
+                    <div className="flex items-center justify-between md:justify-normal gap-2 mb-3">
+                        <h3 className="text-md font-medium text-muted-foreground">
                             {lasterBaner ? "Henter baner..." : "Tilgjengelige baner"}
                         </h3>
                         {filterDate && (
