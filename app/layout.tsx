@@ -9,6 +9,7 @@ import { Providers } from "@/components/Providers";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 const notoSans = Noto_Sans({
     variable: "--font-noto-sans",
@@ -27,8 +28,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-    title: "Leikanger Skytterlag",
-    description: "Leikanger Skytterlag",
+    title: "Leikanger Skyttarlag",
+    description: "Leikanger Skyttarlag",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                                     <Footer />
                                 </div>
                             </main>
+                            <Toaster richColors position="top-center" />
                         </div>
                     </Providers>
                 </ThemeProvider>

@@ -7,6 +7,7 @@ import { createRouteClient } from "@/lib/supabase/route";
 interface LocalMemberRecord {
     id: string;
     name: string;
+    email: string;
     is_admin: boolean;
     klasse: string | null;
     member_type: string | null;
@@ -156,6 +157,7 @@ const buildLocalProfileResponse = async (
     return {
         skytterId: member.id,
         name: member.name,
+        email: identity.email ?? "",
         club: readClubName(member.shooting_club) ?? "Ukjent",
         klasse: member.klasse ?? "Ukjent",
         memberType: member.member_type ?? "Ukjent",
