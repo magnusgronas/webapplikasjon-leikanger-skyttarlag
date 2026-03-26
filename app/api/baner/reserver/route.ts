@@ -21,6 +21,47 @@ const formatTime = (start_time: string) => {
     return { formattedStartTime, formattedEndTime };
 };
 
+const checkUserCreds = async (request: Request) => {
+    const routeClient = await getAuthenticatedRouteClient(request);
+
+    if (!routeClient) {
+        return {
+            ok: false as const,
+            response: NextResponse.json(
+                { error: "Uautorisert. Du må være logget inn." },
+                { status: 401 },
+            ),
+        };
+    }
+
+    const identity = await getAuthIdentity(routeClient.authUserId);
+    if (!identity?.member_id) {
+        return {
+            ok: false as const,
+            response: NextResponse.json(
+                { error: "Ingen tilknyttet medlemsprofil funnet" },
+                { status: 403 },
+            ),
+        };
+    }
+    const currentMemberId = identity.member_id;
+
+    const { data: member } = await routeClient.supabase
+        .from("member")
+        .select("is_admin")
+        .eq("id", currentMemberId)
+        .single();
+
+    const isAdmin = member?.is_admin === true;
+
+    return {
+        ok: true as const,
+        routeClient,
+        currentMemberId,
+        isAdmin,
+    };
+};
+
 export async function POST(request: Request) {
     try {
         const body = await request.json();
@@ -84,27 +125,13 @@ export async function PATCH(request: Request) {
             return NextResponse.json({ error: "Ingen endringer ble sendt med." }, { status: 400 });
         }
 
-        const routeClient = await getAuthenticatedRouteClient(request);
-        if (!routeClient) {
-            return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
+        const authSjekk = await checkUserCreds(request);
+
+        if (!authSjekk.ok) {
+            return authSjekk.response;
         }
 
-        const identity = await getAuthIdentity(routeClient.authUserId);
-        if (!identity?.member_id) {
-            return NextResponse.json(
-                { error: "Ingen Tilknyttet medlemsprofil funnet" },
-                { status: 403 },
-            );
-        }
-        const currentMemberId = identity.member_id;
-
-        const { data: member } = await routeClient.supabase
-            .from("member")
-            .select("is_admin")
-            .eq("id", currentMemberId)
-            .single();
-
-        const isAdmin = member?.is_admin === true;
+        const { currentMemberId, isAdmin } = authSjekk;
 
         const { data: reservation, error: fetchError } = await supabase
             .from("reservation")
@@ -168,30 +195,13 @@ export async function DELETE(request: Request) {
     }
 
     try {
-        const routeClient = await getAuthenticatedRouteClient(request);
-        if (!routeClient)
-            return NextResponse.json(
-                { error: "Uautorisert. Du må være logget inn." },
-                { status: 401 },
-            );
+        const authSjekk = await checkUserCreds(request);
 
-        const identity = await getAuthIdentity(routeClient.authUserId);
-        if (!identity?.member_id) {
-            return NextResponse.json(
-                { error: "Ingen Tilknyttet medlemsprofil funnet" },
-                { status: 403 },
-            );
+        if (!authSjekk.ok) {
+            return authSjekk.response;
         }
 
-        const currentMemberId = identity.member_id;
-
-        const { data: member } = await routeClient.supabase
-            .from("member")
-            .select("is_admin")
-            .eq("id", currentMemberId)
-            .single();
-
-        const isAdmin = member?.is_admin === true;
+        const { routeClient, currentMemberId, isAdmin } = authSjekk;
 
         const { data: reservation, error: fetchError } = await routeClient.supabase
             .from("reservation")
