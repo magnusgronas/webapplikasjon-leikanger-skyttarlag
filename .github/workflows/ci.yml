@@ -29,6 +29,10 @@ jobs:
             - run: pnpm dup-check
 
             - run: pnpm build
+              env:
+                NEXT_PUBLIC_SUPABASE_URL: "https://dummy-url.supabase.co"
+                SUPABASE_SERVICE_ROLE_KEY: "dummy-key"
+          
 
     test:
         runs-on: ubuntu-latest
