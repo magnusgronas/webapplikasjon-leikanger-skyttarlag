@@ -55,21 +55,13 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
 
     const isDesktop = useMediaQuery("(min-width: 768px)");
 
-    // Tilbakestill valg om meny lukkes, eller ny bane blir valgt
-    useEffect(() => {
-        setValgtTid(null);
-        setValgtSkive(null);
-    }, [bane, filterDate]);
-
     // Hent tilgjengelige skiver for valgt tid
     useEffect(() => {
         if (!bane || !filterDate) {
-            setTilgjengelighet(null);
-            setValgtTid(null);
-            setValgtSkive(null);
             return;
         }
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setLasterTilgjengelighet(true);
 
         fetch(`/api/baner/${bane.id}/availability?date=${filterDate}`)
@@ -86,7 +78,17 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
     }, [bane, filterDate]);
 
     return (
-        <Sheet open={!!bane} onOpenChange={(open) => !open && onClose()}>
+        <Sheet
+            open={!!bane}
+            onOpenChange={(open) => {
+                if (!open) {
+                    onClose();
+                    setValgtTid(null);
+                    setValgtSkive(null);
+                    setTilgjengelighet(null);
+                }
+            }}
+        >
             <SheetContent
                 side={isDesktop ? "right" : "bottom"}
                 showCloseButton={isDesktop ? true : false}
@@ -126,7 +128,9 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
                             <div className="flex-1 overflow-y-auto p-6 space-y-8 backdrop-blur-md">
                                 {/* VELG TID */}
                                 <div>
-                                    <h3 className="text-sm font-semibold mb-3 backdrop-blur-md">Velg tidpunkt</h3>
+                                    <h3 className="text-sm font-semibold mb-3 backdrop-blur-md">
+                                        Velg tidpunkt
+                                    </h3>
                                     <div className="grid grid-cols-3 gap-2">
                                         {timeSlots.map((tid) => {
                                             const antallBookingerForTid =
@@ -249,22 +253,25 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
                                                     date: filterDate,
                                                     target_number: valgtSkive,
                                                     start_time: valgtTid,
-                                                    member_id: memberId
+                                                    member_id: memberId,
                                                 }),
                                             });
-                                            
+
                                             const result = await res.json();
 
                                             if (!res.ok) {
-                                                toast.error(result.error || "Reservasjon feilet. Prøv Igjen");
+                                                toast.error(
+                                                    result.error ||
+                                                        "Reservasjon feilet. Prøv Igjen",
+                                                );
                                                 setIsBooking(false);
                                                 return;
                                             }
 
                                             toast.success("Reservasjon bekreftet!");
-                                            setIsBooking(false)
+                                            setIsBooking(false);
                                         } catch {
-                                            toast.error("Nettverksfeil. Sjekk tilkoblingen din.")
+                                            toast.error("Nettverksfeil. Sjekk tilkoblingen din.");
                                             setIsBooking(false);
                                         }
 

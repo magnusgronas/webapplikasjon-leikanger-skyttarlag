@@ -24,10 +24,6 @@ interface UserProfile {
     name: string
 }
 
-const metadata: Metadata = {
-    title: "baner"
-}
-
 export default function Page() {
     const { loggedIn } = useAuth();
     const [profile, setProfile] = useState<UserProfile | null>(null);
