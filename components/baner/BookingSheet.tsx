@@ -34,15 +34,20 @@ interface AvailabilityData {
     bookings: BookingData[];
 }
 
+interface UserProfile {
+    skytterId: string;
+    name: string;
+}
+
 interface BookingSheetProps {
     bane: BaneData | null;
     filterDate: string;
-    memberId: string | undefined;
     onClose: () => void;
 }
 
-export default function BookingSheet({ bane, filterDate, memberId, onClose }: BookingSheetProps) {
+export default function BookingSheet({ bane, filterDate, onClose }: BookingSheetProps) {
     const { loggedIn } = useAuth();
+    const [profile, setProfile] = useState<UserProfile | null>(null);
 
     const [valgtTid, setValgtTid] = useState<string | null>(null);
     const [valgtSkive, setValgtSkive] = useState<number | null>(null);
@@ -54,6 +59,16 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
     const timeSlots = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
 
     const isDesktop = useMediaQuery("(min-width: 768px)");
+
+    useEffect(() => {
+        if (loggedIn) {
+            fetch("/api/profile")
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => {
+                    if (data) setProfile(data);
+                });
+        }
+    }, [loggedIn]);
 
     // Hent tilgjengelige skiver for valgt tid
     useEffect(() => {
@@ -238,7 +253,7 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
                                 <Button
                                     className="w-full"
                                     size="lg"
-                                    disabled={isBooking || !memberId}
+                                    disabled={isBooking || !profile?.skytterId}
                                     onClick={async () => {
                                         setIsBooking(true);
 
@@ -253,7 +268,7 @@ export default function BookingSheet({ bane, filterDate, memberId, onClose }: Bo
                                                     date: filterDate,
                                                     target_number: valgtSkive,
                                                     start_time: valgtTid,
-                                                    member_id: memberId,
+                                                    member_id: profile?.skytterId,
                                                 }),
                                             });
 
