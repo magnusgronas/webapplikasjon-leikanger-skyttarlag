@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
         const { formattedStartTime, formattedEndTime } = formatTime(start_time);
 
-        const { data, error } = await routeClient.supabase
+        const { data, error } = await supabase
             .from("reservation")
             .insert([
                 {
@@ -125,13 +125,13 @@ export async function PATCH(request: Request) {
             return NextResponse.json({ error: "Ingen endringer ble sendt med." }, { status: 400 });
         }
 
-        const authSjekk = await checkUserCreds(request);
+        const authCheck = await checkUserCreds(request);
 
-        if (!authSjekk.ok) {
-            return authSjekk.response;
+        if (!authCheck.ok) {
+            return authCheck.response;
         }
 
-        const { currentMemberId, isAdmin } = authSjekk;
+        const { currentMemberId, isAdmin } = authCheck;
 
         const { data: reservation, error: fetchError } = await supabase
             .from("reservation")
@@ -195,13 +195,13 @@ export async function DELETE(request: Request) {
     }
 
     try {
-        const authSjekk = await checkUserCreds(request);
+        const authCheck = await checkUserCreds(request);
 
-        if (!authSjekk.ok) {
-            return authSjekk.response;
+        if (!authCheck.ok) {
+            return authCheck.response;
         }
 
-        const { routeClient, currentMemberId, isAdmin } = authSjekk;
+        const { routeClient, currentMemberId, isAdmin } = authCheck;
 
         const { data: reservation, error: fetchError } = await routeClient.supabase
             .from("reservation")

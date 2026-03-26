@@ -16,7 +16,7 @@ interface BaneResultaterProps {
     baner: BaneData[];
     filterDate: string;
     lasterBaner: boolean;
-    className?: string
+    className?: string;
     setBane: (bane: BaneData) => void;
 }
 
@@ -25,7 +25,7 @@ export default function BaneResultater({
     filterDate,
     lasterBaner,
     setBane,
-    className
+    className,
 }: BaneResultaterProps) {
     return (
         <div className={cn("space-y-3", className)}>
@@ -51,7 +51,11 @@ export default function BaneResultater({
                     <div
                         key={bane.id}
                         onClick={() => setBane(bane)}
-                        className="group flex items-center justify-between p-4 rounded-md border border-border bg-card hover:border-primary/50 hover:shadow-md cursor pointer transition-all"
+                        className={cn(
+                            "group flex items-center justify-between p-4 bg-t-glass-field shadow-md",
+                            "shadow-t-glass-shadow rounded-md border border-t-glass-border",
+                            "hover:bg-t-glass-hover hover:border-t-border-focus cursor-pointer transition-all",
+                        )}
                     >
                         <div className="flex items-center gap-4 md:gap-6">
                             {/* Ikon / Indikator */}

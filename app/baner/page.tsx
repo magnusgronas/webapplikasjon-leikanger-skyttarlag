@@ -3,7 +3,6 @@
 import BaneResultater from "@/components/baner/BaneResultater";
 import BookingSheet from "@/components/baner/BookingSheet";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/lib/auth/auth-context";
 import { Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -16,16 +15,13 @@ interface BaneData {
     num_targets: number;
 }
 
-
 export default function Page() {
-
     const [bane, setBane] = useState<BaneData | null>(null);
     const [filterDate, setFilterDate] = useState<string>(new Date().toISOString().split("T")[0]);
 
     // Database variabler
     const [lasterBaner, setLasterBaner] = useState<boolean>(true);
     const [baner, setBaner] = useState<BaneData[]>([]);
-
 
     // Hent banedata
     useEffect(() => {
@@ -68,13 +64,14 @@ export default function Page() {
                     />
                 </div>
                 {/* Resultater */}
-                <BaneResultater baner={baner} filterDate={filterDate} lasterBaner={lasterBaner} setBane={setBane}/>
-                {/* Panel for å velge tid og skive */}
-                <BookingSheet
-                    bane={bane}
+                <BaneResultater
+                    baner={baner}
                     filterDate={filterDate}
-                    onClose={() => setBane(null)}
-                />{" "}
+                    lasterBaner={lasterBaner}
+                    setBane={setBane}
+                />
+                {/* Panel for å velge tid og skive */}
+                <BookingSheet bane={bane} filterDate={filterDate} onClose={() => setBane(null)} />
             </div>
         </div>
     );

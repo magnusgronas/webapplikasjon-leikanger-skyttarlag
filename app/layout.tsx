@@ -52,7 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                                     <Footer />
                                 </div>
                             </main>
-                            <Toaster richColors position="top-center"/>
+                            <Toaster richColors position="top-center" />
                         </div>
                     </Providers>
                 </ThemeProvider>
