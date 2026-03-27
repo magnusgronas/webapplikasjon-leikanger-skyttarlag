@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -9,65 +9,48 @@ import {
     SheetHeader,
     SheetTitle,
     SheetDescription,
-    SheetClose,
 } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
-import Link from "next/link";
+import { useAuth } from "@/lib/auth/auth-context";
+import NavLinks from "@/components/NavLinks";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Separator } from "@/components/ui/separator";
 
 export const MobileNav = () => {
-    const [isAdmin, setIsAdmin] = useState(false);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const res = await fetch("/api/profile");
-                if (res.status === 401) {
-                    setIsAdmin(false);
-                    return;
-                }
-                if (!res.ok) return;
-                const data = (await res.json()) as { isAdmin?: boolean };
-                setIsAdmin(Boolean(data.isAdmin));
-            } catch {
-                setIsAdmin(false);
-            } finally {
-                setLoading(false);
-            }
-        };
-        void load();
-    }, []);
+    const [open, setOpen] = useState(false);
+    const { loggedIn, logout } = useAuth();
 
     return (
         <div className="md:hidden">
-            <Sheet>
+            <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
-                    <Button variant="outline">
+                    <Button variant="outline" size="icon" className="shrink-0">
                         <Menu />
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="left">
+                <SheetContent side="left" className="flex flex-col w-72">
                     <SheetHeader>
                         <SheetTitle>Leikanger Skyttarlag</SheetTitle>
                         <SheetDescription>Finn hva du leter etter</SheetDescription>
                     </SheetHeader>
-                    <div className="flex flex-col pl-4">
-                        <SheetClose asChild>
-                            <Link href="/">Hjem</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                            <Link href="/dugnad">Dugnad</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                            <Link href="/dugnad/oppgaver">Dugnadsoppgaver</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                            <Link href="/arrangement">Arrangement</Link>
-                        </SheetClose>
-                        {!loading && isAdmin && (
-                            <SheetClose asChild>
-                                <Link href="/dugnad/admin/workload">Belastningsoversikt</Link>
-                            </SheetClose>
+                    <div className="flex-1 overflow-y-auto px-2 -mt-2">
+                        <NavLinks onClick={() => setOpen(false)} />
+                    </div>
+                    <div className="mt-auto p-2 flex flex-col gap-4">
+                        <Separator />
+                        <ThemeToggle onClick={() => setOpen(false)}/>
+                        {loggedIn && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    logout();
+                                    setOpen(false);
+                                }}
+                                className="w-full"
+                            >
+                                Logg ut
+                            </Button>
                         )}
                     </div>
                 </SheetContent>

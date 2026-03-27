@@ -4,62 +4,47 @@ import Link from "next/link";
 import { MobileNav } from "@/components/MobileNav";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/auth-context";
-import { useAutoHideOnScroll } from "@/lib/hooks/useAutoHideOnScroll";
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
-import { cn } from "@/lib/utils/tw";
+import { usePathname } from "next/navigation";
+import { navLinks } from "@/lib/config/nav";
+import { UserCircle } from "lucide-react";
 
 export const Header = () => {
-    const isMobile = useMediaQuery("(max-width: 767px)");
-    const isHidden = useAutoHideOnScroll({
-        enabled: isMobile,
-        scrollTargetId: "app-main-scroll",
-    });
     const { loggedIn, loading } = useAuth();
+    const pathname = usePathname();
+
+    const activePage = navLinks.find((link) => pathname === link.href && link.href !== "/");
 
     return (
-        <header
-            className={cn(
-                "overflow-hidden bg-nav transition-[max-height,opacity,transform] duration-200 md:max-h-16",
-                isMobile && isHidden
-                    ? "pointer-events-none max-h-0 -translate-y-1 opacity-0"
-                    : "max-h-14 translate-y-0 opacity-100",
-            )}
-        >
-            <div className={cn("flex h-14 items-center justify-between px-4 sm:px-8 md:h-16")}>
-                {isMobile ? (
-                    <>
-                        <MobileNav />
-                        <div className="text-base font-medium">Leikanger Skyttarlag</div>
-                        {!loading &&
-                            (loggedIn ? (
-                                <Link href="/profil">
-                                    <Button variant="outline" size="sm">
-                                        Profil
-                                    </Button>
-                                </Link>
-                            ) : (
-                                <Link href="/logg-inn">
-                                    <Button variant="outline" size="sm">
-                                        Logg inn
-                                    </Button>
-                                </Link>
-                            ))}
-                    </>
-                ) : (
-                    <>
-                        <div className="text-sm">Ting og tang</div>
-                        {!loading &&
-                            (loggedIn ? (
-                                <Link href="/profil">
-                                    <Button variant="outline">Profil</Button>
-                                </Link>
-                            ) : (
-                                <Link href="/logg-inn">
-                                    <Button variant="outline">Logg inn</Button>
-                                </Link>
-                            ))}
-                    </>
-                )}
+        <header className="sticky top-0 z-50 shrink-0 md:max-h-16 bg-t-glass backdrop-blur-xl md:bg-nav md:backdrop-blur-none">
+            <div className="flex h-14 md:h-16 items-center justify-between px-4 sm:px-8 gap-4">
+                <div className="flex items-center gap-3 flex-1 overflow-hidden md:hidden">
+                    <MobileNav />
+                    <div className="text-base font-semibold tracking-tight truncate">
+                        Leikanger Skyttarlag
+                    </div>
+                </div>
+                <div className="hidden md:flex items-center flex-1">
+                    <span className="text-lg font-medium text-muted-foreground">
+                        {activePage ? activePage.title : "Leikanger Skyttarlag"}
+                    </span>
+                </div>
+                <div className="flex justify-end shrink-0">
+                    {!loading &&
+                        (loggedIn ? (
+                            <Link href="/profil">
+                                <Button variant="ghost" size="sm" className="gap-2 px-2 sm:px-3">
+                                    <UserCircle className="w-5 h-5" />
+                                    <span className="hidden md:inline font-medium">Min profil</span>
+                                </Button>
+                            </Link>
+                        ) : (
+                            <Link href="/logg-inn">
+                                <Button variant="default" size="sm">
+                                    Logg inn
+                                </Button>
+                            </Link>
+                        ))}
+                </div>
             </div>
         </header>
     );

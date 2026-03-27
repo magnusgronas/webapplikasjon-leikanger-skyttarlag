@@ -120,7 +120,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
             <SheetContent
                 side={isDesktop ? "right" : "bottom"}
                 showCloseButton={isDesktop ? true : false}
-                className="overflow-auto p-0 flex flex-col bg-t-glass backdrop-blur-md rounded-t-md md:rounded-b-md md:min-w-2xl"
+                className="overflow-auto p-0 flex flex-col bg-t-glass backdrop-blur-md rounded-t-md md:rounded-none md:rounded-l-md md:min-w-xl"
             >
                 {bane && (
                     <>
