@@ -150,9 +150,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                             <div className="flex-1 overflow-y-auto p-6 space-y-8">
                                 {/* VELG TID */}
                                 <div>
-                                    <h3 className="text-sm font-semibold mb-3">
-                                        Velg tidpunkt
-                                    </h3>
+                                    <h3 className="text-sm font-semibold mb-3">Velg tidpunkt</h3>
                                     <div className="grid grid-cols-3 gap-2">
                                         {timeSlots.map((tid) => {
                                             const antallBookingerForTid =

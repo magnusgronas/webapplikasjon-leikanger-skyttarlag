@@ -45,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
                     <Providers>
                         <Sidebar />
-                        <div 
+                        <div
                             id="app-main-scroll"
                             className={cn("flex flex-col flex-1 md:bg-nav overflow-y-auto")}
                         >

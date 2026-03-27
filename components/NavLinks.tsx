@@ -22,7 +22,7 @@ export default function NavLinks({ onClick }: NavLinksProps) {
         <nav className="flex flex-col gap-1.5">
             {navLinks.map((link) => {
                 if (link.requiresAdmin && !isAdmin) return null;
-                if(link.requiresAuth && !loggedIn) return null;
+                if (link.requiresAuth && !loggedIn) return null;
 
                 const isActive = pathname === link.href && link.href !== "/";
 

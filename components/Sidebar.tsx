@@ -23,12 +23,7 @@ export const Sidebar = () => {
             <div className="mt-auto pt-6 flex flex-col gap-4 border-t">
                 <ThemeToggle />
                 {loggedIn && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={logout}
-                        className="w-full"
-                    >
+                    <Button variant="outline" size="sm" onClick={logout} className="w-full">
                         Logg ut
                     </Button>
                 )}

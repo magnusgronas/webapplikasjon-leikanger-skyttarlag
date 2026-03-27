@@ -38,7 +38,7 @@ export const MobileNav = () => {
                     </div>
                     <div className="mt-auto p-2 flex flex-col gap-4">
                         <Separator />
-                        <ThemeToggle onClick={() => setOpen(false)}/>
+                        <ThemeToggle onClick={() => setOpen(false)} />
                         {loggedIn && (
                             <Button
                                 variant="outline"
