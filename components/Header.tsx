@@ -12,7 +12,9 @@ export const Header = () => {
     const { loggedIn, loading } = useAuth();
     const pathname = usePathname();
 
-    const activePage = navLinks.find((link) => pathname === link.href && link.href !== "/");
+    const allLinks = navLinks.flatMap((link) => link.children ? [link, ...link.children] : [link]);
+    
+    const activePage = allLinks.find((link) => pathname === link.href && link.href !== "/");
 
     return (
         <header className="sticky top-0 z-50 shrink-0 md:max-h-16 bg-t-glass backdrop-blur-xl md:bg-nav md:backdrop-blur-none">
