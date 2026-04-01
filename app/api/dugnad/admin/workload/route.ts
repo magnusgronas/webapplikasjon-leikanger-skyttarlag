@@ -37,12 +37,30 @@ export async function GET(req: Request) {
         return adminGuard.response;
     }
 
+    const url = new URL(req.url);
+    const from = url.searchParams.get("from");
+
+    if (from !== null && !/^\d{4}-\d{2}-\d{2}$/.test(from)) {
+        return buildDugnadJson(
+            req,
+            adminGuard.routeClient.applyCookies,
+            { error: "invalid_from" },
+            { status: 400 },
+        );
+    }
+
     const { routeClient, currentMember } = adminGuard;
 
-    const tasksResult = await routeClient.supabase
+    let tasksQuery = routeClient.supabase
         .from("volunteer_task")
         .select("id, workload, volunteer_list!inner(shooting_club_id)")
         .eq("volunteer_list.shooting_club_id", currentMember.clubId);
+
+    if (from) {
+        tasksQuery = tasksQuery.gte("deadline", from);
+    }
+
+    const tasksResult = await tasksQuery;
 
     if (tasksResult.error) {
         return buildWorkloadServerError(req, routeClient.applyCookies, "tasks_fetch_failed");
