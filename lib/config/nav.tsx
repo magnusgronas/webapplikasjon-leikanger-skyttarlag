@@ -1,17 +1,41 @@
-import { Home, Users, ClipboardList, Calendar, LayoutDashboard, User, Target } from "lucide-react";
+import {
+    Home,
+    Users,
+    ClipboardList,
+    Calendar,
+    LayoutDashboard,
+    User,
+    Target,
+    LucideIcon,
+} from "lucide-react";
+
+export type NavLink = {
+    title: string;
+    href?: string;
+    icon?: LucideIcon;
+    requiresAuth?: boolean;
+    requiresAdmin?: boolean;
+    children?: NavLink[];
+};
 
 export const navLinks = [
     { title: "Hjem", href: "/", icon: Home },
     { title: "Baner", href: "/baner", icon: Target },
-    { title: "Dugnad", href: "/dugnad", icon: Users },
-    { title: "Dugnadsoppgaver", href: "/dugnad/oppgaver", icon: ClipboardList },
-    { title: "Arrangement", href: "/arrangement", icon: Calendar },
     {
-        title: "Belastningsoversikt",
-        href: "/dugnad/admin/workload",
-        icon: LayoutDashboard,
-        requiresAdmin: true,
+        title: "Dugnad",
+        icon: Users,
+        children: [
+            { title: "Dugnadsoversikt", href: "/dugnad", icon: Users },
+            { title: "Dugnadsoppgaver", href: "/dugnad/oppgaver", icon: ClipboardList },
+            {
+                title: "Belastningsoversikt",
+                href: "/dugnad/admin/workload",
+                icon: LayoutDashboard,
+                requiresAdmin: true,
+            },
+        ],
     },
+    { title: "Arrangement", href: "/arrangement", icon: Calendar },
     {
         title: "Profil",
         href: "/profil",
