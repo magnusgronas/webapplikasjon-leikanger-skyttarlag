@@ -8,7 +8,6 @@ import { Footer } from "@/components/Footer";
 import { Providers } from "@/components/Providers";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
 const notoSans = Noto_Sans({
@@ -42,28 +41,26 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     "font-sans antialiased flex h-dvh",
                 )}
             >
-                <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-                    <Providers>
-                        <Sidebar />
-                        <div
-                            id="app-main-scroll"
-                            className={cn("flex flex-col flex-1 md:bg-nav overflow-y-auto")}
+                <Providers>
+                    <Sidebar />
+                    <div
+                        id="app-main-scroll"
+                        className={cn("flex flex-col flex-1 md:bg-nav overflow-y-auto")}
+                    >
+                        <Header />
+                        <main
+                            className={cn(
+                                "flex flex-1 flex-col md:overflow-auto px-4 pb-0 pt-4 md:rounded-tl-2xl md:border-t md:border-l",
+                            )}
                         >
-                            <Header />
-                            <main
-                                className={cn(
-                                    "flex flex-1 flex-col md:overflow-auto px-4 pb-0 pt-4 md:rounded-tl-2xl md:border-t md:border-l",
-                                )}
-                            >
-                                <div className="flex-1">{children}</div>
-                                <div className="-mx-4 mt-auto">
-                                    <Footer />
-                                </div>
-                            </main>
-                            <Toaster richColors position="top-center" />
-                        </div>
-                    </Providers>
-                </ThemeProvider>
+                            <div className="flex-1">{children}</div>
+                            <div className="-mx-4 mt-auto">
+                                <Footer />
+                            </div>
+                        </main>
+                        <Toaster richColors position="top-center" />
+                    </div>
+                </Providers>
             </body>
         </html>
     );
