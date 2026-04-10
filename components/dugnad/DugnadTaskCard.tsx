@@ -5,6 +5,7 @@ import {
     formatDeadline,
     getToggleClasses,
     getToggleLabel,
+    formatTaskEffort,
 } from "@/components/dugnad/dugnad-helpers";
 import { InlineAdminActions } from "@/components/dugnad/InlineAdminActions";
 import { RegisteredMembers } from "@/components/dugnad/RegisteredMembers";
@@ -77,7 +78,7 @@ export const DugnadTaskCard = ({
                             (task.isCompleted || isExpired) && "text-t-archived-text",
                         )}
                     >
-                        <span className="font-medium text-t-text">{task.workload}</span>t
+                        <span className="font-medium text-t-text">{formatTaskEffort(task)}</span>
                     </span>
                 </div>
 

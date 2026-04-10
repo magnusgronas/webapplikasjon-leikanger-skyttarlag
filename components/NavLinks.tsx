@@ -33,7 +33,7 @@ export default function NavLinks({ onClick }: NavLinksProps) {
     const renderLink = (link: NavLink, isSubLink = false) => {
         if (!isAuthorized(link)) return null;
 
-        const isActive = link.href ? pathname === link.href : false
+        const isActive = link.href ? pathname === link.href : false;
 
         return (
             <Link
@@ -58,7 +58,6 @@ export default function NavLinks({ onClick }: NavLinksProps) {
         <nav className="flex flex-col gap-1.5">
             {navLinks.map((link) => {
                 if (!isAuthorized(link)) return null;
-
 
                 if (link.children && link.children.length > 0) {
                     const isAnyChildActive = link.children.some(

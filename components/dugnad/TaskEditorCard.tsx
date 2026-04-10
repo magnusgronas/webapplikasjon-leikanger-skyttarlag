@@ -8,7 +8,8 @@ interface TaskEditorCardProps {
     titleValue: string;
     descriptionValue: string;
     deadlineValue: string;
-    workloadValue: string;
+    estimatedHoursValue: string;
+    difficultyValue: string;
     maxParticipantsValue: string;
     submitting: boolean;
     submitLabel: string;
@@ -16,7 +17,8 @@ interface TaskEditorCardProps {
     onTitleChange: (value: string) => void;
     onDescriptionChange: (value: string) => void;
     onDeadlineChange: (value: string) => void;
-    onWorkloadChange: (value: string) => void;
+    onEstimatedHoursChange: (value: string) => void;
+    onDifficultyChange: (value: string) => void;
     onMaxParticipantsChange: (value: string) => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
     onCancel: () => void;
@@ -27,7 +29,8 @@ export const TaskEditorCard = ({
     titleValue,
     descriptionValue,
     deadlineValue,
-    workloadValue,
+    estimatedHoursValue,
+    difficultyValue,
     maxParticipantsValue,
     submitting,
     submitLabel,
@@ -35,7 +38,8 @@ export const TaskEditorCard = ({
     onTitleChange,
     onDescriptionChange,
     onDeadlineChange,
-    onWorkloadChange,
+    onEstimatedHoursChange,
+    onDifficultyChange,
     onMaxParticipantsChange,
     onSubmit,
     onCancel,
@@ -79,17 +83,30 @@ export const TaskEditorCard = ({
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">
-                    Arbeidsmengde (timer)
+                    Estimerte timer
                     <Input
                         type="number"
                         inputMode="numeric"
-                        min={0}
+                        min={1}
                         step={1}
-                        value={workloadValue}
-                        onChange={(e) => onWorkloadChange(e.target.value)}
+                        value={estimatedHoursValue}
+                        onChange={(e) => onEstimatedHoursChange(e.target.value)}
                         className="border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body"
                         required
                     />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">
+                    Vanskelighet
+                    <select
+                        value={difficultyValue}
+                        onChange={(e) => onDifficultyChange(e.target.value)}
+                        className="rounded-md border border-t-glass-field bg-t-glass-field-inner px-2.5 py-2 text-sm text-t-text-body outline-none transition-colors focus:border-t-primary-hover"
+                    >
+                        <option value="1">Enkel</option>
+                        <option value="2">Middels</option>
+                        <option value="3">Vanskelig</option>
+                    </select>
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">

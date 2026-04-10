@@ -41,6 +41,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ taskId: strin
                 title: parsed.value.title,
                 description: parsed.value.description,
                 deadline: parsed.value.deadline,
+                estimated_hours: parsed.value.estimatedHours,
+                difficulty: parsed.value.difficulty,
                 workload: parsed.value.workload,
                 max_participants: parsed.value.maxParticipants,
             })
