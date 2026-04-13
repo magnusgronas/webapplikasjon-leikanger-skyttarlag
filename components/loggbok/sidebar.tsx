@@ -1,5 +1,7 @@
 
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button"
+import { Trash2 } from "lucide-react"
 
 
 export default function Sidebar(){
@@ -19,8 +21,13 @@ export default function Sidebar(){
                 <section className="h-full  rounded-md border border-t-glass-border bg-t-glass p-1 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)] ">
                     <div className="flex flex-col gap-4">
                         {arkiv.map((fil) => (
-                            <div className="border-b">
-                                {fil}
+                            <div className="border-b flex">
+                                <Button variant="ghost" className="w-2/3 mr-auto">
+                                   {fil}
+                                </Button>
+                                <Button variant="ghost" size="icon" className="ml-auto">
+                                    <Trash2  />
+                                </Button>
                             </div>
                         ))}
                     </div>
