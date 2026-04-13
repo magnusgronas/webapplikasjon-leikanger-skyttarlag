@@ -27,15 +27,15 @@ export async function GET(request: Request) {
 
         const { data: reservations, error } = await supabase
             .from("reservation")
-            .select("*")
-            // .eq("member_id", identity.member_id)
-            .eq("member_id", "3490463")
+            .select("*, lanes(name)")
+            .eq("member_id", identity.member_id)
+            // .eq("member_id", "3490463")
             .order("reservation_date", { ascending: true })
             .order("start_time", { ascending: true });
 
         if (error) throw error;
 
-        return NextResponse.json({ success: true, reservations });
+        return NextResponse.json(reservations);
     } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
