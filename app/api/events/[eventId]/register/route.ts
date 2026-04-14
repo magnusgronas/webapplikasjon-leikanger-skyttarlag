@@ -65,6 +65,7 @@ export const POST = async (req: Request, { params }: RouteParams) => {
         guard.dfsCookies,
         exerciseId,
         date,
+        guard.refreshFor,
     );
     if ("response" in loaded) return loaded.response;
 
@@ -83,6 +84,7 @@ export const POST = async (req: Request, { params }: RouteParams) => {
             exercise: loaded.exercise,
         },
         guard.dfsCookies,
+        guard.refreshFor,
     );
 
     if (!result.ok) {

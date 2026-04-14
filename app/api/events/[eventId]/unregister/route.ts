@@ -26,6 +26,7 @@ export const POST = async (req: Request, { params }: RouteParams) => {
         parsed.data.arrType ?? "STEVNE",
         guard.currentMember.memberId,
         guard.dfsCookies,
+        guard.refreshFor,
     );
 
     if (!success) {
