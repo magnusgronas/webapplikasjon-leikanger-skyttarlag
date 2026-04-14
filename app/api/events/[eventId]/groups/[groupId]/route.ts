@@ -36,10 +36,17 @@ export const GET = async (req: Request, { params }: RouteParams) => {
         guard.dfsCookies,
         url.searchParams.get("exerciseId"),
         url.searchParams.get("date"),
+        guard.refreshFor,
     );
     if ("response" in loaded) return loaded.response;
 
-    const group = await loadTargetGroup(loaded.page, gid, guard.dfsCookies, loaded.exercise);
+    const group = await loadTargetGroup(
+        loaded.page,
+        gid,
+        guard.dfsCookies,
+        loaded.exercise,
+        guard.refreshFor,
+    );
     if (!group) {
         return buildDfsJson(
             req,

@@ -18,7 +18,7 @@ export const GET = async (req: Request, { params }: RouteParams) => {
     const url = new URL(req.url);
     const arrType = url.searchParams.get("arrType") ?? "STEVNE";
 
-    const page = await loadRegistrationPage(eventId, arrType, guard.dfsCookies);
+    const page = await loadRegistrationPage(eventId, arrType, guard.dfsCookies, guard.refreshFor);
     if (!page) {
         return buildDfsJson(
             req,

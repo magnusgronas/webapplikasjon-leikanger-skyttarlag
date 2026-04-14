@@ -46,7 +46,10 @@ export const GET = async (req: Request) => {
 
     let dfsRes: Response;
     try {
-        dfsRes = await dfs(dfsPath, { cookies: cookieResult.cookies });
+        dfsRes = await dfs(dfsPath, {
+            cookies: cookieResult.cookies,
+            refreshFor: cookieResult.refreshFor,
+        });
     } catch {
         return buildAuthenticatedJson(
             req,

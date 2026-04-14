@@ -1,4 +1,4 @@
-import { dfs } from "@/lib/dfs/client";
+import { dfs, type DfsRefreshTarget } from "@/lib/dfs/client";
 import {
     parseRegistrationPage,
     type RegistrationPageData,
@@ -60,15 +60,17 @@ const buildExerciseModel = (
  * @param eventId DFS event id.
  * @param arrType Event arrangement type (e.g. "STEVNE").
  * @param cookies DFS cookie header.
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  */
 export const loadRegistrationPage = async (
     eventId: string,
     arrType: string,
     cookies: string,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<RegistrationPageData | null> => {
     const path = `/hovedside/aktuelt-na/arrangementskalender/pamelding/?eventId=${eventId}&arrType=${arrType}`;
     try {
-        const res = await dfs(path, { cookies });
+        const res = await dfs(path, { cookies, refreshFor });
         if (!res.ok) return null;
         return parseRegistrationPage(await res.text());
     } catch {
@@ -123,12 +125,14 @@ const parseAsmxResponse = async (res: Response): Promise<Record<string, unknown>
  * @param groupId Target group id (data-lag-id).
  * @param cookies DFS cookie header.
  * @param exercise Optional exercise override for multi-exercise events.
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  */
 export const loadTargetGroup = async (
     page: RegistrationPageData,
     groupId: number,
     cookies: string,
     exercise?: ExerciseOverride,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<TargetGroupDetail | null> => {
     try {
         const res = await dfs(`${ASMX_BASE}/LoadTargetGroup`, {
@@ -140,6 +144,7 @@ export const loadTargetGroup = async (
                 gunClassesTerrain: JSON.stringify(page.gunClassesTerrain),
             },
             cookies,
+            refreshFor,
         });
 
         const data = await parseAsmxResponse(res);
@@ -162,10 +167,12 @@ export const loadTargetGroup = async (
  *
  * @param params Registration parameters.
  * @param cookies DFS cookie header.
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  */
 export const registerOnTarget = async (
     params: RegisterParams,
     cookies: string,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<{ ok: boolean; error?: string }> => {
     const { page, groupId, targetId, skytterId, gunClassCode, exercise } = params;
     const exerciseJson = JSON.stringify(buildExerciseModel(page, exercise));
@@ -194,6 +201,7 @@ export const registerOnTarget = async (
                 gunClassesTerrain: classesTerrain,
             },
             cookies,
+            refreshFor,
         });
 
         const reserveData = await parseAsmxResponse(reserveRes);
@@ -223,6 +231,7 @@ export const registerOnTarget = async (
                 gunClassesTerrain: classesTerrain,
             },
             cookies,
+            refreshFor,
         });
 
         const saveData = await parseAsmxResponse(saveRes);
@@ -244,6 +253,7 @@ export const registerOnTarget = async (
  * @param arrType Event arrangement type.
  * @param skytterId The user's SkytterId.
  * @param cookies DFS cookie header.
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  * @returns `true` if unregistration succeeded.
  */
 export const unregisterFromEvent = async (
@@ -251,11 +261,13 @@ export const unregisterFromEvent = async (
     arrType: string,
     skytterId: string,
     cookies: string,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<boolean> => {
     try {
         const res = await dfs(`/api/unregister/${eventId}/${arrType}/${skytterId}`, {
             method: "POST",
             cookies,
+            refreshFor,
         });
         return res.ok;
     } catch {
