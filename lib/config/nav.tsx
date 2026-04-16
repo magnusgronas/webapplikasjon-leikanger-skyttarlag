@@ -21,7 +21,7 @@ export type NavLink = {
 export const navLinks = [
     { title : "Administrator", href: "/admin", icon: LayoutDashboard, requiresAdmin: true},
     { title: "Hjem", href: "/", icon: Home },
-    { title: "Baner", href: "/baner", icon: Target },
+    { title: "Reserver bane", href: "/baner", icon: Target },
     {
         title: "Dugnad",
         icon: Users,
