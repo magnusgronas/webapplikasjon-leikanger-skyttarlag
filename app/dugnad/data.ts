@@ -3,6 +3,8 @@ export interface Task {
     name: string;
     description: string;
     deadline: string;
+    estimatedHours: number;
+    difficulty: 1 | 2 | 3;
     workload: number;
     isCompleted: boolean;
     maxParticipants: number;

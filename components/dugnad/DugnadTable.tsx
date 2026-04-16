@@ -115,7 +115,7 @@ export const DugnadTable = ({
                                     <th className="hidden py-3.5 px-3 text-center lg:table-cell">
                                         Status
                                     </th>
-                                    <th className="py-3.5 px-3 text-center">Arbeidsmengde</th>
+                                    <th className="py-3.5 px-3 text-center">Innsats</th>
                                     <th className="py-3.5 pl-3 pr-4" />
                                 </tr>
                             </thead>

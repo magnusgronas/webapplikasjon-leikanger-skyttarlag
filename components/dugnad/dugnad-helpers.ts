@@ -20,6 +20,15 @@ const REG_UI: Record<RegistrationLevel, { chip: string; label: string }> = {
     },
 };
 
+export const DIFFICULTY_LABEL: Record<1 | 2 | 3, string> = {
+    1: "Lett",
+    2: "Middels",
+    3: "Tungt",
+};
+
+export const formatTaskEffort = (task: Task): string =>
+    `${task.estimatedHours} t · ${DIFFICULTY_LABEL[task.difficulty]}`;
+
 export const formatDeadline = (iso: string): string => {
     const d = new Date(iso + "T00:00:00");
     return d.toLocaleDateString("nb-NO", { day: "numeric", month: "short" });

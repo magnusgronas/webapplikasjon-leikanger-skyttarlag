@@ -5,6 +5,7 @@ import {
     formatDeadline,
     getToggleClasses,
     getToggleLabel,
+    formatTaskEffort,
 } from "@/components/dugnad/dugnad-helpers";
 import { InlineAdminActions } from "@/components/dugnad/InlineAdminActions";
 import { RegisteredMembers } from "@/components/dugnad/RegisteredMembers";
@@ -151,7 +152,7 @@ export const DugnadTableRow = ({
                 </div>
             </td>
             <td className="py-4 px-3 text-center">
-                <p className={styles.workload}>{task.workload}t</p>
+                <p className={styles.workload}>{formatTaskEffort(task)}</p>
             </td>
             <td className="py-4 pl-3 pr-4 text-right">
                 <div

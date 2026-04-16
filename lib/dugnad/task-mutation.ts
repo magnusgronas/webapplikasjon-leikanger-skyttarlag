@@ -2,6 +2,8 @@ export interface TaskMutationInput {
     title: string;
     description: string;
     deadline: string;
+    estimatedHours: number;
+    difficulty: 1 | 2 | 3;
     workload: number;
     maxParticipants: number;
 }
@@ -32,9 +34,14 @@ export const parseTaskMutationInput = (value: unknown): ParseTaskMutationResult 
     const description = typeof input.description === "string" ? input.description.trim() : "";
     const deadline = typeof input.deadline === "string" ? input.deadline.trim() : "";
 
-    const workloadRaw =
-        typeof input.workload === "number" || typeof input.workload === "string"
-            ? Number(input.workload)
+    const hoursRaw: number =
+        typeof input.estimatedHours === "number" || typeof input.estimatedHours === "string"
+            ? Number(input.estimatedHours)
+            : Number.NaN;
+
+    const difficultyRaw: number =
+        typeof input.difficulty === "number" || typeof input.difficulty === "string"
+            ? Number(input.difficulty)
             : Number.NaN;
 
     const maxParticipantsRaw =
@@ -59,9 +66,16 @@ export const parseTaskMutationInput = (value: unknown): ParseTaskMutationResult 
         return { ok: false, error: "invalid_deadline" };
     }
 
-    if (!Number.isFinite(workloadRaw) || workloadRaw < 0 || !Number.isInteger(workloadRaw)) {
-        return { ok: false, error: "invalid_workload" };
+    if (!Number.isFinite(hoursRaw) || hoursRaw < 1 || !Number.isInteger(hoursRaw)) {
+        return { ok: false, error: "invalid_estimated_hours" };
     }
+
+    if (![1, 2, 3].includes(difficultyRaw)) {
+        return { ok: false, error: "invalid_difficulty" };
+    }
+
+    const difficulty = difficultyRaw as 1 | 2 | 3;
+    const workload = hoursRaw * difficulty;
 
     if (
         !Number.isFinite(maxParticipantsRaw) ||
@@ -77,7 +91,9 @@ export const parseTaskMutationInput = (value: unknown): ParseTaskMutationResult 
             title,
             description,
             deadline,
-            workload: workloadRaw,
+            estimatedHours: hoursRaw,
+            difficulty,
+            workload,
             maxParticipants: maxParticipantsRaw,
         },
     };
