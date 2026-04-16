@@ -29,13 +29,26 @@ export default function Page(){
     const isAdmin = loggedIn && !profileLoading && Boolean(card?.isAdmin);
 
     const [query, setQuery] = useState("");
-    const [rows, setRows] = useState<MemberRow[]>([]);
+    const [allRows, setAllRows] = useState<MemberRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     const router = useRouter();
     const errorText = error ? (errorTextByCode[error] ?? `Ukjent feil: ${error}`) : "";
     const canLoad = useMemo(() => !authLoading && !profileLoading && isAdmin, [authLoading, profileLoading, isAdmin]);
+
+    const filteredRows = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return allRows;
+      
+        return allRows.filter((r) => {
+          return (
+            r.id.toLowerCase().includes(q) ||
+            r.name.toLowerCase().includes(q) ||
+            r.clubName.toLowerCase().includes(q)
+          );
+        });
+      }, [allRows, query]);
 
     useEffect(() => {
         if (!canLoad) {
@@ -46,7 +59,7 @@ export default function Page(){
             setLoading(true);
             setError("");
             try {
-                const res = await fetch(`/api/admin/medlemmer?query=${encodeURIComponent(query)}`);
+                const res = await fetch("/api/admin/medlemmer", { cache: "no-store" });
                 if (res.status === 403) {
                     setError("admin_required");
                     return;
@@ -56,7 +69,7 @@ export default function Page(){
                     return;
                 }
                 const data = (await res.json()) as { rows: MemberRow[] };
-                setRows(data.rows);
+                setAllRows(data.rows);
             } catch {
                 setError("network_error");
             } finally {
@@ -64,7 +77,7 @@ export default function Page(){
             }
         };
         void run();
-    }, [canLoad, query]);
+    }, [canLoad]);
     if (authLoading || profileLoading) return <div className="p-4 text-sm">Laster...</div>;
     if (!isAdmin) return <div className="p-4 text-sm text-t-error">Ikke tilgang.</div>;
     return (
@@ -95,7 +108,7 @@ export default function Page(){
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map((r) => (
+                                {filteredRows.map((r) => (
                                     <tr
                                         key={r.id}
                                         role="link"
