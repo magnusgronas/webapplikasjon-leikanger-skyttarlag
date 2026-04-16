@@ -2,9 +2,13 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button"
 import { Trash2 } from "lucide-react"
+import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 
-
-export default function Sidebar(){
+interface SidebarProps{
+    skytter_id: string;
+    loggbokArkiv: LoggbokEntry[];
+}
+export default function Sidebar({skytter_id, loggbokArkiv}: SidebarProps){
 
     const arkiv = ["05.06.04", "22.04.02", "28.01.05"];
 
