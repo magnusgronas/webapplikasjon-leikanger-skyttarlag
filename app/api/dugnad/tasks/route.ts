@@ -3,6 +3,7 @@ import type { TaskRow, VolunteerTasksPayload } from "@/app/dugnad/data";
 import { buildDugnadJson, requireDugnadAdmin, requireDugnadMember } from "@/lib/dugnad/route-auth";
 import { parseTaskMutationInput } from "@/lib/dugnad/task-mutation";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { buildVolunteerTaskPayload } from "@/lib/dugnad/volunteer-task-payload";
 
 interface TaskRecord {
     id: number;
@@ -236,13 +237,7 @@ export async function POST(req: Request) {
         .from("volunteer_task")
         .insert({
             volunteer_list_id: volunteerList.volunteerListId,
-            title: parsed.value.title,
-            description: parsed.value.description,
-            deadline: parsed.value.deadline,
-            estimated_hours: parsed.value.estimatedHours,
-            difficulty: parsed.value.difficulty,
-            workload: parsed.value.workload,
-            max_participants: parsed.value.maxParticipants,
+            ...buildVolunteerTaskPayload(parsed.value),
             is_completed: false,
         })
         .select("id")

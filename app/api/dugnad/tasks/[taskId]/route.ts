@@ -5,6 +5,7 @@ import {
     type DugnadRouteClient,
 } from "@/lib/dugnad/route-auth";
 import { parseTaskMutationInput } from "@/lib/dugnad/task-mutation";
+import { buildVolunteerTaskPayload } from "@/lib/dugnad/volunteer-task-payload";
 
 const withAdminTask = async (
     req: Request,
@@ -37,15 +38,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ taskId: strin
 
         const updateResult = await routeClient.supabase
             .from("volunteer_task")
-            .update({
-                title: parsed.value.title,
-                description: parsed.value.description,
-                deadline: parsed.value.deadline,
-                estimated_hours: parsed.value.estimatedHours,
-                difficulty: parsed.value.difficulty,
-                workload: parsed.value.workload,
-                max_participants: parsed.value.maxParticipants,
-            })
+            .update(buildVolunteerTaskPayload(parsed.value))
             .eq("id", taskId);
 
         if (updateResult.error) {
