@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
     CalendarEvent,
     CurrentActor,
@@ -11,6 +11,43 @@ import type {
     TargetSlot,
 } from "@/app/arrangement/data";
 import { cn } from "@/lib/utils/tw";
+
+interface ActorMatch {
+    actorId: number;
+    displayName: string;
+    associationName: string;
+}
+
+interface ActorProfile {
+    regularGunClassCode: string;
+    indoorGunClassCode: string;
+}
+
+const isExerciseFull = (name: string) => /\(\s*Fullt/i.test(name);
+
+const stripParens = (s: string) => {
+    let out = "";
+    let depth = 0;
+    for (const ch of s) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth = Math.max(0, depth - 1);
+        else if (depth === 0) out += ch;
+    }
+    return out.replace(/\s+/g, " ").trim();
+};
+
+const formatExerciseLabel = (name: string, date: string) => {
+    const clean = stripParens(name);
+    const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(date);
+    if (!m) return clean;
+    const d = new Date(`${m[3]}-${m[2]}-${m[1]}`);
+    const pretty = d.toLocaleDateString("nb-NO", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+    });
+    return `${pretty} — ${clean}`;
+};
 
 interface ModalProps {
     event: CalendarEvent;
@@ -25,6 +62,7 @@ interface ModalProps {
         exerciseId?: string,
         date?: string,
         gunClassCode?: string,
+        skytterId?: string,
     ) => void;
     onClose: () => void;
 }
@@ -39,10 +77,142 @@ const ConfirmForm = ({
     actor: CurrentActor;
     gunClasses: GunClass[];
     submitting: boolean;
-    onConfirm: (gunClassCode: string) => void;
+    onConfirm: (gunClassCode: string, skytterId?: string) => void;
     onCancel: () => void;
 }) => {
+    const [skytterId, setSkytterId] = useState(actor.skytterId);
     const [gunClass, setGunClass] = useState(actor.gunClass);
+    const [query, setQuery] = useState(actor.name);
+    const [selectedName, setSelectedName] = useState(actor.name);
+    const [resolvedActorId, setResolvedActorId] = useState(actor.skytterId);
+    const [matches, setMatches] = useState<ActorMatch[]>([]);
+    const [searching, setSearching] = useState(false);
+    const [showMatches, setShowMatches] = useState(false);
+    const [lookupError, setLookupError] = useState("");
+    const boxRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const q = query.trim();
+        if (q === selectedName.trim() || q.length < 2) {
+            setMatches([]);
+            return;
+        }
+
+        const ctrl = new AbortController();
+        setSearching(true);
+
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/actors/search?q=${encodeURIComponent(q)}`, {
+                    signal: ctrl.signal,
+                });
+                if (!res.ok) {
+                    setMatches([]);
+                    return;
+                }
+                const data = (await res.json()) as { actors?: ActorMatch[] };
+                setMatches(data.actors ?? []);
+            } catch {
+                /* aborted */
+            } finally {
+                setSearching(false);
+            }
+        }, 300);
+
+        return () => {
+            ctrl.abort();
+            clearTimeout(timer);
+        };
+    }, [query, selectedName]);
+
+    useEffect(() => {
+        const onClick = (e: MouseEvent) => {
+            if (!boxRef.current?.contains(e.target as Node)) setShowMatches(false);
+        };
+        document.addEventListener("mousedown", onClick);
+        return () => document.removeEventListener("mousedown", onClick);
+    }, []);
+
+    const loadActor = async (id: string) => {
+        try {
+            const res = await fetch(`/api/actors/${id}`);
+            if (!res.ok) return null;
+            const data = (await res.json()) as {
+                actor?: ActorProfile & { displayName?: string };
+            };
+            return data.actor ?? null;
+        } catch {
+            return null;
+        }
+    };
+
+    const applyGunClass = (code: string) => {
+        if (code && gunClasses.some((gc) => gc.CompetenceId === code)) setGunClass(code);
+    };
+
+    const pickMatch = async (m: ActorMatch) => {
+        setSkytterId(String(m.actorId));
+        setResolvedActorId("");
+        setSelectedName(m.displayName);
+        setQuery(m.displayName);
+        setShowMatches(false);
+        setLookupError("");
+        setGunClass(actor.gunClass);
+
+        const profile = await loadActor(String(m.actorId));
+        if (!profile) {
+            setLookupError("Kunne ikke hente skytterdata.");
+            return;
+        }
+
+        setResolvedActorId(String(m.actorId));
+        applyGunClass(profile.regularGunClassCode || profile.indoorGunClassCode);
+    };
+
+    const onSkytterIdBlur = async () => {
+        const id = skytterId.trim();
+        if (id === actor.skytterId) {
+            setResolvedActorId(actor.skytterId);
+            setSelectedName(actor.name);
+            setQuery(actor.name);
+            setLookupError("");
+            applyGunClass(actor.gunClass);
+            return;
+        }
+
+        if (!/^\d{5,8}$/.test(id)) {
+            setResolvedActorId("");
+            setSelectedName("");
+            setQuery("");
+            setGunClass(actor.gunClass);
+            setLookupError("Ugyldig SkytterID.");
+            return;
+        }
+
+        const profile = await loadActor(id);
+        if (!profile) {
+            setResolvedActorId("");
+            setSelectedName("");
+            setQuery("");
+            setGunClass(actor.gunClass);
+            setLookupError("Fant ikke skytter.");
+            return;
+        }
+
+        setResolvedActorId(id);
+        setLookupError("");
+        const name = profile.displayName ?? "";
+        if (name) {
+            setSelectedName(name);
+            setQuery(name);
+        }
+        applyGunClass(profile.regularGunClassCode || profile.indoorGunClassCode);
+    };
+
+    const isSelf = skytterId === actor.skytterId;
+    const hasPendingActorChange =
+        query.trim() !== selectedName.trim() || skytterId.trim() !== resolvedActorId;
+    const canConfirm = Boolean(gunClass) && !hasPendingActorChange;
 
     return (
         <div className="rounded-lg border border-t-primary/20 bg-t-primary/5 p-3.5">
@@ -54,21 +224,74 @@ const ConfirmForm = ({
                         </span>
                         <input
                             type="text"
-                            readOnly
-                            value={actor.skytterId}
+                            inputMode="numeric"
+                            value={skytterId}
+                            onChange={(e) => {
+                                const nextId = e.target.value.replace(/\D/g, "");
+                                setSkytterId(nextId);
+                                setLookupError("");
+
+                                if (nextId === actor.skytterId) {
+                                    setResolvedActorId(actor.skytterId);
+                                    setSelectedName(actor.name);
+                                    setQuery(actor.name);
+                                    applyGunClass(actor.gunClass);
+                                    return;
+                                }
+
+                                setSelectedName("");
+                                setQuery("");
+                                setGunClass(actor.gunClass);
+                            }}
+                            onBlur={onSkytterIdBlur}
                             className="mt-1 block w-full rounded-md border border-t-glass-border bg-t-glass-field px-2.5 py-2 text-sm tabular-nums text-t-text"
                         />
                     </label>
-                    <label className="text-xs">
-                        <span className="font-medium tracking-wide text-t-text-hint">Navn</span>
+                    <div ref={boxRef} className="relative text-xs">
+                        <span className="font-medium tracking-wide text-t-text-hint">
+                            Navn {isSelf && <span className="text-t-text-muted">(meg)</span>}
+                        </span>
                         <input
                             type="text"
-                            readOnly
-                            value={actor.name}
+                            value={query}
+                            placeholder="Søk etter skytter..."
+                            onFocus={() => setShowMatches(true)}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setShowMatches(true);
+                                setLookupError("");
+                            }}
                             className="mt-1 block w-full rounded-md border border-t-glass-border bg-t-glass-field px-2.5 py-2 text-sm text-t-text"
                         />
-                    </label>
+                        {showMatches && (searching || matches.length > 0) && (
+                            <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-t-glass-border bg-background text-sm shadow-lg">
+                                {searching && (
+                                    <li className="px-3 py-2 text-t-text-tertiary">Søker...</li>
+                                )}
+                                {!searching &&
+                                    matches.map((m) => (
+                                        <li key={m.actorId}>
+                                            <button
+                                                type="button"
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault();
+                                                    void pickMatch(m);
+                                                }}
+                                                className="block w-full px-3 py-2 text-left hover:bg-t-glass-hover"
+                                            >
+                                                <span className="text-t-text">{m.displayName}</span>
+                                                <span className="ml-1 text-t-text-tertiary">
+                                                    ({m.actorId})
+                                                    {m.associationName && ` - ${m.associationName}`}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    ))}
+                            </ul>
+                        )}
+                    </div>
                 </div>
+                {lookupError && <p className="text-xs text-t-error">{lookupError}</p>}
                 <label className="text-xs">
                     <span className="font-medium tracking-wide text-t-text-hint">Klasse</span>
                     <select
@@ -87,8 +310,8 @@ const ConfirmForm = ({
             <div className="mt-3 flex gap-2">
                 <button
                     type="button"
-                    disabled={submitting}
-                    onClick={() => onConfirm(gunClass)}
+                    disabled={submitting || !canConfirm}
+                    onClick={() => onConfirm(gunClass, isSelf ? undefined : skytterId)}
                     className="rounded-md bg-t-primary px-4 py-1.5 text-sm font-semibold text-t-primary-fg shadow-sm transition-colors hover:bg-t-primary-hover disabled:opacity-50"
                 >
                     {submitting ? "Lagrer..." : "Lagre"}
@@ -122,7 +345,7 @@ const SlotRow = ({
     selectedTargetId: string | null;
     submitting: boolean;
     onSelect: (targetId: string) => void;
-    onConfirm: (gunClassCode: string) => void;
+    onConfirm: (gunClassCode: string, skytterId?: string) => void;
     onCancel: () => void;
 }) => {
     const taken = slot.confirmed || slot.reserved;
@@ -215,7 +438,7 @@ const GroupSection = ({
     submitting: boolean;
     onToggle: () => void;
     onSelect: (targetId: string) => void;
-    onConfirm: (gunClassCode: string) => void;
+    onConfirm: (gunClassCode: string, skytterId?: string) => void;
     onCancel: () => void;
 }) => {
     const full = isFull(group.statusText);
@@ -332,7 +555,7 @@ export const EventRegistrationModal = ({
         onLoadGroup(group.groupId, activeExercise?.exerciseId, activeExercise?.date);
     };
 
-    const handleConfirm = (gunClassCode: string) => {
+    const handleConfirm = (gunClassCode: string, skytterId?: string) => {
         if (expandedGroup === null || !selectedTarget) return;
         onRegister(
             selectedTarget,
@@ -340,6 +563,7 @@ export const EventRegistrationModal = ({
             activeExercise?.exerciseId,
             activeExercise?.date,
             gunClassCode,
+            skytterId,
         );
     };
 
@@ -405,11 +629,19 @@ export const EventRegistrationModal = ({
                                             className="mt-1.5 w-full rounded-lg border border-t-glass-border bg-t-glass-field px-3 py-2.5 text-sm text-t-text shadow-sm transition-colors focus:border-t-primary/50 focus:outline-none"
                                         >
                                             <option value="">Velg...</option>
-                                            {detail.exercises.map((ex) => (
-                                                <option key={ex.raw} value={ex.raw}>
-                                                    {ex.name}
-                                                </option>
-                                            ))}
+                                            {detail.exercises.map((ex) => {
+                                                const full = isExerciseFull(ex.name);
+                                                return (
+                                                    <option
+                                                        key={ex.raw}
+                                                        value={ex.raw}
+                                                        disabled={full}
+                                                    >
+                                                        {formatExerciseLabel(ex.name, ex.date)}
+                                                        {full ? " (fullt)" : ""}
+                                                    </option>
+                                                );
+                                            })}
                                         </select>
                                     </div>
                                 )}
