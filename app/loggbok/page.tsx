@@ -1,11 +1,10 @@
+"use client";
+
 import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
 import Main from "@/components/loggbok/main"
-import { createClient } from "@/lib/supabase/server"
-import { getAuthIdentity } from "@/lib/auth/identity";
-import { redirect } from "next/navigation";
-import { loadLogs } from "@/lib/loggbok/helper_functions";
-
+import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
+import { useEffect, useState } from "react";
 
 interface LoggbokData {
     id: number;
@@ -14,28 +13,27 @@ interface LoggbokData {
     log: string;
 }
 
-export default async function page() {
+export default function Page() {
+    const [logs, setLogs] = useState<LoggbokEntry[]>([]);
+    const [reservations, setReservations] = useState<Reservation[]>([]);
 
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    //Fiks redirecten
-    if(!user) redirect("logg-inn")
-
-    //Henter skytter_id
-    const skytterInfo = await getAuthIdentity(user.id);
-    if(!skytterInfo?.member_id) redirect("logg-inn")
-
-    //props
-    const skytter_id = skytterInfo.member_id;
-    const loggbokArkiv = await loadLogs(skytter_id);
+    useEffect(() => {
+        fetch("/api/loggbok")
+            .then(res => {
+                if (!res.ok) throw new Error("Feil ved henting");
+                return res.json();
+            })
+            .then(data => {
+                setLogs(data.logs);
+                setReservations(data.reservations);
+            });
+    }, []);
 
     return (
-        //Placeholder Tittel "Trening {Dato}"
-        //Main body text editor
         <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
-            <Sidebar skytter_id={skytter_id} loggbokArkiv={loggbokArkiv}/>
+            <Sidebar loggbokArkiv={logs}/>
             <div className="h-full flex-1 p-4">
-                <Main skytter_id={skytter_id}/>
+                <Main reservations={reservations}/>
             </div>
 
         </main>
