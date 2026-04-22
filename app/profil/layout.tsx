@@ -14,8 +14,8 @@ export default function ProfilLayout({ children }: Readonly<{ children: ReactNod
 
     const tabs = [
         { name: "Medlemsdetaljer", href: "/profil" },
-        { name: "Banereservasjoner", href: "/profil/reservasjoner" },
         { name: "Resultater", href: "/profil/resultater" },
+        { name: "Banereservasjoner", href: "/profil/reservasjoner" },
         { name: "Dugnader", href: "/profil/dugnader" },
     ];
 

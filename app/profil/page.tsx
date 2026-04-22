@@ -21,7 +21,7 @@ export default function ProfileDetails() {
     if (!card)
         return (
             <div className="flex flex-col gap-2">
-                <Skeleton className="rounded-lg p-4 shadow-sm h-65" />
+                <Skeleton className="rounded-lg p-4 shadow-sm h-69" />
                 <Skeleton className="rounded-lg w-46 h-10" />
             </div>
         );
@@ -43,13 +43,13 @@ export default function ProfileDetails() {
                                     <div className="flex flex-col leading-tight gap-1">
                                         <div>
                                             <span className="text-[12px] font-normal text-t-text-secondary mr-2 rounded-md bg-t-glass-inner px-2.75">
-                                                ute:
+                                                ute
                                             </span>
                                             <span>{card.klasse || "—"}</span>
                                         </div>
                                         <div>
                                             <span className="text-[12px] font-normal text-t-text-secondary mr-2 rounded-md bg-t-glass-inner px-2">
-                                                inne:
+                                                inne
                                             </span>
                                             <span>{card.klasseInne || "—"}</span>
                                         </div>
