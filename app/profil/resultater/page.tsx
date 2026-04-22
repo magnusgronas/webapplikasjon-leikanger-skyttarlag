@@ -1,7 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calendar, Target, Medal, Zap, Trees, Home, Trophy, Filter, X, Search, Undo2, SearchX } from "lucide-react";
+import {
+    Calendar,
+    Target,
+    Medal,
+    Zap,
+    Trees,
+    Home,
+    Trophy,
+    Filter,
+    X,
+    Search,
+    Undo2,
+    SearchX,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils/tw";
@@ -40,7 +53,6 @@ const getExerciseIcon = (exercise: string) => {
     if (lower.includes("felt")) return <Trees className="h-4 w-4" />;
     return <Target className="h-4 w-4" />;
 };
-
 
 export default function ResultaterPage() {
     const { loggedIn } = useAuth();
@@ -192,14 +204,16 @@ export default function ResultaterPage() {
             {!loading && resultater.length > 0 && (
                 <div className="flex items-center justify-between text-sm text-t-text-secondary">
                     <span>
-                        <Filter className="h-4 w-4 inline" /> Viser {filtrertListe.length} av {resultater.length} resultater
+                        <Filter className="h-4 w-4 inline" /> Viser {filtrertListe.length} av{" "}
+                        {resultater.length} resultater
                     </span>
                     {antallFiltreAktiv > 0 && (
                         <button
                             onClick={nullstillFiltre}
                             className="rounded-md px-4 py-2 text-sm font-semibold transition-colors hover:bg-t-glass"
                         >
-                            <Undo2 className="h-5 w-5 inline -translate-y-0.5"/> Tilbakestill filtre
+                            <Undo2 className="h-5 w-5 inline -translate-y-0.5" /> Tilbakestill
+                            filtre
                         </button>
                     )}
                 </div>

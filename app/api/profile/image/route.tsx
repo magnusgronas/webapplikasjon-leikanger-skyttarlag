@@ -32,7 +32,7 @@ export async function GET(req: Request) {
         return new NextResponse(buffer, {
             headers: {
                 "Content-Type": "image/jpeg",
-                "Cache-Control": "public, max-age=3600", 
+                "Cache-Control": "public, max-age=3600",
             },
         });
     } catch {

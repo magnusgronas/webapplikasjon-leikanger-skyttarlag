@@ -144,7 +144,9 @@ const buildLocalProfileResponse = async (
 
     const memberResult = await supabase
         .from("member")
-        .select("id, name, is_admin, klasse, klasse_inne, member_type, dob, address, shooting_club(name)")
+        .select(
+            "id, name, is_admin, klasse, klasse_inne, member_type, dob, address, shooting_club(name)",
+        )
         .eq("id", identity.member_id)
         .maybeSingle();
 

@@ -87,7 +87,7 @@ export default function Page() {
             const res = await fetch(`/api/profile/reservasjoner?id=${id}`, { method: "DELETE" });
             if (res.ok) {
                 setReservasjoner((prev) => prev.filter((r) => r.id !== id));
-                toast.success("Reservasjonen ble slettet.")
+                toast.success("Reservasjonen ble slettet.");
             } else {
                 toast.error("Kunne ikke slette reservasjonen. Prøv igjen.");
             }
@@ -180,7 +180,6 @@ export default function Page() {
                                 {/* Høyre */}
                                 <div className="flex items-center justify-between sm:justify-end flex-1 gap-6">
                                     <div className="flex items-center text-t-text-secondary">
-
                                         <div className="flex items-center w-31  gap-1.5">
                                             <span className="text-xs uppercase tracking-wider">
                                                 Bane

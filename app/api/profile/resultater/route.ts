@@ -11,14 +11,17 @@ export async function GET(request: Request) {
 
         const identity = await getAuthIdentity(routeClient.authUserId);
         if (!identity?.member_id) {
-            return NextResponse.json({ error: "Ingen tilknyttet medlemsprofil funnet" }, { status: 403 });
+            return NextResponse.json(
+                { error: "Ingen tilknyttet medlemsprofil funnet" },
+                { status: 403 },
+            );
         }
 
         const res = await fetch(
             `https://mittdfs.no/api/shooterData/GetResults?actorId=${identity.member_id}`,
             {
-                next: { revalidate: 3600 }, 
-            }
+                next: { revalidate: 3600 },
+            },
         );
 
         if (!res.ok) {
@@ -26,7 +29,7 @@ export async function GET(request: Request) {
         }
 
         const data = await res.json();
-        
+
         return NextResponse.json(data);
     } catch (error) {
         console.error("Feil ved henting av resultater:", error);

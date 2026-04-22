@@ -184,8 +184,8 @@ export async function PATCH(request: Request) {
 }
 
 /**
-*  Admin endepunkt for å slette en gitt reservasjon
-*/
+ *  Admin endepunkt for å slette en gitt reservasjon
+ */
 export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -207,7 +207,10 @@ export async function DELETE(request: Request) {
         const { routeClient, isAdmin } = authCheck;
 
         if (!isAdmin) {
-            return NextResponse.json({ error: "Du må være admin for å slette denne reservasjonen"}, { status: 403})
+            return NextResponse.json(
+                { error: "Du må være admin for å slette denne reservasjonen" },
+                { status: 403 },
+            );
         }
 
         const { error: deleteError } = await routeClient.supabase
