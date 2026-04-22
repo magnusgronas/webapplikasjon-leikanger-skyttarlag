@@ -22,12 +22,10 @@ export async function GET(req: Request) {
 
         const contentLength = imageRes.headers.get("content-length");
 
-        // Sjekk at bildet faktisk finnes og ikke er tomt
         if (!imageRes.ok || contentLength === "0") {
             return new NextResponse("Ingen bilde", { status: 404 });
         }
 
-        // Hent rådataene og send dem direkte tilbake som et bilde
         const arrayBuffer = await imageRes.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 

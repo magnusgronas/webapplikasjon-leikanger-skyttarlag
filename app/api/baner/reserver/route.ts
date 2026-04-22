@@ -183,6 +183,9 @@ export async function PATCH(request: Request) {
     }
 }
 
+/**
+*  Admin endepunkt for å slette en gitt reservasjon
+*/
 export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -201,23 +204,10 @@ export async function DELETE(request: Request) {
             return authCheck.response;
         }
 
-        const { routeClient, currentMemberId, isAdmin } = authCheck;
+        const { routeClient, isAdmin } = authCheck;
 
-        const { data: reservation, error: fetchError } = await routeClient.supabase
-            .from("reservation")
-            .select("member_id")
-            .eq("id", id)
-            .single();
-
-        if (fetchError || !reservation) {
-            return NextResponse.json({ error: "Fant ikke reservasjonen." }, { status: 404 });
-        }
-
-        if (reservation.member_id !== currentMemberId && !isAdmin) {
-            return NextResponse.json(
-                { error: "Du har ikke tilgang til å slette denne reservasjonen" },
-                { status: 403 },
-            );
+        if (!isAdmin) {
+            return NextResponse.json({ error: "Du må være admin for å slette denne reservasjonen"}, { status: 403})
         }
 
         const { error: deleteError } = await routeClient.supabase
@@ -229,6 +219,6 @@ export async function DELETE(request: Request) {
 
         return NextResponse.json({ success: true, message: "Reservasjon slettet" });
     } catch {
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: "Kunne ikke slette" }, { status: 500 });
     }
 }

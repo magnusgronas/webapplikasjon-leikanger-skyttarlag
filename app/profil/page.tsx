@@ -36,16 +36,35 @@ export default function ProfileDetails() {
                             className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0"
                         >
                             <span className="text-[12px] text-t-text-secondary">{label}</span>
-                            <span className="text-sm font-medium text-t-text">
-                                {formatValue(
-                                    key,
-                                    card[key] === "" ||
-                                        card[key] === null ||
-                                        card[key] === undefined
-                                        ? "—"
-                                        : card[key],
+
+                            {/* Her legger vi inn unntaket for klasse: */}
+                            <div className="text-sm font-medium text-t-text text-right">
+                                {key === "klasse" ? (
+                                    <div className="flex flex-col leading-tight gap-1">
+                                        <div>
+                                            <span className="text-[12px] font-normal text-t-text-secondary mr-2 rounded-md bg-t-glass-inner px-2.75">
+                                                ute:
+                                            </span>
+                                            <span>{card.klasse || "—"}</span>
+                                        </div>
+                                        <div>
+                                            <span className="text-[12px] font-normal text-t-text-secondary mr-2 rounded-md bg-t-glass-inner px-2">
+                                                inne:
+                                            </span>
+                                            <span>{card.klasseInne || "—"}</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    formatValue(
+                                        key,
+                                        card[key] === "" ||
+                                            card[key] === null ||
+                                            card[key] === undefined
+                                            ? "—"
+                                            : card[key],
+                                    )
                                 )}
-                            </span>
+                            </div>
                         </div>
                     ))}
                 </div>
