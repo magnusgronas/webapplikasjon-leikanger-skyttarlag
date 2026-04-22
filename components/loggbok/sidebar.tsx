@@ -31,7 +31,7 @@ export default function Sidebar({loggbokArkiv}: SidebarProps){
                         {loggbokArkiv.map((fil) => (
                             <div className="border-b flex">
                                 <Button variant="ghost" className="w-2/3 mr-auto">
-                                   {fil.date}
+                                   {fil.dato}
                                 </Button>
                                 <Button variant="ghost" size="icon" className="ml-auto" onClick={() => handleDelete(fil.id)}>
                                     <Trash2  />

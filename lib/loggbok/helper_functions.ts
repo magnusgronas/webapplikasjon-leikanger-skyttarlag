@@ -4,7 +4,7 @@ export interface LoggbokEntry {
     id: number;
     reservation_id: number
     skytter_id: string;
-    date: string;
+    dato: string;
     lane_id: number;
     log: string;
 }

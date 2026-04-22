@@ -9,6 +9,7 @@ import {
     SheetHeader,
     SheetTitle,
     SheetDescription,
+    SheetTrigger,
 } from "@/components/ui/sheet";
 
 interface LoggbokSheetProps {
@@ -17,7 +18,7 @@ interface LoggbokSheetProps {
     trigger: ReactNode;
 }
 
-export default function LoggbokSheet({ reservations, onClose }: LoggbokSheetProps) {
+export default function LoggbokSheet({ reservations, onClose, trigger}: LoggbokSheetProps) {
     const [selected, setSelected] = useState<Reservation | null>(null)
     const [log, setLog] = useState("")
 
@@ -36,7 +37,10 @@ export default function LoggbokSheet({ reservations, onClose }: LoggbokSheetProp
     };
 
     return (
-        <Sheet open={reservations.length > 0} onOpenChange={(open) => { if (!open) onClose() }}>
+        <Sheet onOpenChange={(open) => { if (!open) onClose() }}>
+            <SheetTrigger asChild>
+                {trigger}
+            </SheetTrigger>
             <SheetContent>
                 <SheetHeader>
                     <SheetTitle>Ny loggbok entry</SheetTitle>

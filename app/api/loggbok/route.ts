@@ -18,7 +18,7 @@ export async function GET(request: Request) {
             .from("loggbok")
             .select("*")
             .eq("skytter_id", member.context.memberId)
-            .order("date", { ascending: false });
+            .order("dato", { ascending: false });
 
         if (logsError) throw logsError;
 
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
             .insert({
                 reservation_id: reservation.id,
                 skytter_id: member.context.memberId,
-                date: reservation.reservation_date,
+                dato: reservation.reservation_date,
                 lane_id: reservation.lane_id,
             })
             .select()
