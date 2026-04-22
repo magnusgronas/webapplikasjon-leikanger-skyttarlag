@@ -37,7 +37,6 @@ export default function ProfileDetails() {
                         >
                             <span className="text-[12px] text-t-text-secondary">{label}</span>
 
-                            {/* Her legger vi inn unntaket for klasse: */}
                             <div className="text-sm font-medium text-t-text text-right">
                                 {key === "klasse" ? (
                                     <div className="flex flex-col leading-tight gap-1">
