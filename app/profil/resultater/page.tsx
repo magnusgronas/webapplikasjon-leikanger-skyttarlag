@@ -41,62 +41,6 @@ const getExerciseIcon = (exercise: string) => {
     return <Target className="h-4 w-4" />;
 };
 
-const mockResultater: DfsResult[] = [
-    {
-        name: "Landsskytterstevnet 2024",
-        date: "12.08.2024",
-        exercise: "Bane",
-        mainScore: "246",
-        finaleScore: "346",
-        totalPosition: "1",
-        gunClass: "Klasse 5",
-    },
-    {
-        name: "Vårfelten Grovfelt",
-        date: "14.04.2024",
-        exercise: "Felt",
-        mainScore: "30/21",
-        finaleScore: "42/10",
-        totalPosition: "2",
-        gunClass: "Klasse 5",
-    },
-    {
-        name: "Vårfelten - Hurtigskytingspokalen",
-        date: "14.04.2024",
-        exercise: "FeltHurtig",
-        mainScore: "9.85",
-        finaleScore: "",
-        totalPosition: "3",
-        gunClass: "Klasse 5",
-    },
-    {
-        name: "Lagsmesterskap 15m",
-        date: "20.01.2024",
-        exercise: "Innendors",
-        mainScore: "242",
-        finaleScore: "341",
-        totalPosition: "5",
-        gunClass: "Klasse 5",
-    },
-    {
-        name: "NC Åpent Stevne",
-        date: "02.06.2023",
-        exercise: "Bane",
-        mainScore: "238",
-        finaleScore: "",
-        totalPosition: "42",
-        gunClass: "Klasse 5",
-    },
-    {
-        name: "Høststevne Felt",
-        date: "10.09.2023",
-        exercise: "Felt",
-        mainScore: "28/14",
-        finaleScore: "",
-        totalPosition: "", // Test for stevne uten plassering
-        gunClass: "Klasse 5",
-    },
-];
 
 export default function ResultaterPage() {
     const { loggedIn } = useAuth();
@@ -117,14 +61,12 @@ export default function ResultaterPage() {
         const hentData = async () => {
             setLoading(true);
             try {
-                await new Promise((resolve) => setTimeout(resolve, 800));
-                setResultater(mockResultater);
-                // const res = await fetch("/api/profile/resultater");
-                // const data = res.ok ? await res.json() : [];
-                //
-                // if (Array.isArray(data)) {
-                //     setResultater(data);
-                // }
+                const res = await fetch("/api/profile/resultater");
+                const data = res.ok ? await res.json() : [];
+
+                if (Array.isArray(data)) {
+                    setResultater(data);
+                }
             } catch (err) {
                 console.error("Kunne ikke hente resultater:", err);
             } finally {

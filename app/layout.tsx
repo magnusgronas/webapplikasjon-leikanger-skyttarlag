@@ -8,7 +8,6 @@ import { Footer } from "@/components/Footer";
 import { Providers } from "@/components/Providers";
 import { cn } from "@/lib/utils/tw";
 import { NextFontWithVariable } from "next/dist/compiled/@next/font";
-import { Toaster } from "@/components/ui/sonner";
 
 const notoSans = Noto_Sans({
     variable: "--font-noto-sans",
