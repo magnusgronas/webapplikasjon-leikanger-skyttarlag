@@ -11,7 +11,7 @@ export const Sidebar = () => {
     const { loggedIn, logout } = useAuth();
 
     return (
-        <aside className={cn("hidden h-full w-64 flex-col bg-nav p-6 md:flex")}>
+        <aside className={cn("hidden h-full w-68 flex-col bg-nav p-6 md:flex")}>
             <Link href="/" className="text-2xl font-title mb-8 hover:opacity-80 transition-opacity">
                 Leikanger Skyttarlag
             </Link>

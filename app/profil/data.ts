@@ -14,6 +14,7 @@ export interface MemberCard {
     name: string;
     club: string;
     klasse: string;
+    klasseInne?: string;
     memberType: string;
     dob: string;
     address: string;
