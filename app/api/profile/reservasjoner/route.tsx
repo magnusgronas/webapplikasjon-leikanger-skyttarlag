@@ -29,7 +29,6 @@ export async function GET(request: Request) {
             .from("reservation")
             .select("*, lanes(name)")
             .eq("member_id", identity.member_id)
-            // .eq("member_id", "3490463")
             .order("reservation_date", { ascending: true })
             .order("start_time", { ascending: true });
 
