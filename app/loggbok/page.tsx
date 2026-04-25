@@ -34,7 +34,7 @@ export default function Page() {
 
     //Handles markiing reservation "isLogged" flag to true
     const handleMarked = async (reservation: Reservation) => {
-        await fetch(`/api/loggbok/${reservation.id}/skip`, {
+        await fetch(`/api/loggbok/${reservation.id}`, {
             method: "PATCH",
         });
     };

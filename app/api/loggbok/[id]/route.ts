@@ -18,19 +18,29 @@ export async function PATCH(
 
     try {
         const { id } = await context.params;
-        const { log } = await request.json();
+        const body = await request.json().catch(() => ({}));
 
-        const { error } = await supabase
-            .from("loggbok")
-            .update({ log })
-            .eq("id", id)
-            .eq("skytter_id", member.context.memberId);
-
-        if (error) throw error;
+        if (body.log !== undefined) {
+            //update log text
+            const { error } = await supabase
+                .from("loggbok")
+                .update({ log: body.log })
+                .eq("id", id)
+                .eq("skytter_id", member.context.memberId);
+            if (error) throw error;
+        } else {
+            //mark reservation as logged
+            const { error } = await supabase
+                .from("reservation")
+                .update({ is_logged: true })
+                .eq("id", id)
+                .eq("member_id", member.context.memberId);
+            if (error) throw error;
+        }
 
         return NextResponse.json({ success: true });
     } catch (error) {
-        console.log(error);
+        console.error("PATCH /api/loggbok/[id] error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
