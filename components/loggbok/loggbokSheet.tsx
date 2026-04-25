@@ -11,33 +11,23 @@ import {
     SheetDescription,
     SheetTrigger,
 } from "@/components/ui/sheet";
+import { Check } from "lucide-react"
+import { X } from "lucide-react"
 
 interface LoggbokSheetProps {
     reservations: Reservation[];
     onClose: () => void;
     trigger: ReactNode;
+    handleCreate: (reservation: Reservation) => Promise<void>;
+    handleMarked: (reservation: Reservation) => Promise<void>;
 }
 
-export default function LoggbokSheet({ reservations, onClose, trigger}: LoggbokSheetProps) {
-    const [selected, setSelected] = useState<Reservation | null>(null)
-    const [log, setLog] = useState("")
+export default function LoggbokSheet({ reservations, trigger, handleCreate, handleMarked}: LoggbokSheetProps) {
 
-    const handleSave = async () => {
-        if (!selected) return;
-
-        await fetch("/api/loggbok", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ reservation: selected }),
-        });
-
-        setSelected(null);
-        setLog("");
-        onClose();
-    };
+    const [open, setOpen] = useState(false);
 
     return (
-        <Sheet onOpenChange={(open) => { if (!open) onClose() }}>
+        <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
                 {trigger}
             </SheetTrigger>
@@ -49,21 +39,18 @@ export default function LoggbokSheet({ reservations, onClose, trigger}: LoggbokS
 
                 {/*Lists all non-logged reservations*/}
                 {reservations.map(r => (
-                    <button key={r.id} onClick={() => setSelected(r)}>
-                        {r.reservation_date} - Lane {r.lane_id}
-                    </button>
+                    <div key={r.id} className="flex w=full">
+                        <Button variant="ghost" className="w=2/3"  onClick={() => handleCreate(r)}>
+                            {r.reservation_date} - Lane {r.lane_id}
+                        </Button>
+                        <Button variant="ghost" className="w=2/3"  onClick={() => {handleCreate(r); setOpen(false)}}>
+                                <Check />
+                        </Button>
+                        <Button variant="ghost" className="w=2/3"  onClick={() => handleMarked(r)}>
+                            <X />
+                        </Button>
+                    </div>
                 ))}
-
-                {/*Sets textarea to show the new empty log*/}
-                {selected && (
-                    <textarea value={log} onChange={e => setLog(e.target.value)} />
-                )}
-
-                {selected && log && (
-                    <Button onClick={handleSave}>
-                        Lagre
-                    </Button>
-                )}
             </SheetContent>
         </Sheet>
     )

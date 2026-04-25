@@ -60,3 +60,30 @@ export async function DELETE(
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
+
+
+// PATCH /api/loggbok/[id]/skip - mark reservation as logged without creating a log
+export async function MARKED(
+    request: Request,
+    context: { params: Promise<{ id: string }> }
+) {
+    const member = await resolveCurrentMember(request);
+    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+
+    try {
+        const { id } = await context.params;
+
+        const { error } = await supabase
+            .from("reservation")
+            .update({ is_logged: true })
+            .eq("id", id)
+            .eq("member_id", member.context.memberId);
+
+        if (error) throw error;
+
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        console.log(error);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    }
+}

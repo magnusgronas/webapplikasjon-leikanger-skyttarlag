@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
 import Main from "@/components/loggbok/main"
 import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
 
 interface LoggbokData {
     id: number;
@@ -15,7 +16,9 @@ interface LoggbokData {
 
 export default function Page() {
     const [logs, setLogs] = useState<LoggbokEntry[]>([]);
+    const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
     const [reservations, setReservations] = useState<Reservation[]>([]);
+
 
     useEffect(() => {
         fetch("/api/loggbok")
@@ -26,14 +29,78 @@ export default function Page() {
             .then(data => {
                 setLogs(data.logs);
                 setReservations(data.reservations);
+                setSelectedLog(data.logs[0] ?? null);
             });
     }, []);
 
+
+
+    const handleDelete = async (id: number) => {
+        await fetch(`/api/loggbok/${id}`, {
+            method: "DELETE",
+        });
+        setLogs(prev => prev.filter(log => log.id !== id));
+    };
+
+    //Handles markiing reservation "isLogged" flag to true
+    const handleMarked = async (reservation: Reservation) => {
+        await fetch(`/api/loggbok/${reservation.id}/skip`, {
+            method: "MARKED",
+        });
+    };
+
+    //refreshes the page
+    const refresh = useCallback(async () => {
+        const res = await fetch("/api/loggbok");
+        if (!res.ok) return;
+        const data = await res.json();
+        setLogs(data.logs);
+        setReservations(data.reservations);
+    }, []);
+
+    //Creates a new log
+    const handleCreate = async (reservation: Reservation) => {
+        await fetch("/api/loggbok", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reservation: reservation }),
+        });
+        await handleMarked(reservation);
+        await refresh();
+    };
+
+    //takes the id of the selected log in arkiv,
+    //and then updates the log column, and then updateds the rest of the logs to update textarea
+    const handleSave = async ( log: string ) => {
+        if (!selectedLog) return;
+        await fetch(`/api/loggbok/${selectedLog.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ log: log}),
+        });
+        setLogs(prev => prev.map(l => l.id === selectedLog.id ? { ...l, log } : l));
+    }
+
+
     return (
         <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
-            <Sidebar loggbokArkiv={logs}/>
+            <Sidebar
+                loggbokArkiv={logs}
+                onDelete={handleDelete}
+                setSelectedLog={setSelectedLog}
+                selectedLog={selectedLog}
+            />
             <div className="h-full flex-1 p-4">
-                <Main reservations={reservations}/>
+                <Main
+                    key={selectedLog?.id}
+                    reservations={reservations}
+                    onRefresh={refresh}
+                    handleCreate={handleCreate}
+                    handleMarked={handleMarked}
+                    handleSave={handleSave}
+                    selectedLog={selectedLog}
+                    setSelectedLog={setSelectedLog}
+                />
             </div>
 
         </main>
