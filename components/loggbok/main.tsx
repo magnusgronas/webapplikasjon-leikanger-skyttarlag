@@ -13,7 +13,6 @@ interface MainProps {
     handleCreate: (reservation: Reservation) => Promise<void>;
     handleMarked: (reservation: Reservation) => Promise<void>;
     handleSave: (log: string) => Promise<void>;
-
     selectedLog: LoggbokEntry | null;
     setSelectedLog: (setSelectedLog: LoggbokEntry) => void;
 }
@@ -50,6 +49,7 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     <LoggbokSheet
                         reservations={reservations}
                         onClose={onRefresh}
+                        onRefresh={onRefresh}
                         trigger={
                             <Button variant="outline" className="w-30">
                                 <Plus className="h-4 w-4 mr-1/2" />

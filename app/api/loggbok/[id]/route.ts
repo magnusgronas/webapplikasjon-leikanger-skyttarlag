@@ -1,4 +1,3 @@
-
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { resolveCurrentMember } from "@/lib/dugnad/current-member";
@@ -8,33 +7,37 @@ const supabase = createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
 );
 
-//update a log's text
-export async function PATCH(
-    request: Request,
-    context: { params: Promise<{ id: string }> }
-) {
+//auth and params resolver
+const resolveRequest = async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const member = await resolveCurrentMember(request);
-    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+    if (!member.ok) return { ok: false as const, response: NextResponse.json({ error: member.error }, { status: member.status }) };
+    const { id } = await context.params;
+    return { ok: true as const, member, id };
+};
+
+//Updates either the log text or marks reservation as logged
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+    const resolved = await resolveRequest(request, context);
+    if (!resolved.ok) return resolved.response;
 
     try {
-        const { id } = await context.params;
         const body = await request.json().catch(() => ({}));
 
         if (body.log !== undefined) {
-            //update log text
+            //Update log text
             const { error } = await supabase
                 .from("loggbok")
                 .update({ log: body.log })
-                .eq("id", id)
-                .eq("skytter_id", member.context.memberId);
+                .eq("id", resolved.id)
+                .eq("skytter_id", resolved.member.context.memberId);
             if (error) throw error;
         } else {
-            //mark reservation as logged
+            //marks reservation as logged
             const { error } = await supabase
                 .from("reservation")
                 .update({ is_logged: true })
-                .eq("id", id)
-                .eq("member_id", member.context.memberId);
+                .eq("id", resolved.id)
+                .eq("member_id", resolved.member.context.memberId);
             if (error) throw error;
         }
 
@@ -45,28 +48,23 @@ export async function PATCH(
     }
 }
 
-//delete a log
-export async function DELETE(
-    request: Request,
-    context: { params: Promise<{ id: string }> }
-) {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+//deletes a log
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+    const resolved = await resolveRequest(request, context);
+    if (!resolved.ok) return resolved.response;
 
     try {
-        const { id } = await context.params;
-
         const { error } = await supabase
             .from("loggbok")
             .delete()
-            .eq("id", id)
-            .eq("skytter_id", member.context.memberId);
+            .eq("id", resolved.id)
+            .eq("skytter_id", resolved.member.context.memberId);
 
         if (error) throw error;
 
         return NextResponse.json({ success: true });
     } catch (error) {
-        console.log(error);
+        console.error("DELETE /api/loggbok/[id] error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

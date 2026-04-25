@@ -17,12 +17,13 @@ import { X } from "lucide-react"
 interface LoggbokSheetProps {
     reservations: Reservation[];
     onClose: () => void;
+    onRefresh:() => void;
     trigger: ReactNode;
     handleCreate: (reservation: Reservation) => Promise<void>;
     handleMarked: (reservation: Reservation) => Promise<void>;
 }
 
-export default function LoggbokSheet({ reservations, trigger, handleCreate, handleMarked}: LoggbokSheetProps) {
+export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCreate, handleMarked}: LoggbokSheetProps) {
 
     const [open, setOpen] = useState(false);
 
@@ -50,7 +51,7 @@ export default function LoggbokSheet({ reservations, trigger, handleCreate, hand
                             <Button variant="ghost" className="w=2/3"  onClick={() => {handleCreate(r); setOpen(false)}}>
                                     <Check />
                             </Button>
-                            <Button variant="ghost" className="w=2/3"  onClick={() => handleMarked(r)}>
+                            <Button variant="ghost" className="w=2/3"  onClick={() => { handleMarked(r); onRefresh()}}>
                                 <X />
                             </Button>
                         </div>
