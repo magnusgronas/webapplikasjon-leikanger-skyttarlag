@@ -26,6 +26,10 @@ export default function LoggbokSheet({ reservations, trigger, handleCreate, hand
 
     const [open, setOpen] = useState(false);
 
+    const formatDate = (date: string) => {
+        return new Date(date).toLocaleDateString("nb-NO");
+    };
+
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -33,24 +37,25 @@ export default function LoggbokSheet({ reservations, trigger, handleCreate, hand
             </SheetTrigger>
             <SheetContent>
                 <SheetHeader>
-                    <SheetTitle>Ny loggbok entry</SheetTitle>
-                    <SheetDescription>Velg en reservasjon</SheetDescription>
+                    <SheetTitle>Ny logg</SheetTitle>
+                    <SheetDescription>Velg en tidligere trening</SheetDescription>
                 </SheetHeader>
-
-                {/*Lists all non-logged reservations*/}
-                {reservations.map(r => (
-                    <div key={r.id} className="flex w=full">
-                        <Button variant="ghost" className="w=2/3"  onClick={() => handleCreate(r)}>
-                            {r.reservation_date} - Lane {r.lane_id}
-                        </Button>
-                        <Button variant="ghost" className="w=2/3"  onClick={() => {handleCreate(r); setOpen(false)}}>
-                                <Check />
-                        </Button>
-                        <Button variant="ghost" className="w=2/3"  onClick={() => handleMarked(r)}>
-                            <X />
-                        </Button>
-                    </div>
-                ))}
+                <div className="flex flex-col gap-2 overflow-y-auto max-h-full">
+                    {/*Lists all non-logged reservations*/}
+                    {reservations.map(r => (
+                        <div key={r.id} className="flex w=full">
+                            <Button variant="ghost" className="w=2/3"  onClick={() => handleCreate(r)}>
+                                {formatDate(r.reservation_date)} - Lane {r.lane_id}
+                            </Button>
+                            <Button variant="ghost" className="w=2/3"  onClick={() => {handleCreate(r); setOpen(false)}}>
+                                    <Check />
+                            </Button>
+                            <Button variant="ghost" className="w=2/3"  onClick={() => handleMarked(r)}>
+                                <X />
+                            </Button>
+                        </div>
+                    ))}
+                </div>
             </SheetContent>
         </Sheet>
     )

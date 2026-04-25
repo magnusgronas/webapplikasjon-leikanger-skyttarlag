@@ -36,9 +36,9 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                     onChange={(e) => setSearch(e.target.value)}
                 />
             </div>
-            <div className="flex-1 pb-4">
-                <section className="h-full  rounded-md border border-t-glass-border bg-t-glass p-1 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)] ">
-                    <div className="flex flex-col gap-4">
+            <div className="flex-1 min-h-0 pb-4 ">
+                <section className="h-full  rounded-md border border-t-glass-border bg-t-glass p-1 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)] overflow-y-auto max-h-full">
+                    <div className="flex flex-col  gap-4 ">
                         {filtered.map((fil) => (
                             <div key={fil.id} className="border-b flex">
                                 <Button

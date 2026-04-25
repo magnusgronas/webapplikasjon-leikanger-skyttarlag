@@ -33,8 +33,6 @@ export default function Page() {
             });
     }, []);
 
-
-
     const handleDelete = async (id: number) => {
         await fetch(`/api/loggbok/${id}`, {
             method: "DELETE",
@@ -45,7 +43,7 @@ export default function Page() {
     //Handles markiing reservation "isLogged" flag to true
     const handleMarked = async (reservation: Reservation) => {
         await fetch(`/api/loggbok/${reservation.id}/skip`, {
-            method: "MARKED",
+            method: "PATCH",
         });
     };
 
@@ -60,13 +58,15 @@ export default function Page() {
 
     //Creates a new log
     const handleCreate = async (reservation: Reservation) => {
-        await fetch("/api/loggbok", {
+         const res = await fetch("/api/loggbok", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ reservation: reservation }),
         });
         await handleMarked(reservation);
+        const newLog = await res.json();
         await refresh();
+        setSelectedLog(newLog);
     };
 
     //takes the id of the selected log in arkiv,
@@ -80,6 +80,7 @@ export default function Page() {
         });
         setLogs(prev => prev.map(l => l.id === selectedLog.id ? { ...l, log } : l));
     }
+
 
 
     return (

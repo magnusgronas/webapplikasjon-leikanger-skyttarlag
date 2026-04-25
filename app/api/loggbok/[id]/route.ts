@@ -8,7 +8,7 @@ const supabase = createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
 );
 
-// PATCH /api/loggbok/123 - update a log's text
+//update a log's text
 export async function PATCH(
     request: Request,
     context: { params: Promise<{ id: string }> }
@@ -24,7 +24,7 @@ export async function PATCH(
             .from("loggbok")
             .update({ log })
             .eq("id", id)
-            .eq("skytter_id", member.context.memberId); // ensures you can only edit your own
+            .eq("skytter_id", member.context.memberId);
 
         if (error) throw error;
 
@@ -35,7 +35,7 @@ export async function PATCH(
     }
 }
 
-// DELETE /api/loggbok/123 - delete a log
+//delete a log
 export async function DELETE(
     request: Request,
     context: { params: Promise<{ id: string }> }
@@ -50,34 +50,7 @@ export async function DELETE(
             .from("loggbok")
             .delete()
             .eq("id", id)
-            .eq("skytter_id", member.context.memberId); // ensures you can only delete your own
-
-        if (error) throw error;
-
-        return NextResponse.json({ success: true });
-    } catch (error) {
-        console.log(error);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
-    }
-}
-
-
-// PATCH /api/loggbok/[id]/skip - mark reservation as logged without creating a log
-export async function MARKED(
-    request: Request,
-    context: { params: Promise<{ id: string }> }
-) {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
-
-    try {
-        const { id } = await context.params;
-
-        const { error } = await supabase
-            .from("reservation")
-            .update({ is_logged: true })
-            .eq("id", id)
-            .eq("member_id", member.context.memberId);
+            .eq("skytter_id", member.context.memberId);
 
         if (error) throw error;
 

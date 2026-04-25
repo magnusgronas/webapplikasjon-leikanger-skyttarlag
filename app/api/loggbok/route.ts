@@ -8,7 +8,7 @@ const supabase = createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
 );
 
-// GET /api/loggbok - fetch all logs and unlogged reservations
+//fetch all logs and unlogged reservations
 export async function GET(request: Request) {
     const member = await resolveCurrentMember(request);
     if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
     }
 }
 
-// POST /api/loggbok - create a new log entry
+//create a new log entry
 export async function POST(request: Request) {
     const member = await resolveCurrentMember(request);
     if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
