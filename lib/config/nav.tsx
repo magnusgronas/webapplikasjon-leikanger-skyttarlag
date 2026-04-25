@@ -6,7 +6,7 @@ import {
     LayoutDashboard,
     User,
     Target,
-    LucideIcon, NotebookPenIcon, Book,
+    LucideIcon, Book,
 } from "lucide-react";
 
 export type NavLink = {

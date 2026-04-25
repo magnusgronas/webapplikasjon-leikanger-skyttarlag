@@ -6,14 +6,6 @@ import Main from "@/components/loggbok/main"
 import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
 
-
-interface LoggbokData {
-    id: number;
-    skytter_id: string;
-    date: string;
-    log: string;
-}
-
 export default function Page() {
     const [logs, setLogs] = useState<LoggbokEntry[]>([]);
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);

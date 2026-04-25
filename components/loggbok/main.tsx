@@ -2,7 +2,7 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import {Button} from "@/components/ui/button";
-import { Plus, Check} from "lucide-react"
+import { Plus} from "lucide-react"
 import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
