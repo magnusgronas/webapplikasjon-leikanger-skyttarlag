@@ -2,7 +2,7 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import {Button} from "@/components/ui/button";
-import { Plus} from "lucide-react"
+import { Plus, Upload} from "lucide-react"
 import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
@@ -24,6 +24,12 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
         return new Date(date).toLocaleDateString("nb-NO");
     };
 
+    const path = `loggbok/${member.context.memberId}/${id}/${file.name}`;
+
+    await supabase.storage
+        .from("file")
+        .upload(path, file);
+
 
     return (
         <div className="h-full flex flex-col gap-4 p-3 relative">
@@ -44,24 +50,32 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     paddingTop: "8px",
                 }}
             />
-            <div className="flex gap-2">
-                <div className="ml-auto flex gap-2">
-                    <LoggbokSheet
-                        reservations={reservations}
-                        onClose={onRefresh}
-                        onRefresh={onRefresh}
-                        trigger={
-                            <Button variant="outline" className="w-30">
-                                <Plus className="h-4 w-4 mr-1/2" />
-                                Ny
-                            </Button>
-                        }
-                        handleCreate={handleCreate}
-                        handleMarked={handleMarked}
-                    />
-                    <Button className="w-30 bg-green-500 hover:bg-green-600 text-white" onClick={() => handleSave(logText)}>
-                        Lagre
+            <div className="flex items-center justify-between w-full">
+                <div className="w-50">
+                    <Button>
+                        <Upload />
+                        Last opp
                     </Button>
+                </div>
+                <div className="flex gap-2">
+                    <div className="ml-auto flex gap-2">
+                        <LoggbokSheet
+                            reservations={reservations}
+                            onClose={onRefresh}
+                            onRefresh={onRefresh}
+                            trigger={
+                                <Button variant="outline" className="w-30">
+                                    <Plus className="h-4 w-4 mr-1/2" />
+                                    Ny
+                                </Button>
+                            }
+                            handleCreate={handleCreate}
+                            handleMarked={handleMarked}
+                        />
+                        <Button className="w-30 bg-green-500 hover:bg-green-600 text-white" onClick={() => handleSave(logText)}>
+                            Lagre
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>
