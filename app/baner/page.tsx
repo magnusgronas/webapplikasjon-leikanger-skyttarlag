@@ -43,8 +43,10 @@ export default function Page() {
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold tracking-tight mb-2">Reserver bane</h1>
                     <p className="text-muted-foreground">
-                        Finn en ledig bane som passer ditt behov, og reserver tid.
-                        En reservasjon varer i en time. <br/>Trenger du mer tid, kan du trykke på &quot;Reserver for 2 timer&quot;-knappen når du velger klokkeslett
+                        Finn en ledig bane som passer ditt behov, og reserver tid. En reservasjon
+                        varer i en time. <br />
+                        Trenger du mer tid, kan du trykke på &quot;Reserver for 2
+                        timer&quot;-knappen når du velger klokkeslett
                     </p>
                 </div>
                 {/* Dato */}

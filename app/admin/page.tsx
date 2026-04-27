@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth} from "@/lib/auth/auth-context";
-import {useProfileState} from "@/app/profil/useProfileState";
+import { useAuth } from "@/lib/auth/auth-context";
+import { useProfileState } from "@/app/profil/useProfileState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils/tw";
 
-const Guard = ({ children}: { children: React.ReactNode }) => {
+const Guard = ({ children }: { children: React.ReactNode }) => {
     const { loggedIn, loading: authLoading } = useAuth();
-    const {card, loading: profileLoading } = useProfileState();
+    const { card, loading: profileLoading } = useProfileState();
 
     const loading = authLoading || profileLoading;
     const isAdmin = loggedIn && Boolean(card?.isAdmin);
@@ -16,7 +16,7 @@ const Guard = ({ children}: { children: React.ReactNode }) => {
     if (loading) return <div className="p-4 text-sm text-t-text-tertiary">Laster...</div>;
     if (!isAdmin) return <div className="p-4 text-sm text-t-error">Ikke tilgang.</div>;
 
-    return<>{children}</>;
+    return <>{children}</>;
 };
 
 type AdminCardLinkProps = {
@@ -38,7 +38,7 @@ const AdminCardLink = ({ href, title, description }: AdminCardLinkProps) => (
     </Link>
 );
 
-export default function Page(){
+export default function Page() {
     return (
         <Guard>
             <div className="-mx-4 -mt-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">

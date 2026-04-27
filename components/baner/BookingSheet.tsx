@@ -190,29 +190,42 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                 setValgtSkive(null);
                                             }}
                                         />
-                                        <Label htmlFor="to-timer-checkbox">Reserver for to timer</Label>
+                                        <Label htmlFor="to-timer-checkbox">
+                                            Reserver for to timer
+                                        </Label>
                                     </span>
                                     <div className="grid grid-cols-3 gap-2">
                                         {timeSlots.map((tid) => {
                                             let ledigePlasser = 0;
                                             const totalTargets = bane.num_targets || 0;
 
-                                            for (let skiveNr = 1; skiveNr <= totalTargets; skiveNr++) {
-                                                const erBooketNaa = tilgjengelighet?.bookings.some(b => 
-                                                    b.target_number === skiveNr && isTimeInBooking(tid, b)
+                                            for (
+                                                let skiveNr = 1;
+                                                skiveNr <= totalTargets;
+                                                skiveNr++
+                                            ) {
+                                                const erBooketNaa = tilgjengelighet?.bookings.some(
+                                                    (b) =>
+                                                        b.target_number === skiveNr &&
+                                                        isTimeInBooking(tid, b),
                                                 );
 
-                                                const erBooketNeste = toTimer && tilgjengelighet?.bookings.some(b => 
-                                                    b.target_number === skiveNr && isTimeInBooking(getNextHour(tid), b)
-                                                );
+                                                const erBooketNeste =
+                                                    toTimer &&
+                                                    tilgjengelighet?.bookings.some(
+                                                        (b) =>
+                                                            b.target_number === skiveNr &&
+                                                            isTimeInBooking(getNextHour(tid), b),
+                                                    );
 
                                                 if (!erBooketNaa && !erBooketNeste) {
                                                     ledigePlasser++;
                                                 }
                                             }
 
-                                            const erFullbooket = ledigePlasser === 0 || (toTimer && !timeSlots.includes(getNextHour(tid)));
-
+                                            const erFullbooket =
+                                                ledigePlasser === 0 ||
+                                                (toTimer && !timeSlots.includes(getNextHour(tid)));
 
                                             return (
                                                 <Button
