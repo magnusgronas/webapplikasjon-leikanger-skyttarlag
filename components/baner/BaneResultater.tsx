@@ -33,13 +33,17 @@ export default function BaneResultater({
                 <h3 className="text-md font-medium text-muted-foreground">
                     {lasterBaner ? "Henter baner..." : "Tilgjengelige baner"}
                 </h3>
-                {filterDate && (
+                {filterDate ? (
                     <span className="text-sm font-semibold bg-primary/10 text-primary px-2.5 py-1 rounded-md capitalize">
                         {new Date(filterDate).toLocaleDateString("nb-NO", {
                             weekday: "long",
                             day: "numeric",
                             month: "long",
                         })}
+                    </span>
+                ) : (
+                    <span className="text-sm font-semibold bg-red-900/20 text-red-600/80 px-2.5 py-1 rounded-md capitalize">
+                        Vennligst velg dato
                     </span>
                 )}
             </div>
@@ -50,11 +54,14 @@ export default function BaneResultater({
                 baner.map((bane: BaneData) => (
                     <div
                         key={bane.id}
-                        onClick={() => setBane(bane)}
+                        onClick={() => {
+                            if (!!filterDate) setBane(bane);
+                        }}
                         className={cn(
                             "group flex items-center justify-between p-4 bg-t-glass-field shadow-md",
-                            "shadow-t-glass-shadow rounded-md border border-t-glass-border",
-                            "hover:bg-t-glass-hover hover:border-t-border-focus cursor-pointer transition-all",
+                            "shadow-t-glass-shadow rounded-md border border-t-glass-border cursor-default",
+                            filterDate &&
+                                "hover:bg-t-glass-hover hover:border-t-border-focus cursor-pointer transition-all",
                         )}
                     >
                         <div className="flex items-center gap-4 md:gap-6">
@@ -93,11 +100,22 @@ export default function BaneResultater({
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="hidden md:block text-right">
-                                <span className="text-sm font-medium text-primary block cursor-default group-hover:underline">
+                                <span
+                                    className={cn(
+                                        "text-sm font-medium text-primary block cursor-default ",
+                                        filterDate && "group-hover:underline hover:cursor-pointer",
+                                    )}
+                                >
                                     Se ledige tider
                                 </span>
                             </div>
-                            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                            <div
+                                className={cn(
+                                    "w-8 h-8 rounded-full bg-muted flex items-center justify-center",
+                                    filterDate &&
+                                        "group-hover:bg-primary group-hover:text-primary-foreground transition-colors",
+                                )}
+                            >
                                 <ChevronRight className="w-4 h-4" />
                             </div>
                         </div>

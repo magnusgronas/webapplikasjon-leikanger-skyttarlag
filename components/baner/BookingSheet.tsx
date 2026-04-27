@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckCircle2, Clock, MapPin, Target } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 interface BaneData {
     id: number;
@@ -61,6 +63,19 @@ const formatDate = (
     });
 };
 
+const getNextHour = (time: string) => {
+    const hour = parseInt(time.substring(0, 2), 10);
+    return `${(hour + 1).toString().padStart(2, "0")}:00`;
+};
+
+const isTimeInBooking = (time: string, booking: BookingData) => {
+    if (!booking.start_time || !booking.end_time) return false;
+    const timeHour = parseInt(time.substring(0, 2), 10);
+    const startHour = parseInt(booking.start_time.substring(0, 2), 10);
+    const endHour = parseInt(booking.end_time.substring(0, 2), 10);
+    return timeHour >= startHour && timeHour < endHour;
+};
+
 export default function BookingSheet({ bane, filterDate, onClose }: BookingSheetProps) {
     const { loggedIn } = useAuth();
     const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -68,11 +83,27 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
     const [valgtTid, setValgtTid] = useState<string | null>(null);
     const [valgtSkive, setValgtSkive] = useState<number | null>(null);
     const [isBooking, setIsBooking] = useState(false);
+    const [toTimer, setToTimer] = useState(false);
 
     const [tilgjengelighet, setTilgjengelighet] = useState<AvailabilityData | null>(null);
     const [lasterTilgjengelighet, setLasterTilgjengelighet] = useState(true);
 
-    const timeSlots = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
+    const timeSlots = [
+        "08:00",
+        "09:00",
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00",
+        "16:00",
+        "17:00",
+        "18:00",
+        "19:00",
+        "20:00",
+        "21:00",
+    ];
 
     const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -112,6 +143,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                 if (!open) {
                     onClose();
                     setValgtTid(null);
+                    setToTimer(false);
                     setValgtSkive(null);
                     setTilgjengelighet(null);
                 }
@@ -119,12 +151,11 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
         >
             <SheetContent
                 side={isDesktop ? "right" : "bottom"}
-                showCloseButton={isDesktop ? true : false}
-                className="overflow-auto p-0 flex flex-col bg-t-glass backdrop-blur-md rounded-t-md md:rounded-none md:rounded-l-md md:min-w-xl"
+                className="max-h-[90dvh] overflow-hidden p-0 flex flex-col bg-t-glass backdrop-blur-md rounded-t-md md:max-h-screen md:rounded-none md:rounded-l-md md:min-w-xl"
             >
                 {bane && (
                     <>
-                        <SheetHeader className="p-6 pb-4 border-b sticky top-0 z-10">
+                        <SheetHeader className="p-6 pb-4 border-b sticky top-0">
                             <SheetTitle className="text-2xl flex items-center gap-3">
                                 {bane.name}
                                 <span className="text-xs px-2 py-1 rounded-md backdrop-blur-md font-medium tracking-wider text-muted-foreground">
@@ -150,18 +181,38 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                             <div className="flex-1 overflow-y-auto p-6 space-y-8">
                                 {/* VELG TID */}
                                 <div>
-                                    <h3 className="text-sm font-semibold mb-3">Velg tidpunkt</h3>
+                                    <h3 className="text-lg font-semibold mb-3">Velg tidpunkt</h3>
+                                    <span className="flex flex-row gap-2 mb-3">
+                                        <Checkbox
+                                            id="to-timer-checkbox"
+                                            onClick={() => {
+                                                setToTimer(!toTimer);
+                                                setValgtSkive(null);
+                                            }}
+                                        />
+                                        <Label htmlFor="to-timer-checkbox">Reserver for to timer</Label>
+                                    </span>
                                     <div className="grid grid-cols-3 gap-2">
                                         {timeSlots.map((tid) => {
-                                            const antallBookingerForTid =
-                                                tilgjengelighet?.bookings.filter(
-                                                    (booking) =>
-                                                        booking.start_time?.substring(0, 5) === tid,
-                                                ).length || 0;
-                                            const erFullbooket =
-                                                antallBookingerForTid >= (bane.num_targets || 0);
-                                            const ledigePlasser =
-                                                (bane.num_targets || 0) - antallBookingerForTid;
+                                            let ledigePlasser = 0;
+                                            const totalTargets = bane.num_targets || 0;
+
+                                            for (let skiveNr = 1; skiveNr <= totalTargets; skiveNr++) {
+                                                const erBooketNaa = tilgjengelighet?.bookings.some(b => 
+                                                    b.target_number === skiveNr && isTimeInBooking(tid, b)
+                                                );
+
+                                                const erBooketNeste = toTimer && tilgjengelighet?.bookings.some(b => 
+                                                    b.target_number === skiveNr && isTimeInBooking(getNextHour(tid), b)
+                                                );
+
+                                                if (!erBooketNaa && !erBooketNeste) {
+                                                    ledigePlasser++;
+                                                }
+                                            }
+
+                                            const erFullbooket = ledigePlasser === 0 || (toTimer && !timeSlots.includes(getNextHour(tid)));
+
 
                                             return (
                                                 <Button
@@ -201,7 +252,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                 {valgtTid && (
                                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
                                         <Separator className="mb-6" />
-                                        <h3 className="text-sm font-semibold mb-3 flex items-center justify-between">
+                                        <h3 className="text-lg font-semibold mb-3 flex items-center justify-between">
                                             <span>Velg skive for kl. {valgtTid}</span>
                                         </h3>
                                         <div className="grid grid-cols-4 gap-2">
@@ -209,17 +260,25 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                 (_, i) => {
                                                     const skiveNummer = i + 1;
 
-                                                    const erBooket = tilgjengelighet?.bookings.some(
-                                                        (booking) => {
-                                                            const bookingStartTid =
-                                                                booking.start_time?.substring(0, 5);
-                                                            return (
-                                                                booking.target_number ===
-                                                                    skiveNummer &&
-                                                                bookingStartTid === valgtTid
-                                                            );
-                                                        },
-                                                    );
+                                                    const erBooketNaa =
+                                                        tilgjengelighet?.bookings.some(
+                                                            (b) =>
+                                                                b.target_number === skiveNummer &&
+                                                                isTimeInBooking(valgtTid, b),
+                                                        );
+
+                                                    const erBooketNeste =
+                                                        toTimer &&
+                                                        tilgjengelighet?.bookings.some(
+                                                            (b) =>
+                                                                b.target_number === skiveNummer &&
+                                                                isTimeInBooking(
+                                                                    getNextHour(valgtTid),
+                                                                    b,
+                                                                ),
+                                                        );
+
+                                                    const erBooket = erBooketNaa || erBooketNeste;
 
                                                     return (
                                                         <Button
@@ -287,7 +346,10 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                 </span>
                                                 <span className="font-medium leading-tight">
                                                     {formatDate(filterDate, true, true)} kl.{" "}
-                                                    {valgtTid}
+                                                    {valgtTid}{" "}
+                                                    {toTimer
+                                                        ? `– ${getNextHour(getNextHour(valgtTid))}`
+                                                        : `– ${getNextHour(valgtTid)}`}
                                                 </span>
                                             </div>
                                         </div>
@@ -311,6 +373,9 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                     date: filterDate,
                                                     target_number: valgtSkive,
                                                     start_time: valgtTid,
+                                                    end_time: toTimer
+                                                        ? getNextHour(getNextHour(valgtTid))
+                                                        : getNextHour(valgtTid),
                                                     member_id: profile?.skytterId,
                                                 }),
                                             });
@@ -351,6 +416,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                             setIsBooking(false);
                                             onClose();
                                             setValgtTid(null);
+                                            setToTimer(false);
                                             setValgtSkive(null);
                                             setTilgjengelighet(null);
                                         } catch {
@@ -361,6 +427,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                         setIsBooking(false);
                                         onClose();
                                         setValgtTid(null);
+                                        setToTimer(false);
                                         setValgtSkive(null);
                                         setTilgjengelighet(null);
                                     }}

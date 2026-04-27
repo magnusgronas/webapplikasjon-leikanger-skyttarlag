@@ -19,7 +19,6 @@ export default function Page() {
     const [bane, setBane] = useState<BaneData | null>(null);
     const [filterDate, setFilterDate] = useState<string>(new Date().toISOString().split("T")[0]);
 
-    // Database variabler
     const [lasterBaner, setLasterBaner] = useState<boolean>(true);
     const [baner, setBaner] = useState<BaneData[]>([]);
 
@@ -45,6 +44,7 @@ export default function Page() {
                     <h1 className="text-3xl font-bold tracking-tight mb-2">Reserver bane</h1>
                     <p className="text-muted-foreground">
                         Finn en ledig bane som passer ditt behov, og reserver tid.
+                        En reservasjon varer i en time. <br/>Trenger du mer tid, kan du trykke på &quot;Reserver for 2 timer&quot;-knappen når du velger klokkeslett
                     </p>
                 </div>
                 {/* Dato */}
@@ -56,11 +56,9 @@ export default function Page() {
                     <Input
                         type="date"
                         value={filterDate}
-                        onChange={(e) => {
-                            setFilterDate(e.target.value);
-                            console.log(e.target.value);
-                        }}
+                        onChange={(e) => setFilterDate(e.target.value)}
                         className="w-full bg-background cursor-pointer"
+                        suppressHydrationWarning
                     />
                 </div>
                 {/* Resultater */}
