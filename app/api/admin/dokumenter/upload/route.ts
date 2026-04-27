@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { requireDugnadAdmin, buildDugnadJson } from "@/lib/dugnad/route-auth";
 
 export async function POST(req: Request) {
