@@ -24,12 +24,6 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
         return new Date(date).toLocaleDateString("nb-NO");
     };
 
-    const path = `loggbok/${member.context.memberId}/${id}/${file.name}`;
-
-    await supabase.storage
-        .from("file")
-        .upload(path, file);
-
 
     return (
         <div className="h-full flex flex-col gap-4 p-3 relative">
