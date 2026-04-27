@@ -65,7 +65,7 @@ const checkUserCreds = async (request: Request) => {
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { lane_id, date, target_number, start_time, member_id } = body;
+        const { lane_id, date, target_number, start_time, end_time, member_id } = body;
 
         const routeClient = await getAuthenticatedRouteClient(request);
         if (!routeClient)
@@ -74,14 +74,30 @@ export async function POST(request: Request) {
                 { status: 401 },
             );
 
-        if (!lane_id || !date || !target_number || !start_time || !member_id) {
+        if (!lane_id || !date || !target_number || !start_time || !end_time || !member_id) {
             return NextResponse.json(
                 { error: "Mangler påkrevde felt for å fullføre bookingen." },
                 { status: 400 },
             );
         }
 
-        const { formattedStartTime, formattedEndTime } = formatTime(start_time);
+        const { data: overlappingBookings, error: overlapError } = await supabase
+            .from("reservation")
+            .select("id")
+            .eq("lane_id", lane_id)
+            .eq("reservation_date", date)
+            .eq("target_number", target_number)
+            .lt("start_time", end_time)
+            .gt("end_time", start_time);
+
+        if (overlapError) throw overlapError;
+
+        if (overlappingBookings && overlappingBookings.length > 0) {
+            return NextResponse.json(
+                { error: "Den valgte skiven er allerede booket i dette tidsrommet" },
+                { status: 409 },
+            );
+        }
 
         const { data, error } = await supabase
             .from("reservation")
@@ -90,8 +106,8 @@ export async function POST(request: Request) {
                     lane_id: lane_id,
                     reservation_date: date,
                     target_number: target_number,
-                    start_time: formattedStartTime,
-                    end_time: formattedEndTime,
+                    start_time: start_time,
+                    end_time: end_time,
                     member_id: member_id,
                 },
             ])
