@@ -2,8 +2,8 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import {Button} from "@/components/ui/button";
-import { Plus, Upload} from "lucide-react"
-import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
+import { Plus, Upload, Trash2} from "lucide-react"
+import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
 
@@ -16,9 +16,11 @@ interface MainProps {
     selectedLog: LoggbokEntry | null;
     setSelectedLog: (setSelectedLog: LoggbokEntry) => void;
     handleUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
+    images: LoggbokImage[];
+    handleDeleteImage: (imageId: number) => Promise<void>;
 }
 
-export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload}: MainProps) {
+export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload, images, handleDeleteImage}: MainProps) {
     const [logText, setLogText] = useState(selectedLog?.log ?? "");
 
     const formatDate = (date: string) => {
@@ -45,45 +47,65 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     paddingTop: "8px",
                 }}
             />
-            <div className="flex items-center justify-between w-full">
-                <div className="w-50">
-                    <>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            id="photo-upload"
-                            className="hidden"
-                            onChange={handleUpload}
-                        />
-                        <label htmlFor="photo-upload">
-                                <Button variant="outline" asChild>
-                                    <span>
-                                        <Upload className="h-4 w-4 mr-2" />
-                                        Last opp
-                                    </span>
-                                </Button>
-                        </label>
-                    </>
-                </div>
-                <div className="flex gap-2">
-                    <div className="ml-auto flex gap-2">
-                        <LoggbokSheet
-                            reservations={reservations}
-                            onClose={onRefresh}
-                            onRefresh={onRefresh}
-                            trigger={
-                                <Button variant="outline" className="w-30">
-                                    <Plus className="h-4 w-4 mr-1/2" />
-                                    Ny
-                                </Button>
-                            }
-                            handleCreate={handleCreate}
-                            handleMarked={handleMarked}
-                        />
-                        <Button className="w-30 bg-green-500 hover:bg-green-600 text-white" onClick={() => handleSave(logText)}>
-                            Lagre
-                        </Button>
+            <div className="flex flex-col gap-10">
+                <div className="flex items-center justify-between w-full">
+                    <div className="w-50">
+                        <>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                id="photo-upload"
+                                className="hidden"
+                                onChange={handleUpload}
+                            />
+                            <label htmlFor="photo-upload">
+                                    <Button variant="outline" asChild>
+                                        <span>
+                                            <Upload className="h-4 w-4 mr-2" />
+                                            Last opp
+                                        </span>
+                                    </Button>
+                            </label>
+                        </>
                     </div>
+                    <div className="flex gap-2">
+                        <div className="ml-auto flex gap-2">
+                            <LoggbokSheet
+                                reservations={reservations}
+                                onClose={onRefresh}
+                                onRefresh={onRefresh}
+                                trigger={
+                                    <Button variant="outline" className="w-30">
+                                        <Plus className="h-4 w-4 mr-1/2" />
+                                        Ny
+                                    </Button>
+                                }
+                                handleCreate={handleCreate}
+                                handleMarked={handleMarked}
+                            />
+                            <Button className="w-30 bg-green-500 hover:bg-green-600 text-white" onClick={() => handleSave(logText)}>
+                                Lagre
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex g-4 w-full overflow-x-auto">
+                    {images.map((image) => (
+                        <div key={image.id} className="relative group flex-shrink-0">
+                            <img
+                                src={image.image_url}
+                                alt="loggbok bilde"
+                                className="h-24 w-24 object-cover rounded-md"
+                            />
+                            <Button
+                                onClick={() => handleDeleteImage(image.id)}
+                                className="absolute top-1 left-1 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                                <Trash2 className="h-2 w-2" />
+                            </Button>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>

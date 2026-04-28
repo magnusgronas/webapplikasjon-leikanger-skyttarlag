@@ -3,13 +3,14 @@
 import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
 import Main from "@/components/loggbok/main"
-import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
+import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
 
 export default function Page() {
     const [logs, setLogs] = useState<LoggbokEntry[]>([]);
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
     const [reservations, setReservations] = useState<Reservation[]>([]);
+    const [images, setImages] = useState<LoggbokImage[]>([]);
 
 
     useEffect(() => {
@@ -24,6 +25,8 @@ export default function Page() {
                 setSelectedLog(data.logs[0] ?? null);
             });
     }, []);
+
+
 
     const handleDelete = async (id: number) => {
         await fetch(`/api/loggbok/${id}`, {
@@ -85,8 +88,29 @@ export default function Page() {
             method: "POST",
             body: formData,
         });
-        await refresh();
+        await fetchImages(selectedLog.id);
     };
+
+    const fetchImages = useCallback(async (loggbokId: number) => {
+        const res = await fetch(`/api/loggbok/${loggbokId}/image`);
+        if (!res.ok) return;
+        const data = await res.json();
+        setImages(data.images);
+    }, []);
+
+    const handleDeleteImage = async (imageId: number) => {
+        if (!selectedLog) return;
+        await fetch(`/api/loggbok/${selectedLog.id}/image`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageId }),
+        });
+        await fetchImages(selectedLog.id); // refresh images after delete
+    };
+
+    useEffect(() => {
+        if (selectedLog) fetchImages(selectedLog.id);
+    }, [selectedLog, fetchImages]);
 
     return (
         <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
@@ -107,6 +131,8 @@ export default function Page() {
                     selectedLog={selectedLog}
                     setSelectedLog={setSelectedLog}
                     handleUpload={handleUpload}
+                    images={images}
+                    handleDeleteImage={handleDeleteImage}
                 />
             </div>
 

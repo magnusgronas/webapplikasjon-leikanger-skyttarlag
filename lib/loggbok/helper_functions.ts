@@ -19,6 +19,12 @@ export interface Reservation {
     end_time: number,
     is_logged: boolean
 }
+export interface LoggbokImage {
+    id: number;
+    loggbok_id: number;
+    image_url: string;
+    created_at: string;
+}
 
 export const getReservasjons = async (skytter_id: string) => {
     const supabase = createAdminClient();

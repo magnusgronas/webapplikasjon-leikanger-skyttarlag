@@ -1,5 +1,5 @@
 
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { resolveCurrentMember } from "@/lib/dugnad/current-member";
 import { r2 } from "@/lib/cloudflare_r2/client";
@@ -51,6 +51,75 @@ export async function POST(
         return NextResponse.json({ success: true, url: imageUrl });
     } catch (error) {
         console.error("POST /api/loggbok/[id]/image error:", error);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    }
+}
+
+//hente ei lisat av alle bilde unnder ein skytter id
+export async function GET(
+    request: Request,
+    context: { params: Promise<{ id: string }> }
+) {
+    const member = await resolveCurrentMember(request);
+    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+
+    try {
+        const { id } = await context.params;
+
+        const { data, error } = await supabase
+            .from("loggbok_image")
+            .select("*")
+            .eq("loggbok_id", id);
+
+        if (error) throw error;
+
+        return NextResponse.json({ images: data });
+    } catch (error) {
+        console.error("GET /api/loggbok/[id]/image error:", error);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    }
+}
+
+//Deletes an image form both the table and the r2
+export async function DELETE(
+    request: Request,
+    context: { params: Promise<{ id: string }> }
+) {
+    const member = await resolveCurrentMember(request);
+    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+
+    try {
+        const { imageId } = await request.json();
+
+        //Get the image URL to delete it from the r2 also
+        const { data: image, error: fetchError } = await supabase
+            .from("loggbok_image")
+            .select("image_url")
+            .eq("id", imageId)
+            .single();
+
+        if (fetchError || !image) return NextResponse.json({ error: "Image not found" }, { status: 404 });
+
+        //Extract the path from the URL
+        const path = image.image_url.replace(`${process.env.CLOUDFLARE_R2_PUBLIC_URL}/`, "");
+
+        //Delete from R2
+        await r2.send(new DeleteObjectCommand({
+            Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
+            Key: path,
+        }));
+
+        //Delete from supabase
+        const { error } = await supabase
+            .from("loggbok_image")
+            .delete()
+            .eq("id", imageId);
+
+        if (error) throw error;
+
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        console.error("DELETE /api/loggbok/[id]/image error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
