@@ -73,7 +73,20 @@ export default function Page() {
         setLogs(prev => prev.map(l => l.id === selectedLog.id ? { ...l, log } : l));
     }
 
+    //Uploads a picture to the r2 storage bucket
+    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!selectedLog || !e.target.files?.[0]) return;
+        const file = e.target.files[0];
 
+        const formData = new FormData();
+        formData.append("file", file);
+
+        await fetch(`/api/loggbok/${selectedLog.id}/image`, {
+            method: "POST",
+            body: formData,
+        });
+        await refresh();
+    };
 
     return (
         <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
@@ -93,6 +106,7 @@ export default function Page() {
                     handleSave={handleSave}
                     selectedLog={selectedLog}
                     setSelectedLog={setSelectedLog}
+                    handleUpload={handleUpload}
                 />
             </div>
 

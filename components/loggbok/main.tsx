@@ -15,9 +15,10 @@ interface MainProps {
     handleSave: (log: string) => Promise<void>;
     selectedLog: LoggbokEntry | null;
     setSelectedLog: (setSelectedLog: LoggbokEntry) => void;
+    handleUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
 }
 
-export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog}: MainProps) {
+export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload}: MainProps) {
     const [logText, setLogText] = useState(selectedLog?.log ?? "");
 
     const formatDate = (date: string) => {
@@ -46,10 +47,23 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
             />
             <div className="flex items-center justify-between w-full">
                 <div className="w-50">
-                    <Button>
-                        <Upload />
-                        Last opp
-                    </Button>
+                    <>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            id="photo-upload"
+                            className="hidden"
+                            onChange={handleUpload}
+                        />
+                        <label htmlFor="photo-upload">
+                                <Button variant="outline" asChild>
+                                    <span>
+                                        <Upload className="h-4 w-4 mr-2" />
+                                        Last opp
+                                    </span>
+                                </Button>
+                        </label>
+                    </>
                 </div>
                 <div className="flex gap-2">
                     <div className="ml-auto flex gap-2">
