@@ -6,6 +6,7 @@ import { Plus, Upload, Trash2} from "lucide-react"
 import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
+import { cn } from "@/lib/utils/tw";
 
 interface MainProps {
     reservations: Reservation[];
@@ -22,6 +23,7 @@ interface MainProps {
 
 export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload, images, handleDeleteImage}: MainProps) {
     const [logText, setLogText] = useState(selectedLog?.log ?? "");
+    const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
 
     const formatDate = (date: string) => {
         return new Date(date).toLocaleDateString("nb-NO");
@@ -90,13 +92,14 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     </div>
                 </div>
 
-                <div className="flex g-4 w-full overflow-x-auto">
+                <div className="flex gap-5 w-full overflow-x-auto">
                     {images.map((image) => (
-                        <div key={image.id} className="relative group flex-shrink-0">
+                        <div key={image.id} className={cn("relative group flex-shrink-0 cursor-pointer")}>
                             <img
                                 src={image.image_url}
                                 alt="loggbok bilde"
-                                className="h-24 w-24 object-cover rounded-md"
+                                className="h-24 w-24 object-cover rounded-md transition-all group-hover:brightness-85"
+                                onClick={() => setEnlargedImage(image.image_url)}
                             />
                             <Button
                                 onClick={() => handleDeleteImage(image.id)}
@@ -108,6 +111,19 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     ))}
                 </div>
             </div>
+
+            {enlargedImage && (
+                <div
+                    className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 cursor-pointer"
+                    onClick={() => setEnlargedImage(null)}
+                >
+                    <img
+                        src={enlargedImage}
+                        alt="enlarged"
+                        className="h-[80vh] w-auto rounded-md"
+                    />
+                </div>
+            )}
         </div>
     );
 }

@@ -11,7 +11,7 @@ export default function Page() {
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [images, setImages] = useState<LoggbokImage[]>([]);
-
+    const [sidebarOpen, setSidebarOpen] = useState(true);
 
     useEffect(() => {
         fetch("/api/loggbok")
@@ -119,6 +119,8 @@ export default function Page() {
                 onDelete={handleDelete}
                 setSelectedLog={setSelectedLog}
                 selectedLog={selectedLog}
+                open={sidebarOpen}
+                setOpen={setSidebarOpen}
             />
             <div className="h-full flex-1 p-4">
                 <Main
