@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { DocumentCategorySelect } from "./DocumentCategorySelect";
 
 
 export type DocumentRow = {
@@ -14,40 +15,40 @@ type DocumentsTableProps = {
     rows: DocumentRow[];
     isAdmin: boolean;
 
-    formatDate: (value: string) => string;
+    formatDateAction: (value: string) => string;
 
-    onDownload: (id: number) => void | Promise<void>;
-    onDelete: (id: number) => void | Promise<void>;
+    onDownloadAction: (id: number) => void | Promise<void>;
+    onDeleteAction: (id: number) => void | Promise<void>;
 
     editingId: number | null;
     editName: string;
-    setEditName: (v: string) => void;
+    setEditNameAction: (v: string) => void;
     editCategory: string;
-    setEditCategory: (v: string) => void;
+    setEditCategoryAction: (v: string) => void;
     editSaving: boolean;
     editError: string;
 
-    onStartEdit: (row: DocumentRow) => void;
-    onCancelEdit: () => void;
-    onSaveEdit: () => void | Promise<void>;
+    onStartEditAction: (row: DocumentRow) => void;
+    onCancelEditAction: () => void;
+    onSaveEditAction: () => void | Promise<void>;
 };
 
 export const DocumentsTable = ({
     rows,
     isAdmin,
-    formatDate,
-    onDownload,
-    onDelete,
+    formatDateAction,
+    onDownloadAction,
+    onDeleteAction,
     editingId,
     editName,
-    setEditName,
+    setEditNameAction,
     editCategory,
-    setEditCategory,
+    setEditCategoryAction,
     editSaving,
     editError,
-    onStartEdit,
-    onCancelEdit,
-    onSaveEdit,
+    onStartEditAction,
+    onCancelEditAction,
+    onSaveEditAction,
 }: DocumentsTableProps) => {
     const [openActionsForId, setOpenActionsForId] = useState<number | null>(null);
 
@@ -79,14 +80,14 @@ export const DocumentsTable = ({
                                     <td className="py-3.5 pl-4 pr-3">{r.name}</td>
 
                                     <td className="py-3.5 px-3 text-t-text-secondary">
-                                        {formatDate(r.createdAt)}
+                                        {formatDateAction(r.createdAt)}
                                     </td>
 
                                     <td className="py-3.5 px-3 text-right">
                                         <button
                                             className="underline"
                                             type="button"
-                                            onClick={() => void onDownload(r.id)}
+                                            onClick={() => void onDownloadAction(r.id)}
                                         >
                                             Last ned
                                         </button>
@@ -115,7 +116,7 @@ export const DocumentsTable = ({
                                                             className="w-full rounded-md px-3 py-2 text-left text-sm text-t-text-secondary hover:bg-t-glass-hover hover:text-t-text"
                                                             onClick={() => {
                                                                 setOpenActionsForId(null);
-                                                                onStartEdit(r);
+                                                                onStartEditAction(r);
                                                             }}
                                                         >
                                                             Rediger
@@ -126,7 +127,7 @@ export const DocumentsTable = ({
                                                             className="w-full rounded-md px-3 py-2 text-left text-sm text-t-error hover:bg-t-glass-hover"
                                                             onClick={() => {
                                                                 setOpenActionsForId(null);
-                                                                void onDelete(r.id);
+                                                                void onDeleteAction(r.id);
                                                             }}
                                                         >
                                                             Slett
@@ -148,7 +149,7 @@ export const DocumentsTable = ({
                                                         <input
                                                             value={editName}
                                                             onChange={(e) =>
-                                                                setEditName(e.target.value)
+                                                                setEditNameAction(e.target.value)
                                                             }
                                                             className="rounded-md border border-t-glass-field bg-t-glass-field-inner px-3 py-2 text-sm text-t-text-body"
                                                         />
@@ -156,18 +157,7 @@ export const DocumentsTable = ({
 
                                                     <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">
                                                         Kategori
-                                                        <select
-                                                            value={editCategory}
-                                                            onChange={(e) =>
-                                                                setEditCategory(e.target.value)
-                                                            }
-                                                            className="rounded-md border border-t-glass-field bg-t-glass-field-inner px-3 py-2 text-sm text-t-text-body"
-                                                        >
-                                                            <option value="Årsmøte">Årsmøte</option>
-                                                            <option value="Bane">Bane</option>
-                                                            <option value="Arrangement">Arrangement</option>
-                                                            <option value="Annet">Annet</option>
-                                                        </select>
+                                                        <DocumentCategorySelect value={editCategory} onChangeAction={setEditCategoryAction} />
                                                     </label>
                                                 </div>
 
@@ -180,7 +170,7 @@ export const DocumentsTable = ({
                                                 <div className="flex justify-end gap-2">
                                                     <button
                                                         type="button"
-                                                        onClick={onCancelEdit}
+                                                        onClick={onCancelEditAction}
                                                         className="rounded-lg border border-t-border-cancel bg-t-glass-field px-3 py-2 text-sm font-medium text-t-text-tertiary"
                                                     >
                                                         Avbryt
@@ -191,7 +181,7 @@ export const DocumentsTable = ({
                                                         disabled={
                                                             editSaving || editName.trim().length < 2
                                                         }
-                                                        onClick={() => void onSaveEdit()}
+                                                        onClick={() => void onSaveEditAction()}
                                                         className="rounded-lg border border-t-primary-hover bg-t-primary px-4 py-2 text-sm font-medium text-t-primary-fg disabled:cursor-not-allowed disabled:opacity-70"
                                                     >
                                                         {editSaving ? "Lagrer..." : "Lagre"}

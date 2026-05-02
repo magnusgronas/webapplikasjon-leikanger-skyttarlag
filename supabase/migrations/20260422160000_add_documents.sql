@@ -55,6 +55,23 @@ insert into storage.buckets (id, name, public)
 values ('documents', 'documents', false)
     on conflict (id) do nothing;
 
+create or replace function public.storage_documents_admin_object_ok(
+  p_bucket_id text,
+  p_name text
+)
+returns boolean
+language sql
+stable
+as $$
+  select
+    p_bucket_id = 'documents'
+    and public.current_member_is_admin()
+    and (storage.foldername(p_name))[1] = 'club'
+    and (storage.foldername(p_name))[2] = public.current_shooting_club_id()::text;
+$$;
+
+grant execute on function public.storage_documents_admin_object_ok(text, text) to authenticated;
+
 create policy documents_read_current_club
 on storage.objects
 for select
@@ -69,37 +86,17 @@ create policy documents_write_admin_current_club
 on storage.objects
 for insert
 to authenticated
-with check (
-  bucket_id = 'documents'
-  and public.current_member_is_admin()
-  and (storage.foldername(name))[1] = 'club'
-  and (storage.foldername(name))[2] = public.current_shooting_club_id()::text
-);
+with check (public.storage_documents_admin_object_ok(bucket_id, name));
 
 create policy documents_update_admin_current_club
 on storage.objects
 for update
 to authenticated
-using (
-    bucket_id = 'documents'
-    and public.current_member_is_admin()
-    and (storage.foldername(name))[1] = 'club'
-    and (storage.foldername(name))[2] = public.current_shooting_club_id()::text
-    )
-with check (
-    bucket_id = 'documents'
-    and public.current_member_is_admin()
-    and (storage.foldername(name))[1] = 'club'
-    and (storage.foldername(name))[2] = public.current_shooting_club_id()::text
-    );
+using (public.storage_documents_admin_object_ok(bucket_id, name))
+with check (public.storage_documents_admin_object_ok(bucket_id, name));
 
 create policy documents_delete_admin_current_club
 on storage.objects
 for delete
 to authenticated
-using (
-  bucket_id = 'documents'
-  and public.current_member_is_admin()
-  and (storage.foldername(name))[1] = 'club'
-  and (storage.foldername(name))[2] = public.current_shooting_club_id()::text
-);
+using (public.storage_documents_admin_object_ok(bucket_id, name));

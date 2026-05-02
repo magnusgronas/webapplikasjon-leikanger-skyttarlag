@@ -212,19 +212,19 @@ export default function Page() {
                     {isAdmin && showUpload && (
                         <UploadPanel
                             showUpload={showUpload}
-                            setShowUpload={setShowUpload}
+                            setShowUploadAction={setShowUpload}
                             showToggleButton={false}
                             uploadName={uploadName}
-                            setUploadName={setUploadName}
+                            setUploadNameAction={setUploadName}
                             uploadCategory={uploadCategory}
-                            setUploadCategory={setUploadCategory}
+                            setUploadCategoryAction={setUploadCategory}
                             uploading={uploading}
                             uploadError={uploadError}
-                            onFileChange={(f) => setFile(f)}
+                            onFileChangeAction={(f) => setFile(f)}
                             selectedFileName={file?.name}
                             canUpload={Boolean(uploadName.trim()) && Boolean(file)}
-                            onUpload={upload}
-                            onCancel={() => {
+                            onUploadAction={upload}
+                            onCancelAction={() => {
                                 setShowUpload(false);
                                 setUploadError("");
                             }}
@@ -243,19 +243,19 @@ export default function Page() {
                                 createdAt: r.createdAt,
                             }))}
                             isAdmin={isAdmin}
-                            formatDate={formatDate}
-                            onDownload={(id) => void download(id)}
-                            onDelete={(id) => void deleteDoc(id)}
+                            formatDateAction={formatDate}
+                            onDownloadAction={(id) => void download(id)}
+                            onDeleteAction={(id) => void deleteDoc(id)}
                             editingId={editingId}
                             editName={editName}
-                            setEditName={setEditName}
+                            setEditNameAction={setEditName}
                             editCategory={editCategory}
-                            setEditCategory={setEditCategory}
+                            setEditCategoryAction={setEditCategory}
                             editSaving={editSaving}
                             editError={editError}
-                            onStartEdit={startEdit}
-                            onCancelEdit={() => setEditingId(null)}
-                            onSaveEdit={() => void saveEdit()}
+                            onStartEditAction={startEdit}
+                            onCancelEditAction={() => setEditingId(null)}
+                            onSaveEditAction={() => void saveEdit()}
                         />
                     )}
                 </section>
