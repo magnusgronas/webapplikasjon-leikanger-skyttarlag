@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
         root: projectRoot,
     },
     outputFileTracingRoot: projectRoot,
+
+    images: {
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "**.r2.dev",
+            },
+        ],
+    },
 };
 
 export default nextConfig;

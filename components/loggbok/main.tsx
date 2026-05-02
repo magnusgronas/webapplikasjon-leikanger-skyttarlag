@@ -7,7 +7,7 @@ import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_fu
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
 import { cn } from "@/lib/utils/tw";
-
+import Image from "next/image";
 
 interface MainProps {
     reservations: Reservation[];
@@ -115,11 +115,12 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                             key={image.id}
                             className={cn("relative group flex-shrink-0 cursor-pointer")}
                         >
-                            <img
+                            <Image
                                 src={image.image_url}
                                 alt="loggbok bilde"
+                                width={96}
+                                height={96}
                                 className="h-24 w-24 object-cover rounded-md transition-all group-hover:brightness-85"
-                                onClick={() => setEnlargedImage(image.image_url)}
                             />
                             <Button
                                 onClick={() => {
@@ -143,10 +144,12 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 cursor-pointer"
                     onClick={() => setEnlargedImage(null)}
                 >
-                    <img
+                    <Image
                         src={enlargedImage}
                         alt="enlarged"
-                        className="md:h-[80vh] md:w-auto max-h-[90vh] max-w-[90vw] w-auto h-auto object-contain rounded-md"
+                        width={1200}
+                        height={800}
+                        className="max-h-[80vh] max-w-[90vw] w-auto h-auto object-contain rounded-md"
                     />
                 </div>
             )}
