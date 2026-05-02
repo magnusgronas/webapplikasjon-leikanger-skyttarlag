@@ -1,6 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resolveCurrentMember } from "@/lib/dugnad/current-member";
-import { NextResponse } from "next/server";
+
 
 export interface LoggbokEntry {
     id: number;
