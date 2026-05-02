@@ -1,21 +1,14 @@
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
-import { resolveCurrentMember } from "@/lib/dugnad/current-member";
 import { r2 } from "@/lib/cloudflare_r2/client";
 import { createClient } from "@supabase/supabase-js";
 import { getLoggbokImages, deleteImageRow } from "@/lib/loggbok/image";
+import { resolveRequest } from "@/lib/loggbok/resolve-request";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
 );
-
-const resolveRequest = async (request: Request, context: { params: Promise<{ id: string }> }) => {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok) return { ok: false as const, response: NextResponse.json({ error: member.error }, { status: member.status }) };
-    const { id } = await context.params;
-    return { ok: true as const, member, id };
-};
 
 export async function POST(
     request: Request,
