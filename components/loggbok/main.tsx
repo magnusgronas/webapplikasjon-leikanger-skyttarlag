@@ -2,7 +2,7 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import {Button} from "@/components/ui/button";
-import { Plus, Upload, Trash2} from "lucide-react"
+import { Plus, Upload, Trash2, Folder} from "lucide-react"
 import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
@@ -19,10 +19,12 @@ interface MainProps {
     handleUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
     images: LoggbokImage[];
     handleDeleteImage: (imageId: number) => Promise<void>;
+    sidebarOpen: boolean;
+    setSidebarOpen: (open: boolean) => void;
 
 }
 
-export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload, images, handleDeleteImage}: MainProps) {
+export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload, images, handleDeleteImage, sidebarOpen, setSidebarOpen}: MainProps) {
     const [logText, setLogText] = useState(selectedLog?.log ?? "");
     const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
 
@@ -33,67 +35,76 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
 
     return (
         <div className="h-full flex flex-col gap-4 p-3 relative">
+            <div className="relative flex w-full h-10 items-center ">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="md:hidden flex-shrink-0"
+                        onClick={() => setSidebarOpen(!sidebarOpen)}
+                    >
+                        <Folder className="h-5 w-5" />
+                    </Button>
+                    <h1 className="text-lg sm:text-xl md:text-2xl font-semibold tracking-tight truncate">
+                        Loggbok
+                    </h1>
+                </div>
 
-            <div className="flex w-full h-10">
-                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Loggbok</h1>
-                <h1 className="absolute left-1/2 -translate-x-1/2 text-xl font-semibold tracking-tight sm:text-2xl">
-                    {selectedLog ? formatDate(selectedLog.dato) : ""}
-                </h1>
+                <div className="flex-1 text-center min-w-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:whitespace-nowrap">
+                    <h1 className="text-lg sm:text-xl md:text-2xl font-semibold tracking-tight truncate">
+                        {selectedLog ? formatDate(selectedLog.dato) : ""}
+                    </h1>
+                </div>
+
             </div>
             <Textarea
                 value={logText}
                 onChange={(e) => setLogText(e.target.value)}
-                className="w-full bg-white"
-                //make the textarea look like a notebook
+                className="w-full max-w-full bg-white h-[40vh] md:h-[60vh]"
                 style={{
-                    height: "60vh",
                     lineHeight: "32px",
                     paddingTop: "8px",
                 }}
             />
             <div className="flex flex-col gap-10">
-                <div className="flex items-center justify-between w-full">
-                    <div className="w-50">
-                        <>
-                            <input
-                                type="file"
-                                accept="image/*"
-                                id="photo-upload"
-                                className="hidden"
-                                onChange={handleUpload}
-                            />
-                            <label htmlFor="photo-upload">
-                                <Button variant="outline" asChild>
-                                    <span>
-                                        <Upload className="h-4 w-4 mr-2" />
-                                        Last opp
-                                    </span>
-                                </Button>
-                            </label>
-                        </>
-                    </div>
-                    <div className="flex gap-2">
-                        <div className="ml-auto flex gap-2">
-                            <LoggbokSheet
-                                reservations={reservations}
-                                onClose={onRefresh}
-                                onRefresh={onRefresh}
-                                trigger={
-                                    <Button variant="outline" className="w-30">
-                                        <Plus className="h-4 w-4 mr-1/2" />
-                                        Ny
-                                    </Button>
-                                }
-                                handleCreate={handleCreate}
-                                handleMarked={handleMarked}
-                            />
-                            <Button
-                                className="w-30 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg"
-                                onClick={() => handleSave(logText)}
-                            >
-                                Lagre
+                <div className="flex flex-col-reverse justify-between w-full flex-wrap gap-2 md:flex-row  md:items-center">
+                    <>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            id="photo-upload"
+                            className="hidden"
+                            onChange={handleUpload}
+                        />
+                        <label htmlFor="photo-upload">
+                            <Button variant="outline" className="h-9 w-30" asChild>
+                                <span>
+                                    <Upload className="h-4 w-4 mr-2" />
+                                    Last opp
+                                </span>
                             </Button>
-                        </div>
+                        </label>
+                    </>
+                    <div className="flex w-full justify-between md:w-auto md:justify-normal gap-2">
+                        <LoggbokSheet
+                            reservations={reservations}
+                            onClose={onRefresh}
+                            onRefresh={onRefresh}
+                            trigger={
+                                <Button variant="outline" className="h-9 w-30">
+                                    <Plus className="h-4 w-4 mr-1/2" />
+                                    Ny
+                                </Button>
+                            }
+                            handleCreate={handleCreate}
+                            handleMarked={handleMarked}
+                        />
+                        <Button
+                            className="h-9 w-30 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg"
+                            onClick={() => handleSave(logText)}
+                        >
+                            Lagre
+                        </Button>
                     </div>
                 </div>
 
@@ -134,7 +145,7 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                     <img
                         src={enlargedImage}
                         alt="enlarged"
-                        className="h-[80vh] w-auto rounded-md"
+                        className="md:h-[80vh] md:w-auto max-h-[90vh] max-w-[90vw] w-auto h-auto object-contain rounded-md"
                     />
                 </div>
             )}

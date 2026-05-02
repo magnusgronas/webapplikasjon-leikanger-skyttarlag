@@ -2,7 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button"
-import { Trash2, Menu } from "lucide-react"
+import { Trash2, Folder } from "lucide-react"
 import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import { cn } from "@/lib/utils/tw";
@@ -35,13 +35,13 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                 "flex flex-col gap-4 p-3 transition-all duration-300",
                 "md:relative md:h-[calc(100vh+2rem)]",
                 open
-                    ? "relative inset-0 z-50 w-full md:w-1/5"
-                    : "relative w-12 md:w-12",
+                    ? "relative min-w-full  md:min-w-0 md:w-1/5"
+                    : "hidden md:block md:w-12",
             )}>
             <div className={`flex ${open ? "items-center" : "justify-center"}`}>
                 {open && <p className="hidden md:block">Arkiv</p>}
                 <Button variant="ghost" size="icon" onClick={() => setOpen(!open)}>
-                    <Menu />
+                    <Folder />
                 </Button>
             </div>
 
