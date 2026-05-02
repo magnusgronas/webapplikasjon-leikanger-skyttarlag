@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { resolveCurrentMember } from "@/lib/dugnad/current-member";
-import { r2 } from "@/lib/cloudflare_r2/client";
-import { DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { deleteFromR2 } from "@/lib/loggbok/r2";
+import { getLoggbokImages, deleteImageRow } from "@/lib/loggbok/image";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -47,7 +47,6 @@ export async function PATCH(
         const body = await request.json().catch(() => ({}));
 
         if (body.log !== undefined) {
-            //Update log text
             const { error } = await supabase
                 .from("loggbok")
                 .update({ log: body.log })
@@ -56,7 +55,6 @@ export async function PATCH(
 
             if (error) throw error;
         } else {
-            //marks reservation as logged
             const { error } = await supabase
                 .from("reservation")
                 .update({ is_logged: true })
@@ -85,31 +83,20 @@ export async function DELETE(
     if (!resolved.ok) return resolved.response;
 
     try {
-        const { data: images, error: fetchError } = await supabase
-            .from("loggbok_image")
-            .select("image_url")
-            .eq("loggbok_id", resolved.id);
+        const images = await getLoggbokImages(resolved.id);
 
-        if (fetchError) throw fetchError;
-
-        //Delete each image from R2
-        if (images && images.length > 0) {
+        if (images.length > 0) {
             await Promise.all(
-                images.map(async (image) => {
-                    const path = image.image_url.replace(
-                        `${process.env.CLOUDFLARE_R2_PUBLIC_URL}/`,
-                        ""
-                    );
-
-                    await r2.send(
-                        new DeleteObjectCommand({
-                            Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
-                            Key: path,
-                        })
-                    );
-                })
+                images.map((image) =>
+                    deleteFromR2(
+                        process.env.CLOUDFLARE_R2_PUBLIC_URL!,
+                        image.image_url
+                    )
+                )
             );
         }
+
+        await deleteImageRow(resolved.id);
 
         const { error } = await supabase
             .from("loggbok")

@@ -1,9 +1,9 @@
-
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { resolveCurrentMember } from "@/lib/dugnad/current-member";
 import { r2 } from "@/lib/cloudflare_r2/client";
 import { createClient } from "@supabase/supabase-js";
+import { getLoggbokImages, deleteImageRow } from "@/lib/loggbok/image";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,7 +16,6 @@ const resolveRequest = async (request: Request, context: { params: Promise<{ id:
     const { id } = await context.params;
     return { ok: true as const, member, id };
 };
-
 
 export async function POST(
     request: Request,
@@ -69,14 +68,9 @@ export async function GET(
     if (!resolved.ok) return resolved.response;
 
     try {
-        const { data, error } = await supabase
-            .from("loggbok_image")
-            .select("*")
-            .eq("loggbok_id", resolved.id);
+        const images = await getLoggbokImages(resolved.id);
 
-        if (error) throw error;
-
-        return NextResponse.json({ images: data });
+        return NextResponse.json({ images });
     } catch (error) {
         console.error("GET error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
@@ -94,32 +88,22 @@ export async function DELETE(
     try {
         const { imageId } = await request.json();
 
-        //Get the image URL to delete it from the r2 also
         const { data: image, error: fetchError } = await supabase
             .from("loggbok_image")
             .select("image_url")
-            .eq("loggbok_id", resolved.id)
             .eq("id", imageId)
             .single();
 
         if (fetchError || !image) return NextResponse.json({ error: "Image not found" }, { status: 404 });
 
-        //Extract the path from the URL
         const path = image.image_url.replace(`${process.env.CLOUDFLARE_R2_PUBLIC_URL}/`, "");
 
-        //Delete from R2
         await r2.send(new DeleteObjectCommand({
             Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
             Key: path,
         }));
 
-        //Delete from supabase
-        const { error } = await supabase
-            .from("loggbok_image")
-            .delete()
-            .eq("id", imageId);
-
-        if (error) throw error;
+        await deleteImageRow(imageId);
 
         return NextResponse.json({ success: true });
     } catch (error) {
