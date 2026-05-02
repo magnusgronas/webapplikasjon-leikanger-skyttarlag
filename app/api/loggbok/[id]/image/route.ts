@@ -83,7 +83,6 @@ export async function GET(
 //Deletes an image form both the table and the r2
 export async function DELETE(
     request: Request,
-    context: { params: Promise<{ id: string }> }
 ) {
     const member = await resolveCurrentMember(request);
     if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
