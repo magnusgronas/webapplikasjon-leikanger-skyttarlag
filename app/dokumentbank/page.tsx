@@ -105,7 +105,7 @@ export default function Page() {
     };
 
     const deleteDoc = async (documentId: number) => {
-        if (!confirm("Slette dokumentet?")) return;
+        if (!confirm("Er du sikker på du vil slette dette dokumentet?")) return;
 
         const res = await fetch(`/api/admin/dokumenter/${documentId}`, { method: "DELETE" });
 
