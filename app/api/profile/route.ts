@@ -10,6 +10,7 @@ interface LocalMemberRecord {
     email: string;
     is_admin: boolean;
     klasse: string | null;
+    klasse_inne: string | null;
     member_type: string | null;
     dob: string | null;
     address: string | null;
@@ -143,7 +144,9 @@ const buildLocalProfileResponse = async (
 
     const memberResult = await supabase
         .from("member")
-        .select("id, name, is_admin, klasse, member_type, dob, address, shooting_club(name)")
+        .select(
+            "id, name, is_admin, klasse, klasse_inne, member_type, dob, address, shooting_club(name)",
+        )
         .eq("id", identity.member_id)
         .maybeSingle();
 
@@ -160,6 +163,7 @@ const buildLocalProfileResponse = async (
         email: identity.email ?? "",
         club: readClubName(member.shooting_club) ?? "Ukjent",
         klasse: member.klasse ?? "Ukjent",
+        klasseInne: member.klasse_inne ?? "Ukjent",
         memberType: member.member_type ?? "Ukjent",
         dob: formatIsoDateToNorwegian(member.dob),
         address: member.address ?? "-",

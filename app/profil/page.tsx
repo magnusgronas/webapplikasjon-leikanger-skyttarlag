@@ -1,52 +1,79 @@
 "use client";
 
 import { useProfileState } from "@/app/profil/useProfileState";
-import { MemberInfo } from "@/components/profil/MemberInfo";
+import { CARD_FIELDS, type MemberCard } from "@/app/profil/data";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default function Page() {
-    const { card, loading, error } = useProfileState();
+const formatValue = (key: keyof MemberCard, value: string | number | boolean): string => {
+    if (typeof value === "number") return String(value);
+    if (typeof value !== "string") return value ? "Ja" : "Nei";
+    if (key !== "memberType") return value;
+    if (!value) return value;
+    return value.charAt(0).toUpperCase() + value.slice(1);
+};
+
+export default function ProfileDetails() {
+    const { card } = useProfileState();
+
+    if (!card)
+        return (
+            <div className="flex flex-col gap-2">
+                <Skeleton className="rounded-lg p-4 shadow-sm h-69" />
+                <Skeleton className="rounded-lg w-46 h-10" />
+            </div>
+        );
 
     return (
-        <div className="-m-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
-            <div className="mx-auto w-full max-w-sm py-12 sm:py-20">
-                <div className="space-y-5">
-                    <div>
-                        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Profil</h1>
-                        <p className="mt-1 text-sm text-t-text-secondary">
-                            Medlemsinformasjon fra DFS
-                        </p>
-                    </div>
+        <div className="flex flex-col gap-2">
+            <div className="rounded-lg border border-t-glass-divider bg-t-glass-inner p-4 shadow-sm">
+                <div className="divide-y divide-t-glass-divider">
+                    {CARD_FIELDS.filter((f) => f.key !== "skytterId").map(({ key, label }) => (
+                        <div
+                            key={key}
+                            className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0"
+                        >
+                            <span className="text-[12px] text-t-text-secondary">{label}</span>
 
-                    <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
-                        {loading && (
-                            <p className="py-8 text-center text-sm text-t-text-muted">Laster...</p>
-                        )}
-
-                        {error === "not_authenticated" && (
-                            <div className="space-y-3 py-4 text-center">
-                                <p className="text-sm text-t-text-tertiary">
-                                    Du må logge inn for å se profilen din.
-                                </p>
-                                <Link
-                                    href="/logg-inn"
-                                    className="inline-block rounded-lg border border-t-primary-hover bg-t-primary px-5 py-2 text-sm font-semibold text-t-primary-fg transition-colors hover:bg-t-primary-hover"
-                                >
-                                    Logg inn
-                                </Link>
+                            <div className="text-sm font-medium text-t-text text-right">
+                                {key === "klasse" ? (
+                                    <div className="flex flex-col leading-tight gap-1">
+                                        <div>
+                                            <span className="text-[12px] font-normal text-t-text-secondary mr-2 rounded-md bg-t-glass-inner px-2.75">
+                                                ute
+                                            </span>
+                                            <span>{card.klasse || "—"}</span>
+                                        </div>
+                                        <div>
+                                            <span className="text-[12px] font-normal text-t-text-secondary mr-2 rounded-md bg-t-glass-inner px-2">
+                                                inne
+                                            </span>
+                                            <span>{card.klasseInne || "—"}</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    formatValue(
+                                        key,
+                                        card[key] === "" ||
+                                            card[key] === null ||
+                                            card[key] === undefined
+                                            ? "—"
+                                            : card[key],
+                                    )
+                                )}
                             </div>
-                        )}
-
-                        {error && error !== "not_authenticated" && (
-                            <p className="py-8 text-center text-sm text-t-error">
-                                Kunne ikke hente profil. Prøv igjen senere.
-                            </p>
-                        )}
-
-                        {card && <MemberInfo card={card} />}
-                    </section>
+                        </div>
+                    ))}
                 </div>
             </div>
+            <Button className="w-fit" asChild>
+                <Link href="https://mittdfs.no/personalia/">
+                    Rediger informasjon
+                    <ExternalLink className="inline-block h-4 w-4" />
+                </Link>
+            </Button>
         </div>
     );
 }

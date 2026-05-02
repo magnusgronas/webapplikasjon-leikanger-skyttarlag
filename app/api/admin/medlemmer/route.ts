@@ -18,7 +18,6 @@ type MemberListRow = {
 const readClubName = (club: ClubJoin): string =>
     Array.isArray(club) ? (club[0]?.name ?? "") : (club?.name ?? "");
 
-
 export async function GET(req: Request) {
     const guard = await requireDugnadAdmin(req);
     if (!guard.ok) return guard.response;

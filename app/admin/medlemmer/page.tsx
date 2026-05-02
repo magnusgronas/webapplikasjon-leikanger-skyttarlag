@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAuth} from "@/lib/auth/auth-context";
-import { useProfileState} from "@/app/profil/useProfileState";
+import { useAuth } from "@/lib/auth/auth-context";
+import { useProfileState } from "@/app/profil/useProfileState";
 import { useRouter } from "next/navigation";
 
 type MemberRow = {
@@ -23,7 +23,7 @@ const errorTextByCode: Record<string, string> = {
     network_error: "Nettverksfeil. Prøv igjen.",
 };
 
-export default function Page(){
+export default function Page() {
     const { loggedIn, loading: authLoading } = useAuth();
     const { card, loading: profileLoading } = useProfileState();
     const isAdmin = loggedIn && !profileLoading && Boolean(card?.isAdmin);
@@ -35,20 +35,23 @@ export default function Page(){
 
     const router = useRouter();
     const errorText = error ? (errorTextByCode[error] ?? `Ukjent feil: ${error}`) : "";
-    const canLoad = useMemo(() => !authLoading && !profileLoading && isAdmin, [authLoading, profileLoading, isAdmin]);
+    const canLoad = useMemo(
+        () => !authLoading && !profileLoading && isAdmin,
+        [authLoading, profileLoading, isAdmin],
+    );
 
     const filteredRows = useMemo(() => {
         const q = query.trim().toLowerCase();
         if (!q) return allRows;
-      
+
         return allRows.filter((r) => {
-          return (
-            r.id.toLowerCase().includes(q) ||
-            r.name.toLowerCase().includes(q) ||
-            r.clubName.toLowerCase().includes(q)
-          );
+            return (
+                r.id.toLowerCase().includes(q) ||
+                r.name.toLowerCase().includes(q) ||
+                r.clubName.toLowerCase().includes(q)
+            );
         });
-      }, [allRows, query]);
+    }, [allRows, query]);
 
     useEffect(() => {
         if (!canLoad) {
@@ -145,5 +148,4 @@ export default function Page(){
             </div>
         </div>
     );
-
 }
