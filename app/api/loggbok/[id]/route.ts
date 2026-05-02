@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { resolveCurrentMember } from "@/lib/dugnad/current-member";
+import { r2 } from "@/lib/cloudflare_r2/client";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -54,6 +56,22 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     if (!resolved.ok) return resolved.response;
 
     try {
+        const { data: images } = await supabase
+            .from("loggbok_images")
+            .select("image_url")
+            .eq("loggbok_id", resolved.id);
+
+        //Delete each image from R2
+        if (images && images.length > 0) {
+            await Promise.all(images.map(async (image) => {
+                const path = image.image_url.replace(`${process.env.CLOUDFLARE_R2_PUBLIC_URL}/`, "");
+                await r2.send(new DeleteObjectCommand({
+                    Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
+                    Key: path,
+                }));
+            }));
+        }
+
         const { error } = await supabase
             .from("loggbok")
             .delete()

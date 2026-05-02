@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Trash2, Menu } from "lucide-react"
 import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
+import { cn } from "@/lib/utils/tw";
 
 interface SidebarProps{
     loggbokArkiv: LoggbokEntry[];
@@ -29,9 +30,16 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
 
 
     return (
-        <div className={` h-screen flex flex-col gap-4 p-3 transition-all duration-300 ${open ? "w-1/5" : "w-12"}`}>
+        <div
+            className={cn(
+                "flex flex-col gap-4 p-3 transition-all duration-300",
+                "md:relative md:h-[calc(100vh+2rem)]",
+                open
+                    ? "relative inset-0 z-50 w-full md:w-1/5"
+                    : "relative w-12 md:w-12",
+            )}>
             <div className={`flex ${open ? "items-center" : "justify-center"}`}>
-                {open && <p>Arkiv</p>}
+                {open && <p className="hidden md:block">Arkiv</p>}
                 <Button variant="ghost" size="icon" onClick={() => setOpen(!open)}>
                     <Menu />
                 </Button>
@@ -57,11 +65,18 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                                         >
                                             {formatDate(fil.dato)}
                                         </Button>
-                                        <Button variant="ghost" size="icon" className="ml-auto "
-                                                onClick={ () => {
-                                                    const confirmed = window.confirm("Er du sikker på at du vil slette loggen?");
-                                                    if (!confirmed) return;
-                                                    onDelete(fil.id)}}>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="ml-auto "
+                                            onClick={() => {
+                                                const confirmed = window.confirm(
+                                                    "Er du sikker på at du vil slette loggen?",
+                                                );
+                                                if (!confirmed) return;
+                                                onDelete(fil.id);
+                                            }}
+                                        >
                                             <Trash2 />
                                         </Button>
                                     </div>

@@ -126,7 +126,10 @@ export default function Page() {
                 open={sidebarOpen}
                 setOpen={setSidebarOpen}
             />
-            <div className="h-full flex-1 p-4">
+            <div className={cn(
+                "h-full flex-1 p-4",
+                sidebarOpen ? "invisible md:visible" : "visible"
+            )}>
                 <Main
                     key={selectedLog?.id}
                     reservations={reservations}
@@ -139,9 +142,10 @@ export default function Page() {
                     handleUpload={handleUpload}
                     images={images}
                     handleDeleteImage={handleDeleteImage}
+
                 />
             </div>
 
         </main>
-    );
+);
 }

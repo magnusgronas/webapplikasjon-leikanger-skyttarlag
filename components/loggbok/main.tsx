@@ -19,6 +19,7 @@ interface MainProps {
     handleUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
     images: LoggbokImage[];
     handleDeleteImage: (imageId: number) => Promise<void>;
+
 }
 
 export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload, images, handleDeleteImage}: MainProps) {
@@ -32,6 +33,7 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
 
     return (
         <div className="h-full flex flex-col gap-4 p-3 relative">
+
             <div className="flex w-full h-10">
                 <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Loggbok</h1>
                 <h1 className="absolute left-1/2 -translate-x-1/2 text-xl font-semibold tracking-tight sm:text-2xl">
@@ -61,12 +63,12 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                                 onChange={handleUpload}
                             />
                             <label htmlFor="photo-upload">
-                                    <Button variant="outline" asChild>
-                                        <span>
-                                            <Upload className="h-4 w-4 mr-2" />
-                                            Last opp
-                                        </span>
-                                    </Button>
+                                <Button variant="outline" asChild>
+                                    <span>
+                                        <Upload className="h-4 w-4 mr-2" />
+                                        Last opp
+                                    </span>
+                                </Button>
                             </label>
                         </>
                     </div>
@@ -85,7 +87,10 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                                 handleCreate={handleCreate}
                                 handleMarked={handleMarked}
                             />
-                            <Button className="w-30 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg" onClick={() => handleSave(logText)}>
+                            <Button
+                                className="w-30 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg"
+                                onClick={() => handleSave(logText)}
+                            >
                                 Lagre
                             </Button>
                         </div>
@@ -94,7 +99,10 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
 
                 <div className="flex gap-5 w-full overflow-x-auto">
                     {images.map((image) => (
-                        <div key={image.id} className={cn("relative group flex-shrink-0 cursor-pointer")}>
+                        <div
+                            key={image.id}
+                            className={cn("relative group flex-shrink-0 cursor-pointer")}
+                        >
                             <img
                                 src={image.image_url}
                                 alt="loggbok bilde"
@@ -103,9 +111,12 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                             />
                             <Button
                                 onClick={() => {
-                                    const confirmed = window.confirm("Er du sikker på at du vil slette bildet?");
+                                    const confirmed = window.confirm(
+                                        "Er du sikker på at du vil slette bildet?",
+                                    );
                                     if (!confirmed) return;
-                                    handleDeleteImage(image.id)}}
+                                    handleDeleteImage(image.id);
+                                }}
                                 className="absolute top-1 left-1 text-white border-t-primary-hover bg-t-primary rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                                 <Trash2 className="h-2 w-2" />
