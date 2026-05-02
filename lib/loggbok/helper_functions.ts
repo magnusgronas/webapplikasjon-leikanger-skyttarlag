@@ -1,4 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { resolveCurrentMember } from "@/lib/dugnad/current-member";
+import { NextResponse } from "next/server";
 
 export interface LoggbokEntry {
     id: number;
@@ -105,3 +107,4 @@ export const updateLog = async (id: number, log: string) => {
 
     if (error) throw error;
 }
+

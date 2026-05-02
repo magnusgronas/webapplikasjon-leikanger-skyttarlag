@@ -17,6 +17,7 @@ const resolveRequest = async (request: Request, context: { params: Promise<{ id:
     return { ok: true as const, member, id };
 };
 
+
 export async function POST(
     request: Request,
     context: { params: Promise<{ id: string }> }
@@ -97,6 +98,7 @@ export async function DELETE(
         const { data: image, error: fetchError } = await supabase
             .from("loggbok_image")
             .select("image_url")
+            .eq("loggbok_id", resolved.id)
             .eq("id", imageId)
             .single();
 
