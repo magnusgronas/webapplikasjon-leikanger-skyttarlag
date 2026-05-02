@@ -5,6 +5,7 @@ import Sidebar from "@/components/loggbok/sidebar";
 import Main from "@/components/loggbok/main"
 import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
+import { compressImage } from "@/lib/loggbok/image_compression_helper";
 
 export default function Page() {
     const [logs, setLogs] = useState<LoggbokEntry[]>([]);
@@ -81,8 +82,11 @@ export default function Page() {
         if (!selectedLog || !e.target.files?.[0]) return;
         const file = e.target.files[0];
 
+        //Uses the loggbok image compression helper
+        const compressed_file = await compressImage(file);
+
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", compressed_file);
 
         await fetch(`/api/loggbok/${selectedLog.id}/image`, {
             method: "POST",

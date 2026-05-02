@@ -44,16 +44,28 @@ export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCr
                 <div className="flex flex-col gap-2 overflow-y-auto max-h-full">
                     {/*Lists all non-logged reservations*/}
                     {reservations.map(r => (
-                        <div key={r.id} className="flex w=full">
-                            <Button variant="ghost" className="w=2/3"  onClick={() => handleCreate(r)}>
+                        <div key={r.id} className="flex w-full items-center border-b py-2 pr-5">
+                            <span className="flex flex-1 justify-center items-center text-sm font-medium">
                                 {formatDate(r.reservation_date)} - Lane {r.lane_id}
-                            </Button>
-                            <Button variant="ghost" className="w=2/3"  onClick={() => {handleCreate(r); setOpen(false)}}>
+                            </span>
+                            <div className="flex gap-3">
+                                <Button className="h-8 w-12 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg" onClick={() => {
+                                    handleCreate(r);
+                                    setOpen(false)
+                                }}>
                                     <Check />
-                            </Button>
-                            <Button variant="ghost" className="w=2/3"  onClick={() => { handleMarked(r); onRefresh()}}>
-                                <X />
-                            </Button>
+                                </Button>
+                                <Button variant="ghost" className="h-8 w-12 text-white rounded-lg border  bg-t-glass-field text-sm font-medium text-t-text-tertiary"
+                                        onClick={() => {
+                                            const confirmed = window.confirm("Er du sikker på at du vil slette?");
+                                            if (!confirmed) return;
+                                            handleMarked(r);
+                                            onRefresh()
+                                }}>
+                                    <X />
+                                </Button>
+                            </div>
+
                         </div>
                     ))}
                 </div>

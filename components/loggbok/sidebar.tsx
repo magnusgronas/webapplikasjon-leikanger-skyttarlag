@@ -52,12 +52,16 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                                     <div key={fil.id} className="border-b flex">
                                         <Button
                                             variant="ghost"
-                                            className={`w-2/3 mr-auto ${selectedLog?.id === fil.id ? "bg-gray-200" : ""}`}
+                                            className={`w-2/3 mr-auto ${selectedLog?.id === fil.id ? "bg-gray-200 dark:bg-gray-700" : ""}`}
                                             onClick={() => setSelectedLog(fil)}
                                         >
                                             {formatDate(fil.dato)}
                                         </Button>
-                                        <Button variant="ghost" size="icon" className="ml-auto" onClick={() => onDelete(fil.id)}>
+                                        <Button variant="ghost" size="icon" className="ml-auto "
+                                                onClick={ () => {
+                                                    const confirmed = window.confirm("Er du sikker på at du vil slette loggen?");
+                                                    if (!confirmed) return;
+                                                    onDelete(fil.id)}}>
                                             <Trash2 />
                                         </Button>
                                     </div>

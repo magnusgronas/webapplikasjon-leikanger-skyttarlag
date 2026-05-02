@@ -85,7 +85,7 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                                 handleCreate={handleCreate}
                                 handleMarked={handleMarked}
                             />
-                            <Button className="w-30 bg-green-500 hover:bg-green-600 text-white" onClick={() => handleSave(logText)}>
+                            <Button className="w-30 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg" onClick={() => handleSave(logText)}>
                                 Lagre
                             </Button>
                         </div>
@@ -102,8 +102,11 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                                 onClick={() => setEnlargedImage(image.image_url)}
                             />
                             <Button
-                                onClick={() => handleDeleteImage(image.id)}
-                                className="absolute top-1 left-1 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => {
+                                    const confirmed = window.confirm("Er du sikker på at du vil slette bildet?");
+                                    if (!confirmed) return;
+                                    handleDeleteImage(image.id)}}
+                                className="absolute top-1 left-1 text-white border-t-primary-hover bg-t-primary rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                                 <Trash2 className="h-2 w-2" />
                             </Button>
