@@ -8,7 +8,7 @@ import {
     Target,
     LucideIcon,
     FileTextIcon,
-    LucideIcon, Book,
+    Book,
 } from "lucide-react";
 
 export type NavLink = {
