@@ -10,24 +10,30 @@ const supabase = createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
 );
 
+const resolveRequest = async (request: Request, context: { params: Promise<{ id: string }> }) => {
+    const member = await resolveCurrentMember(request);
+    if (!member.ok) return { ok: false as const, response: NextResponse.json({ error: member.error }, { status: member.status }) };
+    const { id } = await context.params;
+    return { ok: true as const, member, id };
+};
+
 export async function POST(
     request: Request,
     context: { params: Promise<{ id: string }> }
 ) {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+    const resolved = await resolveRequest(request, context);
+    if (!resolved.ok) return resolved.response;
 
     try {
-        const { id } = await context.params;
         const formData = await request.formData();
         const file = formData.get("file") as File;
 
-        if (!file) return NextResponse.json({ error: "No file provided" }, { status: 400 });
+        if (!file) {
+            return NextResponse.json({ error: "No file provided" }, { status: 400 });
+        }
 
-        //Create a unique path for the file
-        const path = `loggbok/${member.context.memberId}/${id}/${Date.now()}-${file.name}`;
+        const path = `loggbok/${resolved.member.context.memberId}/${resolved.id}/${Date.now()}-${file.name}`;
 
-        //Upload to R2
         await r2.send(new PutObjectCommand({
             Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
             Key: path,
@@ -35,14 +41,12 @@ export async function POST(
             ContentType: file.type,
         }));
 
-        //Build the public URL
         const imageUrl = `${process.env.CLOUDFLARE_R2_PUBLIC_URL}/${path}`;
 
-        //Save URL to loggbok_images table
         const { error } = await supabase
             .from("loggbok_image")
             .insert({
-                loggbok_id: id,
+                loggbok_id: resolved.id,
                 image_url: imageUrl,
             });
 
@@ -50,7 +54,7 @@ export async function POST(
 
         return NextResponse.json({ success: true, url: imageUrl });
     } catch (error) {
-        console.error("POST /api/loggbok/[id]/image error:", error);
+        console.error("POST error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -60,22 +64,20 @@ export async function GET(
     request: Request,
     context: { params: Promise<{ id: string }> }
 ) {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+    const resolved = await resolveRequest(request, context);
+    if (!resolved.ok) return resolved.response;
 
     try {
-        const { id } = await context.params;
-
         const { data, error } = await supabase
             .from("loggbok_image")
             .select("*")
-            .eq("loggbok_id", id);
+            .eq("loggbok_id", resolved.id);
 
         if (error) throw error;
 
         return NextResponse.json({ images: data });
     } catch (error) {
-        console.error("GET /api/loggbok/[id]/image error:", error);
+        console.error("GET error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -83,9 +85,10 @@ export async function GET(
 //Deletes an image form both the table and the r2
 export async function DELETE(
     request: Request,
+    context: { params: Promise<{ id: string }> }
 ) {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+    const resolved = await resolveRequest(request, context);
+    if (!resolved.ok) return resolved.response;
 
     try {
         const { imageId } = await request.json();
