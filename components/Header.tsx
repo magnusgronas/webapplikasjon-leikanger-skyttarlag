@@ -12,8 +12,10 @@ export const Header = () => {
     const { loggedIn, loading } = useAuth();
     const pathname = usePathname();
 
-    const allLinks = navLinks.flatMap((link) => link.children ? [link, ...link.children] : [link]);
-    
+    const allLinks = navLinks.flatMap((link) =>
+        link.children ? [link, ...link.children] : [link],
+    );
+
     const activePage = allLinks.find((link) => pathname === link.href && link.href !== "/");
 
     return (

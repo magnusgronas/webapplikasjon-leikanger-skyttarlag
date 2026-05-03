@@ -11,7 +11,7 @@ import Image from "next/image";
 
 interface MainProps {
     reservations: Reservation[];
-    onRefresh:() => void;
+    onRefresh: () => void;
     handleCreate: (reservation: Reservation) => Promise<void>;
     handleMarked: (reservation: Reservation) => Promise<void>;
     handleSave: (log: string) => Promise<void>;
@@ -32,7 +32,6 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
     const formatDate = (date: string) => {
         return new Date(date).toLocaleDateString("nb-NO");
     };
-
 
     return (
         <div className="h-full flex flex-col gap-4 p-3 relative">

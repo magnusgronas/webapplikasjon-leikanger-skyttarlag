@@ -10,22 +10,37 @@ interface UseTaskEditorStateArgs {
     deleteTask: (taskId: string) => Promise<boolean>;
 }
 
-const INITIAL_WORKLOAD = "2";
+const INITIAL_ESTIMATED_HOURS = "2";
+const INITIAL_DIFFICULTY = "2";
 const INITIAL_MAX_PARTICIPANTS = "1";
+
+const toDifficulty = (value: string): 1 | 2 | 3 => {
+    const n = Number(value);
+    return n === 1 || n === 2 || n === 3 ? n : 2;
+};
 
 const toTaskInput = (values: {
     title: string;
     description: string;
     deadline: string;
-    workload: string;
+    estimatedHours: string;
+    difficulty: string;
     maxParticipants: string;
-}): TaskMutationInput => ({
-    title: values.title,
-    description: values.description,
-    deadline: values.deadline,
-    workload: Number(values.workload),
-    maxParticipants: Number(values.maxParticipants),
-});
+}): TaskMutationInput => {
+    const estimatedHours = Math.floor(Number(values.estimatedHours));
+    const difficulty = toDifficulty(values.difficulty);
+    const workload = estimatedHours * difficulty;
+
+    return {
+        title: values.title,
+        description: values.description,
+        deadline: values.deadline,
+        estimatedHours,
+        difficulty,
+        workload,
+        maxParticipants: Number(values.maxParticipants),
+    };
+};
 
 export const useTaskEditorState = ({
     createTask,
@@ -36,21 +51,24 @@ export const useTaskEditorState = ({
     const [newTitle, setNewTitle] = useState("");
     const [newDescription, setNewDescription] = useState("");
     const [newDeadline, setNewDeadline] = useState("");
-    const [newWorkload, setNewWorkload] = useState(INITIAL_WORKLOAD);
+    const [newEstimatedHours, setNewEstimatedHours] = useState(INITIAL_ESTIMATED_HOURS);
+    const [newDifficulty, setNewDifficulty] = useState<string>(INITIAL_DIFFICULTY);
     const [newMaxParticipants, setNewMaxParticipants] = useState(INITIAL_MAX_PARTICIPANTS);
 
     const [editingTask, setEditingTask] = useState<Task | null>(null);
     const [editTitle, setEditTitle] = useState("");
     const [editDescription, setEditDescription] = useState("");
     const [editDeadline, setEditDeadline] = useState("");
-    const [editWorkload, setEditWorkload] = useState(INITIAL_WORKLOAD);
+    const [editEstimatedHours, setEditEstimatedHours] = useState(INITIAL_ESTIMATED_HOURS);
+    const [editDifficulty, setEditDifficulty] = useState<string>(INITIAL_DIFFICULTY);
     const [editMaxParticipants, setEditMaxParticipants] = useState(INITIAL_MAX_PARTICIPANTS);
 
     const resetCreateTaskForm = () => {
         setNewTitle("");
         setNewDescription("");
         setNewDeadline("");
-        setNewWorkload(INITIAL_WORKLOAD);
+        setNewEstimatedHours(INITIAL_ESTIMATED_HOURS);
+        setNewDifficulty(INITIAL_DIFFICULTY);
         setNewMaxParticipants(INITIAL_MAX_PARTICIPANTS);
     };
 
@@ -59,7 +77,8 @@ export const useTaskEditorState = ({
         setEditTitle("");
         setEditDescription("");
         setEditDeadline("");
-        setEditWorkload(INITIAL_WORKLOAD);
+        setEditEstimatedHours(INITIAL_ESTIMATED_HOURS);
+        setEditDifficulty(INITIAL_DIFFICULTY);
         setEditMaxParticipants(INITIAL_MAX_PARTICIPANTS);
     };
 
@@ -71,7 +90,8 @@ export const useTaskEditorState = ({
                 title: newTitle,
                 description: newDescription,
                 deadline: newDeadline,
-                workload: newWorkload,
+                estimatedHours: newEstimatedHours,
+                difficulty: newDifficulty,
                 maxParticipants: newMaxParticipants,
             }),
         );
@@ -88,7 +108,8 @@ export const useTaskEditorState = ({
         setEditTitle(task.name);
         setEditDescription(task.description);
         setEditDeadline(task.deadline);
-        setEditWorkload(String(task.workload));
+        setEditEstimatedHours(String(task.estimatedHours));
+        setEditDifficulty(String(task.difficulty));
         setEditMaxParticipants(String(task.maxParticipants));
     };
 
@@ -102,7 +123,8 @@ export const useTaskEditorState = ({
                 title: editTitle,
                 description: editDescription,
                 deadline: editDeadline,
-                workload: editWorkload,
+                estimatedHours: editEstimatedHours,
+                difficulty: editDifficulty,
                 maxParticipants: editMaxParticipants,
             }),
         );
@@ -130,8 +152,10 @@ export const useTaskEditorState = ({
         setNewDescription,
         newDeadline,
         setNewDeadline,
-        newWorkload,
-        setNewWorkload,
+        newEstimatedHours,
+        setNewEstimatedHours,
+        newDifficulty,
+        setNewDifficulty,
         newMaxParticipants,
         setNewMaxParticipants,
         resetCreateTaskForm,
@@ -143,8 +167,10 @@ export const useTaskEditorState = ({
         setEditDescription,
         editDeadline,
         setEditDeadline,
-        editWorkload,
-        setEditWorkload,
+        editEstimatedHours,
+        setEditEstimatedHours,
+        editDifficulty,
+        setEditDifficulty,
         editMaxParticipants,
         setEditMaxParticipants,
         startEditTask,

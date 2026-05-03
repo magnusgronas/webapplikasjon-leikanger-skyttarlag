@@ -1,3 +1,5 @@
+import { saveStoredDfsSession } from "@/lib/dfs/stored-session";
+
 const DFS_BASE = "https://mittdfs.no";
 
 const DFS_COOKIE_NAMES = [
@@ -10,32 +12,63 @@ const DFS_COOKIE_NAMES = [
 
 const DFS_COOKIE_SET = new Set<string>(DFS_COOKIE_NAMES);
 
+/**
+ * Refresh target for rolling the stored DFS session forward on authenticated calls.
+ *
+ * When passed to `dfs()`, the client extracts `Set-Cookie` headers from the response
+ * and saves any fresh DFS cookies back to `member_dfs_session`. This keeps
+ * `expires_at` sliding forward for as long as the user is active.
+ */
+export interface DfsRefreshTarget {
+    authUserId: string;
+    deviceId: string;
+}
+
 interface FetchOpts {
     method?: "GET" | "POST";
     body?: Record<string, unknown>;
     cookies?: string;
+    refreshFor?: DfsRefreshTarget;
 }
 
 /**
  * Sends a request to the DFS site with optional body and forwarded cookies.
  *
  * @param path DFS path relative to `https://mittdfs.no`.
- * @param opts Request options for method, JSON body, and cookies.
+ * @param opts Request options for method, JSON body, cookies, and optional refresh target.
  * @returns Raw DFS response.
  */
 export const dfs = async (path: string, opts: FetchOpts = {}): Promise<Response> => {
-    const { method = "GET", body, cookies } = opts;
+    const { method = "GET", body, cookies, refreshFor } = opts;
 
     const headers: Record<string, string> = {};
     if (body) headers["Content-Type"] = "application/json; charset=utf-8";
     if (cookies) headers["Cookie"] = cookies;
 
-    return fetch(`${DFS_BASE}${path}`, {
+    const response = await fetch(`${DFS_BASE}${path}`, {
         method,
         headers,
         body: body ? JSON.stringify(body) : undefined,
         redirect: "manual",
     });
+
+    if (refreshFor && response.ok) {
+        const setCookies = extractSetCookies(response);
+        if (setCookies.length > 0) {
+            void saveStoredDfsSession(refreshFor.authUserId, refreshFor.deviceId, setCookies).catch(
+                (error) => {
+                    console.error("dfs_sliding_refresh_failed", {
+                        path,
+                        authUserId: refreshFor.authUserId,
+                        deviceId: refreshFor.deviceId,
+                        error,
+                    });
+                },
+            );
+        }
+    }
+
+    return response;
 };
 
 /**

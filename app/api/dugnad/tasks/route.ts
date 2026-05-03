@@ -3,12 +3,15 @@ import type { TaskRow, VolunteerTasksPayload } from "@/app/dugnad/data";
 import { buildDugnadJson, requireDugnadAdmin, requireDugnadMember } from "@/lib/dugnad/route-auth";
 import { parseTaskMutationInput } from "@/lib/dugnad/task-mutation";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { buildVolunteerTaskPayload } from "@/lib/dugnad/volunteer-task-payload";
 
 interface TaskRecord {
     id: number;
     title: string;
     description: string;
     deadline: string;
+    estimated_hours: number;
+    difficulty: number;
     workload: number;
     is_completed: boolean;
     max_participants: number;
@@ -78,7 +81,7 @@ export async function GET(req: Request) {
     const tasksResult = await routeClient.supabase
         .from("volunteer_task")
         .select(
-            "id, title, description, deadline, workload, is_completed, max_participants, volunteer_list!inner(shooting_club_id)",
+            "id, title, description, deadline, estimated_hours, difficulty, workload, is_completed, max_participants, volunteer_list!inner(shooting_club_id)",
         )
         .eq("volunteer_list.shooting_club_id", clubId)
         .order("deadline", { ascending: true });
@@ -164,6 +167,8 @@ export async function GET(req: Request) {
                 name: task.title,
                 description: task.description,
                 deadline: task.deadline,
+                estimatedHours: task.estimated_hours,
+                difficulty: task.difficulty as 1 | 2 | 3,
                 workload: task.workload,
                 isCompleted: task.is_completed,
                 maxParticipants: task.max_participants,
@@ -232,11 +237,7 @@ export async function POST(req: Request) {
         .from("volunteer_task")
         .insert({
             volunteer_list_id: volunteerList.volunteerListId,
-            title: parsed.value.title,
-            description: parsed.value.description,
-            deadline: parsed.value.deadline,
-            workload: parsed.value.workload,
-            max_participants: parsed.value.maxParticipants,
+            ...buildVolunteerTaskPayload(parsed.value),
             is_completed: false,
         })
         .select("id")

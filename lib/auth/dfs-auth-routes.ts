@@ -7,8 +7,10 @@ import {
 import { ensureDeviceId, getDeviceId, setDeviceCookie, setSessionCookie } from "@/lib/auth/session";
 import { signInRouteAuth, syncLocalAuthFromDfsLogin } from "@/lib/auth/supabase-auth";
 import { dfs, extractSetCookies, forwardCookies } from "@/lib/dfs/client";
+import { buildDfsCookieHeader, extractDfsCookies } from "@/lib/dfs/cookies";
 import {
     applyStoredDfsCookies,
+    deleteStoredDfsSession,
     getStoredDfsSession,
     getStoredTrustedDfsSession,
     saveStoredDfsSession,
@@ -212,6 +214,96 @@ const fallbackToLocal = async (
 };
 
 /**
+ * Refreshes a stale DFS session by replaying a login with the stored cookies.
+ *
+ * DFS treats a valid `.EPiServerLogin` cookie as the trusted-device marker, so
+ * forwarding the stored session together with the password lets DFS skip OTP
+ * and issue fresh cookies. Returns `null` when DFS no longer accepts the
+ * stored session, so the caller can fall back to the normal login flow.
+ *
+ * @param authUserId Auth user id for the stored session.
+ * @param deviceId Stable browser device id.
+ * @param email Login email.
+ * @param password Login password.
+ * @param staleDfsCookies Stored DFS cookies whose `expires_at` has lapsed.
+ * @returns Fresh DFS cookies and the raw `Set-Cookie` headers, or `null`.
+ */
+const refreshTrustedDfsSession = async (
+    authUserId: string,
+    deviceId: string,
+    email: string,
+    password: string,
+    staleDfsCookies: Record<string, string>,
+): Promise<{ cookies: Record<string, string>; setCookies: string[] } | null> => {
+    const cookieHeader = buildDfsCookieHeader(staleDfsCookies);
+    if (!cookieHeader) {
+        console.error("dfs_trusted_refresh_failed", {
+            authUserId,
+            reason: "empty_cookie_header",
+        });
+        return null;
+    }
+
+    try {
+        const dfsResponse = await dfs("/Auth/Login", {
+            method: "POST",
+            body: { username: email, password },
+            cookies: cookieHeader,
+        });
+
+        const payload = await readStatusPayload(dfsResponse);
+        if (!payload || payload.status !== "SUCCESSFULLY_LOGGED_IN") {
+            if (payload?.status === "TWO_FACTOR_REQUIRED") {
+                await deleteStoredDfsSession(authUserId, deviceId);
+                console.warn("dfs_trusted_refresh_failed", {
+                    authUserId,
+                    reason: "dfs_rejected",
+                    status: payload.status,
+                    httpStatus: dfsResponse.status,
+                });
+                return null;
+            }
+
+            console.error("dfs_trusted_refresh_failed", {
+                authUserId,
+                reason: "dfs_rejected",
+                status: payload?.status ?? "unknown",
+                httpStatus: dfsResponse.status,
+            });
+            return null;
+        }
+
+        const setCookies = extractSetCookies(dfsResponse);
+        const freshCookies = extractDfsCookies(setCookies);
+        if (!freshCookies[".EPiServerLogin"]) {
+            console.error("dfs_trusted_refresh_failed", {
+                authUserId,
+                reason: "missing_login_cookie",
+            });
+            return null;
+        }
+
+        const saved = await saveStoredDfsSession(authUserId, deviceId, setCookies);
+        if (!saved) {
+            console.error("dfs_trusted_refresh_failed", {
+                authUserId,
+                reason: "save_failed",
+            });
+            return null;
+        }
+
+        return { cookies: freshCookies, setCookies };
+    } catch (error) {
+        console.error("dfs_trusted_refresh_failed", {
+            authUserId,
+            reason: "exception",
+            error,
+        });
+        return null;
+    }
+};
+
+/**
  * Signs in with a stored trusted-device DFS session when available.
  *
  * @param req Incoming request.
@@ -239,29 +331,43 @@ const tryTrustedDeviceLogin = async (
         return null;
     }
 
-    const activeDfsCookies = await getStoredDfsSession(trustedDfsSession.userId, deviceId);
-    if (!activeDfsCookies) return null;
+    let activeDfsCookies = await getStoredDfsSession(trustedDfsSession.userId, deviceId);
+    let refreshedSetCookies: string[] | null = null;
+
+    if (!activeDfsCookies) {
+        const refreshed = await refreshTrustedDfsSession(
+            trustedDfsSession.userId,
+            deviceId,
+            email,
+            password,
+            trustedDfsCookies,
+        );
+        if (!refreshed) return null;
+        activeDfsCookies = refreshed.cookies;
+        refreshedSetCookies = refreshed.setCookies;
+    }
 
     await upsertAuthIdentity(trustedDfsSession.userId, email);
-
-    if (activeDfsCookies) {
-        await syncMemberFromStoredDfsCookies({
-            authUserId: trustedDfsSession.userId,
-            email,
-            cookies: activeDfsCookies,
-        });
-    }
+    await syncMemberFromStoredDfsCookies({
+        authUserId: trustedDfsSession.userId,
+        email,
+        cookies: activeDfsCookies,
+    });
 
     const response = NextResponse.json({
         status: "SUCCESSFULLY_LOGGED_IN",
         authSource: "trusted_device",
-        dfsSessionActive: Boolean(activeDfsCookies),
+        dfsSessionActive: true,
     });
 
     setSessionCookie(response, trustedDfsSession.userId);
     trustedDfsSession.applyCookies(response);
 
-    if (activeDfsCookies) {
+    if (refreshedSetCookies) {
+        for (const cookie of refreshedSetCookies) {
+            response.headers.append("Set-Cookie", cookie);
+        }
+    } else {
         applyStoredDfsCookies(response, activeDfsCookies);
     }
 

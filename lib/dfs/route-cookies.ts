@@ -1,8 +1,10 @@
 import { getDeviceId, getSessionUserId } from "@/lib/auth/session";
+import type { DfsRefreshTarget } from "@/lib/dfs/client";
 import { getStoredDfsCookieHeader } from "@/lib/dfs/stored-session";
 
 interface CookieResult {
     cookies: string;
+    refreshFor: DfsRefreshTarget;
 }
 
 interface CookieError {
@@ -14,7 +16,7 @@ interface CookieError {
  * Resolves the current user's DFS cookie header for API routes.
  *
  * @param req Incoming request.
- * @returns DFS cookie header or an error with HTTP status.
+ * @returns DFS cookie header plus a refresh target, or an error with HTTP status.
  */
 export const getDfsCookiesForRoute = async (req: Request): Promise<CookieResult | CookieError> => {
     const userId = getSessionUserId(req);
@@ -32,7 +34,7 @@ export const getDfsCookiesForRoute = async (req: Request): Promise<CookieResult 
         return { error: "dfs_session_expired", status: 403 };
     }
 
-    return { cookies };
+    return { cookies, refreshFor: { authUserId: userId, deviceId } };
 };
 
 /** Type guard for a successful cookie resolution. */

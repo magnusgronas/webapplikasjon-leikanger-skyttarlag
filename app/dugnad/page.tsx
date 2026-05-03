@@ -45,8 +45,10 @@ export default function Page() {
         setNewDescription,
         newDeadline,
         setNewDeadline,
-        newWorkload,
-        setNewWorkload,
+        newEstimatedHours,
+        setNewEstimatedHours,
+        newDifficulty,
+        setNewDifficulty,
         newMaxParticipants,
         setNewMaxParticipants,
         resetCreateTaskForm,
@@ -58,8 +60,10 @@ export default function Page() {
         setEditDescription,
         editDeadline,
         setEditDeadline,
-        editWorkload,
-        setEditWorkload,
+        editEstimatedHours,
+        setEditEstimatedHours,
+        editDifficulty,
+        setEditDifficulty,
         editMaxParticipants,
         setEditMaxParticipants,
         startEditTask,
@@ -240,7 +244,8 @@ export default function Page() {
                             titleValue={newTitle}
                             descriptionValue={newDescription}
                             deadlineValue={newDeadline}
-                            workloadValue={newWorkload}
+                            estimatedHoursValue={newEstimatedHours}
+                            difficultyValue={newDifficulty}
                             maxParticipantsValue={newMaxParticipants}
                             submitting={creatingTask}
                             submitLabel="Opprett oppgave"
@@ -248,7 +253,8 @@ export default function Page() {
                             onTitleChange={setNewTitle}
                             onDescriptionChange={setNewDescription}
                             onDeadlineChange={setNewDeadline}
-                            onWorkloadChange={setNewWorkload}
+                            onEstimatedHoursChange={setNewEstimatedHours}
+                            onDifficultyChange={setNewDifficulty}
                             onMaxParticipantsChange={setNewMaxParticipants}
                             onSubmit={submitCreateTask}
                             onCancel={() => {
@@ -264,7 +270,8 @@ export default function Page() {
                             titleValue={editTitle}
                             descriptionValue={editDescription}
                             deadlineValue={editDeadline}
-                            workloadValue={editWorkload}
+                            estimatedHoursValue={editEstimatedHours}
+                            difficultyValue={editDifficulty}
                             maxParticipantsValue={editMaxParticipants}
                             submitting={adminActionTaskId === editingTask.id}
                             submitLabel="Lagre endringer"
@@ -272,7 +279,8 @@ export default function Page() {
                             onTitleChange={setEditTitle}
                             onDescriptionChange={setEditDescription}
                             onDeadlineChange={setEditDeadline}
-                            onWorkloadChange={setEditWorkload}
+                            onEstimatedHoursChange={setEditEstimatedHours}
+                            onDifficultyChange={setEditDifficulty}
                             onMaxParticipantsChange={setEditMaxParticipants}
                             onSubmit={submitEditTask}
                             onCancel={cancelEditTask}

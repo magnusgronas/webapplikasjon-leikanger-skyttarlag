@@ -1,4 +1,4 @@
-import { dfs } from "@/lib/dfs/client";
+import { dfs, type DfsRefreshTarget } from "@/lib/dfs/client";
 
 export interface ActorData {
     ActorId: number;
@@ -22,17 +22,20 @@ const isActorData = (val: unknown): val is ActorData => {
  *
  * @param skytterId The member's SkytterId (numeric string).
  * @param cookies DFS cookie header.
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  * @returns Actor data, or `null` if the request or parse fails.
  */
 export const fetchActorData = async (
     skytterId: string,
     cookies: string,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<ActorData | null> => {
     try {
         const res = await dfs("/AjaxServices/SearchActorService.asmx/GetActorData", {
             method: "POST",
             body: { actorId: Number(skytterId) },
             cookies,
+            refreshFor,
         });
 
         if (!res.ok) return null;

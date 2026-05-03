@@ -1,11 +1,19 @@
 import type { MemberCard } from "@/app/profil/data";
 
-type ProfileCardFieldKey = "skytterId" | "club" | "klasse" | "memberType" | "dob" | "address";
+type ProfileCardFieldKey =
+    | "skytterId"
+    | "club"
+    | "klasse"
+    | "klasseInne"
+    | "memberType"
+    | "dob"
+    | "address";
 
 const FIELD_PATTERNS: Array<[ProfileCardFieldKey, RegExp]> = [
     ["skytterId", /<strong>\s*Skytter-ID:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
     ["club", /<strong>\s*Skytterlag:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
     ["klasse", /<strong>\s*Klasse:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
+    ["klasseInne", /<strong>\s*Klasse inne:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
     ["memberType", /<strong>\s*Medlemsskap:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
     ["dob", /<strong>\s*Fødselsdato:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
     ["address", /<strong>\s*Adresse:\s*<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^<]+)/i],
