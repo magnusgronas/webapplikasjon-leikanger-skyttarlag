@@ -11,20 +11,25 @@ import {
     SheetDescription,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { Check } from "lucide-react"
-import { X } from "lucide-react"
+import { Check } from "lucide-react";
+import { X } from "lucide-react";
 
 interface LoggbokSheetProps {
     reservations: Reservation[];
     onClose: () => void;
-    onRefresh:() => void;
+    onRefresh: () => void;
     trigger: ReactNode;
     handleCreate: (reservation: Reservation) => Promise<void>;
     handleMarked: (reservation: Reservation) => Promise<void>;
 }
 
-export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCreate, handleMarked}: LoggbokSheetProps) {
-
+export default function LoggbokSheet({
+    reservations,
+    trigger,
+    onRefresh,
+    handleCreate,
+    handleMarked,
+}: LoggbokSheetProps) {
     const [open, setOpen] = useState(false);
 
     const formatDate = (date: string) => {
@@ -33,9 +38,7 @@ export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCr
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-                {trigger}
-            </SheetTrigger>
+            <SheetTrigger asChild>{trigger}</SheetTrigger>
             <SheetContent>
                 <SheetHeader>
                     <SheetTitle>Ny logg</SheetTitle>
@@ -71,5 +74,5 @@ export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCr
                 </div>
             </SheetContent>
         </Sheet>
-    )
+    );
 }

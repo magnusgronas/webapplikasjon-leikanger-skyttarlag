@@ -16,6 +16,7 @@ interface AdminWorkloadResponse {
 }
 interface UseAdminWorkloadStateArgs {
     enabled: boolean;
+    from?: string;
 }
 
 /**
@@ -24,7 +25,7 @@ interface UseAdminWorkloadStateArgs {
  * @param enabled If false, the hook does not fetch and returns empty state.
  * @returns An object containing: `rows`, `loading`, `error`, and `refresh()`.
  */
-export const useAdminWorkloadState = ({ enabled }: UseAdminWorkloadStateArgs) => {
+export const useAdminWorkloadState = ({ enabled, from }: UseAdminWorkloadStateArgs) => {
     const [rows, setRows] = useState<AdminWorkloadRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -37,8 +38,11 @@ export const useAdminWorkloadState = ({ enabled }: UseAdminWorkloadStateArgs) =>
         }
         setLoading(true);
         setError("");
+        const url = from
+            ? `/api/dugnad/admin/workload?from=${encodeURIComponent(from)}`
+            : "/api/dugnad/admin/workload";
         try {
-            const res = await fetch("/api/dugnad/admin/workload", { cache: "no-store" });
+            const res = await fetch(url, { cache: "no-store" });
             if (!res.ok) {
                 const body = (await res.json().catch(() => null)) as { error?: string } | null;
                 setError(body?.error ?? "fetch_failed");
@@ -53,7 +57,7 @@ export const useAdminWorkloadState = ({ enabled }: UseAdminWorkloadStateArgs) =>
         } finally {
             setLoading(false);
         }
-    }, [enabled]);
+    }, [enabled, from]);
     useEffect(() => {
         void refresh();
     }, [refresh]);

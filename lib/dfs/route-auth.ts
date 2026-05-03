@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildAuthenticatedJson, getAuthenticatedRouteClient } from "@/lib/auth/route-session";
 import { type CurrentMemberContext, resolveCurrentMember } from "@/lib/dugnad/current-member";
+import type { DfsRefreshTarget } from "@/lib/dfs/client";
 import type { RegistrationPageData } from "@/lib/dfs/parse-registration-page";
 import { loadRegistrationPage, type ExerciseOverride } from "@/lib/dfs/registration";
 import { getDfsCookiesForRoute, hasCookies } from "@/lib/dfs/route-cookies";
@@ -12,6 +13,7 @@ interface DfsMemberOk {
     ok: true;
     currentMember: CurrentMemberContext;
     dfsCookies: string;
+    refreshFor: DfsRefreshTarget;
     applyCookies: ApplyCookies;
 }
 
@@ -76,6 +78,7 @@ export const requireDfsMember = async (req: Request): Promise<DfsMemberOk | DfsM
         ok: true,
         currentMember: memberResult.context,
         dfsCookies: cookieResult.cookies,
+        refreshFor: cookieResult.refreshFor,
         applyCookies: routeClient.applyCookies,
     };
 };
@@ -128,6 +131,7 @@ export const parseEventBody = async <T>(
  * @param eventId DFS event id.
  * @param arrType Arrangement type.
  * @param cookies DFS cookie header.
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  */
 export const loadEventPageOrError = async (
     req: Request,
@@ -135,8 +139,9 @@ export const loadEventPageOrError = async (
     eventId: string,
     arrType: string,
     cookies: string,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<{ page: RegistrationPageData } | { response: NextResponse }> => {
-    const page = await loadRegistrationPage(eventId, arrType, cookies);
+    const page = await loadRegistrationPage(eventId, arrType, cookies, refreshFor);
     if (!page) {
         return {
             response: buildDfsJson(req, apply, { error: "failed_to_load_event" }, { status: 502 }),
@@ -165,6 +170,7 @@ interface EventPageWithExercise {
  * @param cookies DFS cookie header.
  * @param exerciseId Optional exercise id override.
  * @param date Optional date override (must be paired with exerciseId).
+ * @param refreshFor Optional refresh target for sliding-session refresh.
  */
 export const loadEventWithExercise = async (
     req: Request,
@@ -174,11 +180,19 @@ export const loadEventWithExercise = async (
     cookies: string,
     exerciseId: string | undefined | null,
     date: string | undefined | null,
+    refreshFor?: DfsRefreshTarget,
 ): Promise<EventPageWithExercise | { response: NextResponse }> => {
     const exerciseResult = resolveExerciseOverride(exerciseId, date, req, apply);
     if ("response" in exerciseResult) return exerciseResult;
 
-    const pageResult = await loadEventPageOrError(req, apply, eventId, arrType, cookies);
+    const pageResult = await loadEventPageOrError(
+        req,
+        apply,
+        eventId,
+        arrType,
+        cookies,
+        refreshFor,
+    );
     if ("response" in pageResult) return pageResult;
 
     return { page: pageResult.page, exercise: exerciseResult.exercise };

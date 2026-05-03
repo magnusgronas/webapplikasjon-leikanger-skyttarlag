@@ -65,7 +65,7 @@ const checkUserCreds = async (request: Request) => {
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { lane_id, date, target_number, start_time, member_id } = body;
+        const { lane_id, date, target_number, start_time, end_time, member_id } = body;
 
         const routeClient = await getAuthenticatedRouteClient(request);
         if (!routeClient)
@@ -74,14 +74,55 @@ export async function POST(request: Request) {
                 { status: 401 },
             );
 
-        if (!lane_id || !date || !target_number || !start_time || !member_id) {
+        if (!lane_id || !date || !target_number || !start_time || !end_time || !member_id) {
             return NextResponse.json(
                 { error: "Mangler påkrevde felt for å fullføre bookingen." },
                 { status: 400 },
             );
         }
 
-        const { formattedStartTime, formattedEndTime } = formatTime(start_time);
+        const { data: overlappingBookings, error: overlapError } = await supabase
+            .from("reservation")
+            .select("id")
+            .eq("lane_id", lane_id)
+            .eq("reservation_date", date)
+            .eq("target_number", target_number)
+            .lt("start_time", end_time)
+            .gt("end_time", start_time);
+
+        if (overlapError) throw overlapError;
+
+        if (overlappingBookings && overlappingBookings.length > 0) {
+            return NextResponse.json(
+                { error: "Den valgte skiven er allerede booket i dette tidsrommet" },
+                { status: 409 },
+            );
+        }
+
+        // Check for overlap with training group schedules (Priority)
+        const dateObj = new Date(date);
+        const dayOfWeek = dateObj.getDay() === 0 ? 7 : dateObj.getDay();
+
+        const { data: priorityOverlap, error: priorityError } = await supabase
+            .from("training_group_schedule")
+            .select("id")
+            .eq("lane_id", lane_id)
+            .eq("day_of_week", dayOfWeek)
+            .lte("target_start", target_number)
+            .gte("target_end", target_number)
+            .lt("start_time", end_time)
+            .gt("end_time", start_time);
+
+        if (priorityError) throw priorityError;
+
+        if (priorityOverlap && priorityOverlap.length > 0) {
+            return NextResponse.json(
+                {
+                    error: "Dette tidsrommet er reservert for en treningsgruppe på denne skiven.",
+                },
+                { status: 409 },
+            );
+        }
 
         const { data, error } = await supabase
             .from("reservation")
@@ -90,8 +131,8 @@ export async function POST(request: Request) {
                     lane_id: lane_id,
                     reservation_date: date,
                     target_number: target_number,
-                    start_time: formattedStartTime,
-                    end_time: formattedEndTime,
+                    start_time: start_time,
+                    end_time: end_time,
                     member_id: member_id,
                 },
             ])
@@ -183,6 +224,9 @@ export async function PATCH(request: Request) {
     }
 }
 
+/**
+ *  Admin endepunkt for å slette en gitt reservasjon
+ */
 export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -201,21 +245,11 @@ export async function DELETE(request: Request) {
             return authCheck.response;
         }
 
-        const { routeClient, currentMemberId, isAdmin } = authCheck;
+        const { routeClient, isAdmin } = authCheck;
 
-        const { data: reservation, error: fetchError } = await routeClient.supabase
-            .from("reservation")
-            .select("member_id")
-            .eq("id", id)
-            .single();
-
-        if (fetchError || !reservation) {
-            return NextResponse.json({ error: "Fant ikke reservasjonen." }, { status: 404 });
-        }
-
-        if (reservation.member_id !== currentMemberId && !isAdmin) {
+        if (!isAdmin) {
             return NextResponse.json(
-                { error: "Du har ikke tilgang til å slette denne reservasjonen" },
+                { error: "Du må være admin for å slette denne reservasjonen" },
                 { status: 403 },
             );
         }
@@ -229,6 +263,6 @@ export async function DELETE(request: Request) {
 
         return NextResponse.json({ success: true, message: "Reservasjon slettet" });
     } catch {
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: "Kunne ikke slette" }, { status: 500 });
     }
 }

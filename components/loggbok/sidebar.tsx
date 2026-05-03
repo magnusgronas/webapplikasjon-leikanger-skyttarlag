@@ -7,9 +7,9 @@ import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import { cn } from "@/lib/utils/tw";
 
-interface SidebarProps{
+interface SidebarProps {
     loggbokArkiv: LoggbokEntry[];
-    onDelete: (id: number) => void
+    onDelete: (id: number) => void;
     selectedLog: LoggbokEntry | null;
     setSelectedLog: (log: LoggbokEntry) => void;
     open: boolean;
@@ -24,9 +24,7 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
         return new Date(date).toLocaleDateString("nb-NO");
     };
 
-    const filtered = loggbokArkiv.filter(entry =>
-        formatDate(entry.dato).includes(search)
-    );
+    const filtered = loggbokArkiv.filter((entry) => formatDate(entry.dato).includes(search));
 
 
     return (
