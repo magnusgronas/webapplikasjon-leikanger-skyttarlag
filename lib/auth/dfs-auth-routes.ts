@@ -10,6 +10,7 @@ import { dfs, extractSetCookies, forwardCookies } from "@/lib/dfs/client";
 import { buildDfsCookieHeader, extractDfsCookies } from "@/lib/dfs/cookies";
 import {
     applyStoredDfsCookies,
+    deleteStoredDfsSession,
     getStoredDfsSession,
     getStoredTrustedDfsSession,
     saveStoredDfsSession,
@@ -252,6 +253,17 @@ const refreshTrustedDfsSession = async (
 
         const payload = await readStatusPayload(dfsResponse);
         if (!payload || payload.status !== "SUCCESSFULLY_LOGGED_IN") {
+            if (payload?.status === "TWO_FACTOR_REQUIRED") {
+                await deleteStoredDfsSession(authUserId, deviceId);
+                console.warn("dfs_trusted_refresh_failed", {
+                    authUserId,
+                    reason: "dfs_rejected",
+                    status: payload.status,
+                    httpStatus: dfsResponse.status,
+                });
+                return null;
+            }
+
             console.error("dfs_trusted_refresh_failed", {
                 authUserId,
                 reason: "dfs_rejected",

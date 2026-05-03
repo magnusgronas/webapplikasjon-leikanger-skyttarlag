@@ -4,9 +4,9 @@ import { useState } from "react";
 import type { CalendarEvent } from "@/app/arrangement/data";
 import { cn } from "@/lib/utils/tw";
 
-type EventStatus = "registered" | "open" | "pending" | "closed" | "phone";
+export type EventStatus = "registered" | "open" | "pending" | "closed" | "phone";
 
-const getStatus = (event: CalendarEvent): EventStatus => {
+export const getEventStatus = (event: CalendarEvent): EventStatus => {
     if (event.currentUserRegistered) return "registered";
     if (event.unregisterPhone) return "phone";
 
@@ -43,6 +43,13 @@ const formatDate = (iso: string) => {
     return d.toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" });
 };
 
+const sameDay = (a: string, b: string) => a.slice(0, 10) === b.slice(0, 10);
+
+const formatDateRange = (start: string, end: string | null | undefined) => {
+    if (!end || sameDay(start, end)) return formatDate(start);
+    return `${formatDate(start)} – ${formatDate(end)}`;
+};
+
 const hasCoord = (c: { lat: number; lng: number }) => c.lat !== 0 || c.lng !== 0;
 
 const buildOsmUrl = (lat: number, lng: number) =>
@@ -55,6 +62,10 @@ const buildDirectionsUrl = (
     const base = `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}`;
     return origin ? `${base}&origin=${origin.lat},${origin.lng}` : base;
 };
+
+const DFS_ORIGIN = "https://mittdfs.no";
+
+const absolutize = (path: string) => (path.startsWith("http") ? path : `${DFS_ORIGIN}${path}`);
 
 interface EventCardProps {
     event: CalendarEvent;
@@ -73,7 +84,7 @@ export const EventCard = ({
     onRegister,
     onUnregister,
 }: EventCardProps) => {
-    const status = getStatus(event);
+    const status = getEventStatus(event);
     const [showMap, setShowMap] = useState(false);
     const showPin = hasCoord(event.coordinate);
 
@@ -84,7 +95,8 @@ export const EventCard = ({
                     <div className="min-w-0 flex-1">
                         <h3 className="truncate font-medium text-t-text">{event.name}</h3>
                         <p className="mt-0.5 text-sm text-t-text-secondary">
-                            {formatDate(event.startTime)} &middot; {event.organizer}
+                            {formatDateRange(event.startTime, event.endTime)} &middot;{" "}
+                            {event.organizer}
                             {distanceKm !== undefined && (
                                 <span className="text-t-text-tertiary">
                                     {" "}
@@ -125,37 +137,70 @@ export const EventCard = ({
                     </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-3 flex items-center justify-between gap-2">
                     <span className="text-sm text-t-text-tertiary">
-                        {event.registeredCount} p&aring;meldte &middot; {event.eventType}
+                        {event.registeredCount} p&aring;meldte &middot;{" "}
+                        {event.categories.length > 0
+                            ? event.categories.join(" · ")
+                            : event.eventType}
+                        {event.unregisterPhone && (
+                            <>
+                                {" "}
+                                &middot;{" "}
+                                <a
+                                    href={`tel:${event.unregisterPhone}`}
+                                    className="text-t-primary hover:underline"
+                                >
+                                    Tlf: {event.unregisterPhone}
+                                </a>
+                            </>
+                        )}
                     </span>
 
-                    {status === "registered" && (
-                        <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={() => onUnregister(event)}
-                            className="rounded-md border border-t-error/30 px-3 py-1.5 text-sm text-t-error hover:bg-t-error/10 disabled:opacity-50"
-                        >
-                            Meld av
-                        </button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                        {event.infoUrl && (
+                            <a
+                                href={absolutize(event.infoUrl)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded px-2.5 py-1 text-sm text-t-text-tertiary hover:bg-t-glass-hover hover:text-t-text"
+                            >
+                                Info
+                            </a>
+                        )}
 
-                    {status === "open" && (
-                        <button
-                            type="button"
-                            onClick={() => onRegister(event)}
-                            className="rounded-md bg-t-primary px-3 py-1.5 text-sm font-medium text-t-primary-fg hover:bg-t-primary-hover"
-                        >
-                            Meld p&aring;
-                        </button>
-                    )}
+                        {event.liveLink && (
+                            <a
+                                href={event.liveLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded px-2.5 py-1 text-sm text-t-text-tertiary hover:bg-t-glass-hover hover:text-t-text"
+                            >
+                                Live
+                            </a>
+                        )}
 
-                    {status === "phone" && event.unregisterPhone && (
-                        <span className="text-xs text-t-text-hint">
-                            Tlf: {event.unregisterPhone}
-                        </span>
-                    )}
+                        {status === "registered" && (
+                            <button
+                                type="button"
+                                disabled={submitting}
+                                onClick={() => onUnregister(event)}
+                                className="rounded-md border border-t-error/30 px-3 py-1.5 text-sm text-t-error hover:bg-t-error/10 disabled:opacity-50"
+                            >
+                                Meld av
+                            </button>
+                        )}
+
+                        {status === "open" && (
+                            <button
+                                type="button"
+                                onClick={() => onRegister(event)}
+                                className="rounded-md bg-t-primary px-3.5 py-1.5 text-sm font-medium text-t-primary-fg shadow-sm hover:bg-t-primary-hover"
+                            >
+                                Meld p&aring;
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
 

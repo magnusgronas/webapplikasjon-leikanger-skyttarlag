@@ -619,4 +619,17 @@
     body {
         @apply bg-background text-foreground;
     }
+    .dark select option {
+        background-color: #1e2024;
+        color: var(--t-text);
+    }
+    select.uniform-select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 1.5rem;
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2010%206%27%3E%3Cpath%20d%3D%27M1%201l4%204%204-4%27%20stroke%3D%27currentColor%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.5rem center;
+        background-size: 0.65rem;
+    }
 }
