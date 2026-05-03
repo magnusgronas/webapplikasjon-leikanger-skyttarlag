@@ -107,7 +107,7 @@ export function GroupFormDialog({
             <DialogContent className="w-100 md:w-full">
                 <DialogHeader>
                     <DialogTitle>
-                        {step === 1 && "Grunninfo"}
+                        {step === 1 && "Opprett ny gruppe"}
                         {step === 2 && "Legg til Medlemmer"}
                         {step === 3 && "Treningstider"}
                     </DialogTitle>
