@@ -72,7 +72,10 @@ export const UploadPanel = ({
 
                         <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">
                             Kategori
-                            <DocumentCategorySelect value={uploadCategory} onChangeAction={setUploadCategoryAction} />
+                            <DocumentCategorySelect
+                                value={uploadCategory}
+                                onChangeAction={setUploadCategoryAction}
+                            />
                         </label>
                     </div>
 
@@ -86,7 +89,9 @@ export const UploadPanel = ({
                                 <input
                                     type="file"
                                     className="sr-only"
-                                    onChange={(e) => onFileChangeAction(e.target.files?.[0] ?? null)}
+                                    onChange={(e) =>
+                                        onFileChangeAction(e.target.files?.[0] ?? null)
+                                    }
                                 />
                             </label>
                             <span className="text-sm text-t-text-secondary truncate">

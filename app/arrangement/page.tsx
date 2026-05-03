@@ -114,13 +114,7 @@ const StatusSelect = ({ state, className }: { state: State; className?: string }
     </select>
 );
 
-const MobileFilterField = ({
-    label,
-    children,
-}: {
-    label: string;
-    children: React.ReactNode;
-}) => (
+const MobileFilterField = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div>
         <label className="text-xs font-semibold uppercase tracking-wider text-t-text-hint">
             {label}
@@ -286,7 +280,10 @@ export default function Page() {
                             <RegionSelect state={state} />
                             <ExerciseSelect state={state} />
                             <StatusSelect state={state} />
-                            <LocalEventsToggle state={state} className="ml-auto flex items-center gap-2 text-sm text-t-text-secondary" />
+                            <LocalEventsToggle
+                                state={state}
+                                className="ml-auto flex items-center gap-2 text-sm text-t-text-secondary"
+                            />
                         </div>
                     </section>
 
@@ -308,12 +305,7 @@ export default function Page() {
                                         className="rounded-full bg-t-glass-hover p-2 text-t-text-hint"
                                         aria-label="Lukk"
                                     >
-                                        <svg
-                                            width="14"
-                                            height="14"
-                                            viewBox="0 0 14 14"
-                                            fill="none"
-                                        >
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                             <path
                                                 d="M1 1l12 12M13 1L1 13"
                                                 stroke="currentColor"
