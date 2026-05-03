@@ -71,6 +71,7 @@ export async function GET(
 }
 
 //Deletes an image form both the table and the r2
+// jscpd:ignore-start
 export async function DELETE(
     request: Request,
     context: { params: Promise<{ id: string }> }
@@ -104,3 +105,4 @@ export async function DELETE(
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
+// jscpd:ignore-end

@@ -49,7 +49,6 @@ export async function PATCH(
 }
 
 //deletes a log
-// jscpd:ignore-start
 export async function DELETE(
     request: Request,
     context: { params: Promise<{ id: string }> }
@@ -78,4 +77,4 @@ export async function DELETE(
         );
     }
 }
-// jscpd:ignore-end
+
