@@ -6,7 +6,8 @@ import {
     LayoutDashboard,
     User,
     Target,
-    LucideIcon, Book,
+    LucideIcon,
+    Book,
 } from "lucide-react";
 
 export type NavLink = {
@@ -37,7 +38,7 @@ export const navLinks = [
         ],
     },
     { title: "Arrangement", href: "/arrangement", icon: Calendar },
-    { title: "Loggbok", href: "/loggbok", icon: Book},
+    { title: "Loggbok", href: "/loggbok", icon: Book, requiresAuth: true },
     {
         title: "Profil",
         href: "/profil",

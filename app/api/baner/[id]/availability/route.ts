@@ -23,6 +23,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 
         if (laneError) throw laneError;
 
+        const dateObj = new Date(date);
+        const dayOfWeek = dateObj.getDay() === 0 ? 7 : dateObj.getDay();
+
         const { data: reservations, error: resError } = await supabase
             .from("reservation")
             .select("target_number, start_time, end_time")
@@ -31,9 +34,32 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 
         if (resError) throw resError;
 
+        const { data: groupSchedules, error: schedError } = await supabase
+            .from("training_group_schedule")
+            .select("start_time, end_time, target_start, target_end, training_group(name)")
+            .eq("lane_id", laneId)
+            .eq("day_of_week", dayOfWeek);
+
+        if (schedError) throw schedError;
+
+        const scheduleBookings: { target_number: number; start_time: string; end_time: string }[] =
+            [];
+
+        if (groupSchedules) {
+            for (const s of groupSchedules) {
+                for (let t = s.target_start; t <= s.target_end; t++) {
+                    scheduleBookings.push({
+                        target_number: t,
+                        start_time: s.start_time,
+                        end_time: s.end_time,
+                    });
+                }
+            }
+        }
+
         return NextResponse.json({
             num_targets: lane.num_targets,
-            bookings: reservations || [],
+            bookings: [...(reservations || []), ...scheduleBookings],
         });
     } catch (error) {
         console.log(error);

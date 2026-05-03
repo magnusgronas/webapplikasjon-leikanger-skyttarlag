@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
-import Main from "@/components/loggbok/main"
+import Main from "@/components/loggbok/main";
 import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
 
@@ -11,14 +11,13 @@ export default function Page() {
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
     const [reservations, setReservations] = useState<Reservation[]>([]);
 
-
     useEffect(() => {
         fetch("/api/loggbok")
-            .then(res => {
+            .then((res) => {
                 if (!res.ok) throw new Error("Feil ved henting");
                 return res.json();
             })
-            .then(data => {
+            .then((data) => {
                 setLogs(data.logs);
                 setReservations(data.reservations);
                 setSelectedLog(data.logs[0] ?? null);
@@ -29,7 +28,7 @@ export default function Page() {
         await fetch(`/api/loggbok/${id}`, {
             method: "DELETE",
         });
-        setLogs(prev => prev.filter(log => log.id !== id));
+        setLogs((prev) => prev.filter((log) => log.id !== id));
     };
 
     //Handles markiing reservation "isLogged" flag to true
@@ -50,7 +49,7 @@ export default function Page() {
 
     //Creates a new log
     const handleCreate = async (reservation: Reservation) => {
-         const res = await fetch("/api/loggbok", {
+        const res = await fetch("/api/loggbok", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ reservation: reservation }),
@@ -63,17 +62,15 @@ export default function Page() {
 
     //takes the id of the selected log in arkiv,
     //and then updates the log column, and then updateds the rest of the logs to update textarea
-    const handleSave = async ( log: string ) => {
+    const handleSave = async (log: string) => {
         if (!selectedLog) return;
         await fetch(`/api/loggbok/${selectedLog.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ log: log}),
+            body: JSON.stringify({ log: log }),
         });
-        setLogs(prev => prev.map(l => l.id === selectedLog.id ? { ...l, log } : l));
-    }
-
-
+        setLogs((prev) => prev.map((l) => (l.id === selectedLog.id ? { ...l, log } : l)));
+    };
 
     return (
         <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
@@ -95,7 +92,6 @@ export default function Page() {
                     setSelectedLog={setSelectedLog}
                 />
             </div>
-
         </main>
     );
 }

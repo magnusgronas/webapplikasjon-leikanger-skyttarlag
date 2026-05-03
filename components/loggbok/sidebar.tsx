@@ -1,19 +1,23 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button"
-import { Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 
-interface SidebarProps{
+interface SidebarProps {
     loggbokArkiv: LoggbokEntry[];
-    onDelete: (id: number) => void
+    onDelete: (id: number) => void;
     selectedLog: LoggbokEntry | null;
     setSelectedLog: (log: LoggbokEntry) => void;
 }
-export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelectedLog}: SidebarProps){
-
+export default function Sidebar({
+    loggbokArkiv,
+    onDelete,
+    selectedLog,
+    setSelectedLog,
+}: SidebarProps) {
     const [search, setSearch] = useState("");
 
     //formats date inot norwegian date
@@ -21,9 +25,7 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
         return new Date(date).toLocaleDateString("nb-NO");
     };
 
-    const filtered = loggbokArkiv.filter(entry =>
-        formatDate(entry.dato).includes(search)
-    );
+    const filtered = loggbokArkiv.filter((entry) => formatDate(entry.dato).includes(search));
 
     return (
         <div className="border-r h-screen w-1/5 flex flex-col gap-4 p-3">
@@ -45,11 +47,16 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                                     variant="ghost"
                                     className={`w-2/3 mr-auto ${selectedLog?.id === fil.id ? "bg-gray-200" : ""}`}
                                     onClick={() => setSelectedLog(fil)}
-                                    >
+                                >
                                     {formatDate(fil.dato)}
                                 </Button>
-                                <Button variant="ghost" size="icon" className="ml-auto" onClick={() => onDelete(fil.id)}>
-                                    <Trash2  />
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="ml-auto"
+                                    onClick={() => onDelete(fil.id)}
+                                >
+                                    <Trash2 />
                                 </Button>
                             </div>
                         ))}

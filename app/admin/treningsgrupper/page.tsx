@@ -1,0 +1,107 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Loader2, Plus } from "lucide-react";
+import { GroupCard } from "./GroupCard";
+import { GroupFormDialog } from "./GroupFormDialog";
+import { ScheduleFormSheet } from "./ScheduleFormSheet";
+import { useTrainingGroups } from "./useTrainingGroups";
+
+export default function TrainingGroupsPage() {
+    const {
+        groups,
+        lanes,
+        loading,
+        isGroupSheetOpen,
+        setIsGroupSheetOpen,
+        editingGroup,
+        setEditingGroup,
+        isScheduleSheetOpen,
+        setIsScheduleSheetOpen,
+        newSchedule,
+        setNewSchedule,
+        foundMembers,
+        memSearch,
+        setMemSearch,
+        isSearching,
+        onSearchMembers,
+        handleSaveGroup,
+        handleDeleteGroup,
+        handleAddMember,
+        handleRemoveMember,
+        handleAddSchedule,
+        handleDeleteSchedule,
+        setActiveGroupId,
+    } = useTrainingGroups();
+
+    if (loading) {
+        return (
+            <div className="flex h-60 items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="-m-4 min-h-[calc(100%+2rem)] app-bg">
+            <div className="max-w-5xl mx-auto p-8 md:p-10 lg:p-12">
+                <div className="flex justify-between items-center">
+                    <h1 className="text-3xl font-bold">Treningsgrupper</h1>
+                    <Button
+                        onClick={() => {
+                            setEditingGroup({});
+                            setIsGroupSheetOpen(true);
+                        }}
+                    >
+                        <Plus className="h-4 w-4" /> Ny gruppe
+                    </Button>
+                </div>
+                <div className="text-muted-foreground">Opprett og rediger treningsgrupper</div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {groups.map((group) => (
+                        <GroupCard
+                            key={group.id}
+                            group={group}
+                            onEdit={(g) => {
+                                setEditingGroup(g);
+                                setIsGroupSheetOpen(true);
+                            }}
+                            onDelete={handleDeleteGroup}
+                            onRemoveMember={handleRemoveMember}
+                            onAddMember={handleAddMember}
+                            onDeleteSchedule={handleDeleteSchedule}
+                            onOpenScheduleAdd={(id) => {
+                                setActiveGroupId(id);
+                                setIsScheduleSheetOpen(true);
+                            }}
+                            foundMembers={foundMembers}
+                            onSearchMembers={setMemSearch}
+                            searchQuery={memSearch}
+                            isSearching={isSearching}
+                        />
+                    ))}
+                </div>
+
+                <GroupFormDialog
+                    open={isGroupSheetOpen}
+                    onOpenChange={setIsGroupSheetOpen}
+                    editingGroup={editingGroup}
+                    setEditingGroup={setEditingGroup}
+                    onSave={handleSaveGroup}
+                    lanes={lanes}
+                    onSearchMembers={onSearchMembers}
+                />
+
+                <ScheduleFormSheet
+                    open={isScheduleSheetOpen}
+                    onOpenChange={setIsScheduleSheetOpen}
+                    lanes={lanes}
+                    newSchedule={newSchedule}
+                    setNewSchedule={setNewSchedule}
+                    onSave={handleAddSchedule}
+                />
+            </div>
+        </div>
+    );
+}
