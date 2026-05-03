@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { deleteFromR2 } from "@/lib/loggbok/r2";
-import { getLoggbokImages, deleteImageRow } from "@/lib/loggbok/image";
+import { deleteImageRow } from "@/lib/loggbok/image";
 import { resolveRequest } from "@/lib/loggbok/resolve-request";
 import { deleteLoggbokImages } from "@/lib/loggbok/delete-images";
 
