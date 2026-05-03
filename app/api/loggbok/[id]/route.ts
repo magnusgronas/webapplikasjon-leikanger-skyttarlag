@@ -10,7 +10,11 @@ const supabase = createClient(
 //auth and params resolver
 const resolveRequest = async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const member = await resolveCurrentMember(request);
-    if (!member.ok) return { ok: false as const, response: NextResponse.json({ error: member.error }, { status: member.status }) };
+    if (!member.ok)
+        return {
+            ok: false as const,
+            response: NextResponse.json({ error: member.error }, { status: member.status }),
+        };
     const { id } = await context.params;
     return { ok: true as const, member, id };
 };

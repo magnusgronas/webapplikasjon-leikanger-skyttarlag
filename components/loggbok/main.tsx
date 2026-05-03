@@ -1,15 +1,15 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
-import {Button} from "@/components/ui/button";
-import { Plus} from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
 
 interface MainProps {
     reservations: Reservation[];
-    onRefresh:() => void;
+    onRefresh: () => void;
     handleCreate: (reservation: Reservation) => Promise<void>;
     handleMarked: (reservation: Reservation) => Promise<void>;
     handleSave: (log: string) => Promise<void>;
@@ -17,13 +17,19 @@ interface MainProps {
     setSelectedLog: (setSelectedLog: LoggbokEntry) => void;
 }
 
-export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog}: MainProps) {
+export default function Main({
+    reservations,
+    onRefresh,
+    handleCreate,
+    handleMarked,
+    handleSave,
+    selectedLog,
+}: MainProps) {
     const [logText, setLogText] = useState(selectedLog?.log ?? "");
 
     const formatDate = (date: string) => {
         return new Date(date).toLocaleDateString("nb-NO");
     };
-
 
     return (
         <div className="h-full flex flex-col gap-4 p-3 relative">
@@ -59,7 +65,10 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                         handleCreate={handleCreate}
                         handleMarked={handleMarked}
                     />
-                    <Button className="w-30 bg-green-500 hover:bg-green-600 text-white" onClick={() => handleSave(logText)}>
+                    <Button
+                        className="w-30 bg-green-500 hover:bg-green-600 text-white"
+                        onClick={() => handleSave(logText)}
+                    >
                         Lagre
                     </Button>
                 </div>

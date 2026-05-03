@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Calendar, Target, History, ArrowRight, Trash2 } from "lucide-react";
+import { Calendar, Target, History, ArrowRight, Trash2, MapPin } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useEffect, useState } from "react";
@@ -18,13 +18,13 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 
 interface Reservation {
     id: number;
-    member_id: string;
+    member_id: string | null;
     training_group_id: number | null;
     lane_id: number;
-    is_group_training: boolean;
     reservation_date: string;
     target_number: number;
     start_time: string;
@@ -32,8 +32,30 @@ interface Reservation {
     lanes?: { name: string } | null;
 }
 
-const formaterDato = (datoStreng: string) => {
+interface GroupSchedule {
+    id: number;
+    training_group_id: number;
+    lane_id: number;
+    day_of_week: number;
+    start_time: string;
+    end_time: string;
+    target_start: number;
+    target_end: number;
+    group_name: string;
+    lanes?: { name: string } | null;
+}
+
+const formaterDato = (datoStreng: string, kommende: boolean = false) => {
     const dato = new Date(datoStreng);
+    if (kommende) {
+        return dato.toLocaleDateString("no-NO", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "2-digit",
+        });
+    }
+
     return dato.toLocaleDateString("no-NO", {
         weekday: "long",
         day: "numeric",
@@ -45,9 +67,12 @@ const formaterTid = (tidStreng: string) => {
     return tidStreng.substring(0, 5);
 };
 
+const dagNavn = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
+
 export default function Page() {
     const { loggedIn } = useAuth();
     const [reservasjoner, setReservasjoner] = useState<Reservation[]>([]);
+    const [groupSchedules, setGroupSchedules] = useState<GroupSchedule[]>([]);
     const [loading, setLoading] = useState(true);
 
     const [aktivFane, setAktivFane] = useState<"kommende" | "tidligere">("kommende");
@@ -59,7 +84,8 @@ export default function Page() {
                 .then((res) => (res.ok ? res.json() : null))
                 .then((data) => {
                     if (data) {
-                        setReservasjoner(data);
+                        setReservasjoner(data.reservations || []);
+                        setGroupSchedules(data.groupSchedules || []);
                     }
                 })
                 .catch((err) => console.error("Kunne ikke hente reservasjoner:", err))
@@ -79,7 +105,7 @@ export default function Page() {
         return slutt <= naTidspunkt;
     });
 
-    const visningsListe = aktivFane === "kommende" ? kommende : tidligere;
+    const visningsListe = aktivFane === "kommende" ? kommende : tidligere.reverse();
 
     const slettReservasjon = async (id: number) => {
         setSletterId(id);
@@ -100,39 +126,78 @@ export default function Page() {
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-2">
-                <button
-                    onClick={() => setAktivFane("kommende")}
-                    className={cn(
-                        "rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200",
-                        aktivFane === "kommende"
-                            ? "bg-t-glass text-t-text shadow-sm"
-                            : "text-t-text-muted hover:text-t-text-secondary hover:bg-t-glass-active/50",
-                    )}
-                >
-                    Kommende
-                </button>
-                <button
-                    onClick={() => setAktivFane("tidligere")}
-                    className={cn(
-                        "rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200",
-                        aktivFane === "tidligere"
-                            ? "bg-t-glass text-t-text shadow-sm"
-                            : "text-t-text-muted hover:text-t-text-secondary hover:bg-t-glass-active/50",
-                    )}
-                >
-                    Tidligere
-                </button>
-            </div>
-
-            {loading && (
-                <div className="space-y-1">
-                    <Skeleton className="h-12 w-full rounded-md bg-t-glass-inner" />
-                    <Skeleton className="h-12 w-full rounded-md bg-t-glass-inner" />
-                    <Skeleton className="h-12 w-full rounded-md bg-t-glass-inner" />
+        <div className="space-y-8">
+            {/* Faste treningstider (vises bare hvis man har noen) */}
+            {groupSchedules.length > 0 && (
+                <div className="space-y-3">
+                    <h2 className="text-base font-semibold px-1">Faste treningstider</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {groupSchedules.map((s) => (
+                            <div
+                                key={s.id}
+                                className="flex flex-col gap-2 rounded-lg border border-t-glass-border bg-t-glass p-4 shadow-sm"
+                            >
+                                <div className="flex justify-between items-start">
+                                    <div className="font-bold text-t-text">{s.group_name}</div>
+                                    <Badge variant="secondary">Gruppetrening</Badge>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-t-text-secondary">
+                                    <Calendar className="h-4 w-4 text-t-primary" />
+                                    <span>
+                                        {dagNavn[s.day_of_week - 1]} kl. {formaterTid(s.start_time)}{" "}
+                                        – {formaterTid(s.end_time)}
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-4 text-xs text-t-text-muted mt-1">
+                                    <div className="flex items-center gap-1">
+                                        <MapPin className="h-3 w-3" />
+                                        {s.lanes?.name}
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <Target className="h-3 w-3" />
+                                        Skive {s.target_start}–{s.target_end}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
+
+            <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => setAktivFane("kommende")}
+                        className={cn(
+                            "rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200",
+                            aktivFane === "kommende"
+                                ? "bg-t-glass text-t-text shadow-sm"
+                                : "text-t-text-muted hover:text-t-text-secondary hover:bg-t-glass-active/50",
+                        )}
+                    >
+                        Mine bookinger
+                    </button>
+                    <button
+                        onClick={() => setAktivFane("tidligere")}
+                        className={cn(
+                            "rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200",
+                            aktivFane === "tidligere"
+                                ? "bg-t-glass text-t-text shadow-sm"
+                                : "text-t-text-muted hover:text-t-text-secondary hover:bg-t-glass-active/50",
+                        )}
+                    >
+                        Historikk
+                    </button>
+                </div>
+
+                {loading && (
+                    <div className="space-y-1">
+                        <Skeleton className="h-12 w-full rounded-md bg-t-glass-inner" />
+                        <Skeleton className="h-12 w-full rounded-md bg-t-glass-inner" />
+                        <Skeleton className="h-12 w-full rounded-md bg-t-glass-inner" />
+                    </div>
+                )}
+            </div>
 
             {!loading && visningsListe.length === 0 && (
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-t-glass-divider py-12 text-center">
@@ -170,7 +235,9 @@ export default function Page() {
                             >
                                 <div className="flex items-center gap-4 min-w-50">
                                     <div className="flex items-center gap-2 font-medium text-t-text capitalize w-30">
-                                        {formaterDato(res.reservation_date)}
+                                        {aktivFane === "kommende"
+                                            ? formaterDato(res.reservation_date)
+                                            : formaterDato(res.reservation_date, true)}
                                     </div>
                                     <div className="flex items-center text-t-text-secondary w-24">
                                         {formaterTid(res.start_time)} – {formaterTid(res.end_time)}
@@ -198,11 +265,6 @@ export default function Page() {
                                                 {res.target_number}
                                             </div>
                                         </div>
-                                        {res.is_group_training && (
-                                            <span className="ml-2 hidden rounded-full bg-t-secondary/10 px-2 py-0.5 text-[10px] font-semibold text-t-secondary border border-t-secondary/20 md:inline-block">
-                                                Felles
-                                            </span>
-                                        )}
                                     </div>
 
                                     {aktivFane === "kommende" ? (

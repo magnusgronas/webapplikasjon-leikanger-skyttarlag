@@ -24,6 +24,7 @@ type AdminCardLinkProps = {
     title: string;
     description: string;
 };
+
 const AdminCardLink = ({ href, title, description }: AdminCardLinkProps) => (
     <Link
         href={href}
@@ -42,7 +43,7 @@ export default function Page() {
     return (
         <Guard>
             <div className="-mx-4 -mt-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
-                <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-4">
+                <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-8">
                     <div>
                         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             Administrasjon av Leikanger Skytterlag
@@ -53,6 +54,11 @@ export default function Page() {
                             href="/admin/medlemmer"
                             title="Medlemsoversikt"
                             description="Medlemsoversikt og administrasjon i skytterlaget."
+                        />
+                        <AdminCardLink
+                            href="/admin/treningsgrupper"
+                            title="Opprett treningsgrupper"
+                            description="Opprett en ny treningsgruppe, legg til medlemmer og sett treningsted og tid"
                         />
                         <AdminCardLink
                             href="/dugnad"

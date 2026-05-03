@@ -11,20 +11,25 @@ import {
     SheetDescription,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { Check } from "lucide-react"
-import { X } from "lucide-react"
+import { Check } from "lucide-react";
+import { X } from "lucide-react";
 
 interface LoggbokSheetProps {
     reservations: Reservation[];
     onClose: () => void;
-    onRefresh:() => void;
+    onRefresh: () => void;
     trigger: ReactNode;
     handleCreate: (reservation: Reservation) => Promise<void>;
     handleMarked: (reservation: Reservation) => Promise<void>;
 }
 
-export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCreate, handleMarked}: LoggbokSheetProps) {
-
+export default function LoggbokSheet({
+    reservations,
+    trigger,
+    onRefresh,
+    handleCreate,
+    handleMarked,
+}: LoggbokSheetProps) {
     const [open, setOpen] = useState(false);
 
     const formatDate = (date: string) => {
@@ -33,9 +38,7 @@ export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCr
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-                {trigger}
-            </SheetTrigger>
+            <SheetTrigger asChild>{trigger}</SheetTrigger>
             <SheetContent>
                 <SheetHeader>
                     <SheetTitle>Ny logg</SheetTitle>
@@ -43,15 +46,33 @@ export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCr
                 </SheetHeader>
                 <div className="flex flex-col gap-2 overflow-y-auto max-h-full">
                     {/*Lists all non-logged reservations*/}
-                    {reservations.map(r => (
+                    {reservations.map((r) => (
                         <div key={r.id} className="flex w=full">
-                            <Button variant="ghost" className="w=2/3"  onClick={() => handleCreate(r)}>
+                            <Button
+                                variant="ghost"
+                                className="w=2/3"
+                                onClick={() => handleCreate(r)}
+                            >
                                 {formatDate(r.reservation_date)} - Lane {r.lane_id}
                             </Button>
-                            <Button variant="ghost" className="w=2/3"  onClick={() => {handleCreate(r); setOpen(false)}}>
-                                    <Check />
+                            <Button
+                                variant="ghost"
+                                className="w=2/3"
+                                onClick={() => {
+                                    handleCreate(r);
+                                    setOpen(false);
+                                }}
+                            >
+                                <Check />
                             </Button>
-                            <Button variant="ghost" className="w=2/3"  onClick={() => { handleMarked(r); onRefresh()}}>
+                            <Button
+                                variant="ghost"
+                                className="w=2/3"
+                                onClick={() => {
+                                    handleMarked(r);
+                                    onRefresh();
+                                }}
+                            >
                                 <X />
                             </Button>
                         </div>
@@ -59,5 +80,5 @@ export default function LoggbokSheet({ reservations, trigger, onRefresh,handleCr
                 </div>
             </SheetContent>
         </Sheet>
-    )
+    );
 }

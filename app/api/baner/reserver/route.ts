@@ -99,6 +99,31 @@ export async function POST(request: Request) {
             );
         }
 
+        // Check for overlap with training group schedules (Priority)
+        const dateObj = new Date(date);
+        const dayOfWeek = dateObj.getDay() === 0 ? 7 : dateObj.getDay();
+
+        const { data: priorityOverlap, error: priorityError } = await supabase
+            .from("training_group_schedule")
+            .select("id")
+            .eq("lane_id", lane_id)
+            .eq("day_of_week", dayOfWeek)
+            .lte("target_start", target_number)
+            .gte("target_end", target_number)
+            .lt("start_time", end_time)
+            .gt("end_time", start_time);
+
+        if (priorityError) throw priorityError;
+
+        if (priorityOverlap && priorityOverlap.length > 0) {
+            return NextResponse.json(
+                {
+                    error: "Dette tidsrommet er reservert for en treningsgruppe på denne skiven.",
+                },
+                { status: 409 },
+            );
+        }
+
         const { data, error } = await supabase
             .from("reservation")
             .insert([
