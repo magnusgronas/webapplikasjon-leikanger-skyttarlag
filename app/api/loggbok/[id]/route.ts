@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { deleteFromR2 } from "@/lib/loggbok/r2";
 import { getLoggbokImages, deleteImageRow } from "@/lib/loggbok/image";
 import { resolveRequest } from "@/lib/loggbok/resolve-request";
+import { deleteLoggbokImages } from "@/lib/loggbok/delete-images";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -57,19 +58,7 @@ export async function DELETE(
     if (!resolved.ok) return resolved.response;
 
     try {
-        const images = await getLoggbokImages(resolved.id);
-
-        if (images.length > 0) {
-            await Promise.all(
-                images.map((image) =>
-                    deleteFromR2(
-                        process.env.CLOUDFLARE_R2_PUBLIC_URL!,
-                        image.image_url
-                    )
-                )
-            );
-        }
-
+        await deleteLoggbokImages(resolved.id);
         await deleteImageRow(resolved.id);
 
         const { error } = await supabase
