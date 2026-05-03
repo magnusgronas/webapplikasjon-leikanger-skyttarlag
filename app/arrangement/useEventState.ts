@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CalendarEvent, EventDetail, EventTab, TargetSlot } from "@/app/arrangement/data";
+import { getEventStatus } from "@/components/arrangement/EventCard";
+import type { CalendarFilter } from "@/lib/dfs/parse-calendar";
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { haversineKm } from "@/lib/utils/distance";
 
@@ -72,6 +74,12 @@ export const useEventState = () => {
     const [dateFrom, setDateFrom] = useState(todayStr);
     const [dateTo, setDateTo] = useState(monthLater);
     const [nearMe, setNearMe] = useState(false);
+    const [search, setSearch] = useState("");
+    const [includeLocalEvents, setIncludeLocalEvents] = useState(false);
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [gunRegionId, setGunRegionId] = useState("");
+    const [exercise, setExercise] = useState("");
+    const [filters, setFilters] = useState<CalendarFilter[]>([]);
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -79,18 +87,37 @@ export const useEventState = () => {
     const geo = useGeolocation(nearMe);
     const activeTab = nearMe ? "all" : tab;
 
+    useEffect(() => {
+        let cancelled = false;
+        void (async () => {
+            const data = await json<{ filters: CalendarFilter[] }>("/api/events/filters");
+            if (cancelled || !data) return;
+            setFilters(data.filters);
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [eventDetail, setEventDetail] = useState<EventDetail | null>(null);
     const [slots, setSlots] = useState<TargetSlot[]>([]);
     const [loadingDetail, setLoadingDetail] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
+    const buildQuery = useCallback(() => {
+        const params = new URLSearchParams({ tab: activeTab, dateFrom, dateTo });
+        if (includeLocalEvents) params.set("includeLocalEvents", "true");
+        if (gunRegionId) params.set("gunRegionId", gunRegionId);
+        if (exercise) params.set("exercise", exercise);
+        return params;
+    }, [activeTab, dateFrom, dateTo, includeLocalEvents, gunRegionId, exercise]);
+
     const fetchEvents = useCallback(async () => {
         setLoading(true);
         setError("");
 
-        const params = new URLSearchParams({ tab: activeTab, dateFrom, dateTo });
-        const data = await json<{ events: CalendarEvent[] }>(`/api/events?${params}`);
+        const data = await json<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
 
         if (!data) {
             setError("Kunne ikke laste arrangementer.");
@@ -100,7 +127,7 @@ export const useEventState = () => {
         }
 
         setLoading(false);
-    }, [activeTab, dateFrom, dateTo]);
+    }, [buildQuery]);
 
     useEffect(() => {
         let cancelled = false;
@@ -111,8 +138,7 @@ export const useEventState = () => {
             setEvents([]);
             setError("");
 
-            const params = new URLSearchParams({ tab: activeTab, dateFrom, dateTo });
-            const data = await json<{ events: CalendarEvent[] }>(`/api/events?${params}`);
+            const data = await json<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
             if (cancelled) return;
 
             if (!data) {
@@ -126,7 +152,7 @@ export const useEventState = () => {
         return () => {
             cancelled = true;
         };
-    }, [activeTab, dateFrom, dateTo]);
+    }, [buildQuery]);
 
     const openRegistration = async (event: CalendarEvent) => {
         setSelectedEvent(event);
@@ -176,6 +202,7 @@ export const useEventState = () => {
         exerciseId?: string,
         date?: string,
         gunClassCode?: string,
+        skytterId?: string,
     ) => {
         if (!selectedEvent) return false;
         setSubmitting(true);
@@ -190,6 +217,7 @@ export const useEventState = () => {
             body.exerciseId = exerciseId;
             body.date = date;
         }
+        if (skytterId) body.skytterId = skytterId;
 
         const data = await json<{ status: string }>(
             `/api/events/${selectedEvent.eventId}/register`,
@@ -248,8 +276,21 @@ export const useEventState = () => {
     }, [events, geo.coord]);
 
     const sortedEvents = useMemo(() => {
-        const from = dateFrom ? new Date(dateFrom).getTime() : 0;
-        const filtered = events.filter((e) => new Date(e.startTime).getTime() >= from);
+        const from = dateFrom ? new Date(`${dateFrom}T00:00:00`).getTime() : 0;
+        const q = search.trim().toLowerCase();
+        const to = dateTo ? new Date(`${dateTo}T23:59:59.999`).getTime() : Infinity;
+
+        const MAX_DURATION_MS = 365 * 24 * 60 * 60 * 1000;
+        const filtered = events.filter((e) => {
+            const start = new Date(e.startTime).getTime();
+            const end = e.endTime ? new Date(e.endTime).getTime() : start;
+            if (end - start > MAX_DURATION_MS) return false;
+            if (end < from) return false;
+            if (start > to) return false;
+            if (q && !`${e.name} ${e.organizer}`.toLowerCase().includes(q)) return false;
+            if (statusFilter !== "all" && getEventStatus(e) !== statusFilter) return false;
+            return true;
+        });
 
         if (nearMe && geo.coord) {
             return filtered.sort((a, b) => {
@@ -260,7 +301,7 @@ export const useEventState = () => {
         }
 
         return filtered.sort((a, b) => a.startTime.localeCompare(b.startTime));
-    }, [events, dateFrom, nearMe, geo.coord, distanceMap]);
+    }, [events, dateFrom, dateTo, search, statusFilter, nearMe, geo.coord, distanceMap]);
 
     return {
         tab,
@@ -271,6 +312,17 @@ export const useEventState = () => {
         setDateTo,
         nearMe,
         setNearMe,
+        search,
+        setSearch,
+        includeLocalEvents,
+        setIncludeLocalEvents,
+        statusFilter,
+        setStatusFilter,
+        gunRegionId,
+        setGunRegionId,
+        exercise,
+        setExercise,
+        filters,
         geoLoading: geo.loading,
         geoDenied: geo.denied,
         userCoord: geo.coord,

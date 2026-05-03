@@ -7,6 +7,7 @@ import {
     User,
     Target,
     LucideIcon,
+    FileTextIcon,
     Book,
 } from "lucide-react";
 
@@ -38,7 +39,8 @@ export const navLinks = [
         ],
     },
     { title: "Arrangement", href: "/arrangement", icon: Calendar },
-    { title: "Loggbok", href: "/loggbok", icon: Book, requiresAuth: true },
+    { title: "Dokumentbank", href: "/dokumentbank", icon: FileTextIcon},
+    { title: "Loggbok", href: "/loggbok", icon: Book},
     {
         title: "Profil",
         href: "/profil",

@@ -2,6 +2,7 @@ export interface CurrentActor {
     skytterId: string;
     name: string;
     gunClass: string;
+    associationId: string;
 }
 
 /** Hidden fields extracted from the DFS registration page. */
@@ -177,6 +178,7 @@ const parseCurrentActor = (html: string): CurrentActor => {
         skytterId: parts[0] ?? "",
         name: parts[1] ?? "",
         gunClass: parts[2] ?? "",
+        associationId: parts[9] ?? "",
     };
 };
 

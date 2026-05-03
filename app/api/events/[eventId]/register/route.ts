@@ -18,6 +18,7 @@ interface RegisterBody {
     groupId?: number;
     targetId?: string;
     gunClassCode?: string;
+    skytterId?: string;
 }
 
 const getMemberGunClass = async (memberId: string): Promise<string | null> => {
@@ -45,7 +46,15 @@ export const POST = async (req: Request, { params }: RouteParams) => {
     const parsed = await parseEventBody<RegisterBody>(req, guard.applyCookies);
     if ("response" in parsed) return parsed.response;
 
-    const { arrType: rawArrType, exerciseId, date, groupId, targetId, gunClassCode } = parsed.data;
+    const {
+        arrType: rawArrType,
+        exerciseId,
+        date,
+        groupId,
+        targetId,
+        gunClassCode,
+        skytterId: targetSkytterId,
+    } = parsed.data;
     const arrType = rawArrType ?? "STEVNE";
 
     if (!groupId || !targetId) {
@@ -69,9 +78,12 @@ export const POST = async (req: Request, { params }: RouteParams) => {
     );
     if ("response" in loaded) return loaded.response;
 
+    const skytterId = targetSkytterId?.trim() || guard.currentMember.memberId;
+    const isSelf = skytterId === guard.currentMember.memberId;
+
     const gunClass =
         gunClassCode ||
-        (await getMemberGunClass(guard.currentMember.memberId)) ||
+        (isSelf ? await getMemberGunClass(guard.currentMember.memberId) : null) ||
         loaded.page.currentActor.gunClass;
 
     const result = await registerOnTarget(
@@ -79,7 +91,7 @@ export const POST = async (req: Request, { params }: RouteParams) => {
             page: loaded.page,
             groupId,
             targetId,
-            skytterId: guard.currentMember.memberId,
+            skytterId,
             gunClassCode: gunClass,
             exercise: loaded.exercise,
         },

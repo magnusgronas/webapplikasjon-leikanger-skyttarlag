@@ -53,7 +53,7 @@ export default function Page() {
                         <AdminCardLink
                             href="/admin/medlemmer"
                             title="Medlemsoversikt"
-                            description="Medlemsoversikt og administrasjon i skytterlaget"
+                            description="Medlemsoversikt og administrasjon i skytterlaget."
                         />
                         <AdminCardLink
                             href="/admin/treningsgrupper"
@@ -69,6 +69,11 @@ export default function Page() {
                             href="/dugnad/admin/workload"
                             title="Belastningsoversikt"
                             description="Oversikt over hvem som bidrar mest i skytterlaget."
+                        />
+                        <AdminCardLink
+                            href="/dokumentbank"
+                            title="Dokumentbank"
+                            description="Last opp, endre, eller slett dokumenter fra skytterlaget."
                         />
                     </div>
                 </div>
