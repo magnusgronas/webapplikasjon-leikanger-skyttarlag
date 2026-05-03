@@ -49,14 +49,16 @@ export function GroupCard({
     const dayNames = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 
     return (
-        <Card className="flex flex-col h-full">
+        <Card className="flex flex-col h-full bg-t-glass">
             <CardHeader>
                 <div className="flex justify-between items-start gap-4">
                     <div className="min-w-0">
-                        <CardTitle className="truncate">{group.name}</CardTitle>
-                        <CardDescription className="line-clamp-2">
-                            {group.description}
-                        </CardDescription>
+                        <CardTitle className="truncate text-lg">{group.name}</CardTitle>
+                        {group.description && (
+                            <CardDescription className="line-clamp-2">
+                                {group.description}
+                            </CardDescription>
+                        )}
                     </div>
                     <div className="flex gap-1 shrink-0">
                         <Button variant="ghost" size="icon" onClick={() => onEdit(group)}>
@@ -72,7 +74,7 @@ export function GroupCard({
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>Slett gruppe?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        Dette vil fjerne gruppen og alle dens medlemskap.
+                                        Dette vil slette gruppen og alle dens medlemmer.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
@@ -92,7 +94,7 @@ export function GroupCard({
                     {group.training_group_member.map((tgm) => (
                         <div
                             key={tgm.member?.id}
-                            className="flex justify-between items-center text-sm p-2 bg-muted/50 rounded"
+                            className="flex justify-between items-center text-sm p-2 bg-t-glass-field rounded"
                         >
                             <span className="truncate pr-2">{tgm.member?.name}</span>
                             <Button
@@ -111,11 +113,11 @@ export function GroupCard({
 
                 <Sheet>
                     <SheetTrigger asChild>
-                        <Button variant="outline" className="w-full">
+                        <Button variant="outline" className="w-full bg-t-glass-inner">
                             Legg til medlem
                         </Button>
                     </SheetTrigger>
-                    <SheetContent>
+                    <SheetContent className="bg-t-glass backdrop-blur-md">
                         <SheetHeader>
                             <SheetTitle className="text-lg">Legg til i {group.name}</SheetTitle>
                         </SheetHeader>
@@ -133,7 +135,7 @@ export function GroupCard({
                                     onChange={(e) => onSearchMembers(e.target.value)}
                                 />
                             </div>
-                            <div className="space-y-1">
+                            <div className="flex flex-col gap-1 bg-t-glass-inner h-100 overflow-y-auto rounded-md">
                                 {foundMembers.map((m) => (
                                     <Button
                                         key={m.id}
@@ -161,7 +163,7 @@ export function GroupCard({
 
                 <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                        <h4 className="text-sm font-semibold flex items-center gap-2">
+                        <h4 className="text-base font-semibold flex items-center gap-2">
                             <Clock className="w-4 h-4" /> Treningstider
                         </h4>
                         <Button
@@ -175,13 +177,13 @@ export function GroupCard({
                     </div>
 
                     {group.training_group_schedule?.length === 0 ? (
-                        <p className="text-xs text-muted-foreground italic">Ingen tider satt.</p>
+                        <p className="text-sm text-muted-foreground italic">Ingen tider satt.</p>
                     ) : (
                         <div className="grid gap-2">
                             {group.training_group_schedule?.map((s) => (
                                 <div
                                     key={s.id}
-                                    className="text-xs bg-primary/5 border border-primary/10 p-2 rounded flex justify-between items-center"
+                                    className="text-xs bg-t-glass-field border border-primary/10 p-2 rounded flex justify-between items-center"
                                 >
                                     <div>
                                         <span className="font-bold">

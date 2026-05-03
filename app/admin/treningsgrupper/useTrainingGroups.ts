@@ -123,7 +123,7 @@ export function useTrainingGroups() {
     const handleDeleteGroup = async (id: number) => {
         const res = await fetch(`/api/admin/treningsgruppe/${id}`, { method: "DELETE" });
         if (res.ok) {
-            toast.success("Slettet");
+            toast.success("Gruppe slettet");
             void fetchGroups();
         }
     };
@@ -134,7 +134,7 @@ export function useTrainingGroups() {
             body: JSON.stringify({ member_id: memberId }),
         });
         if (res.ok) {
-            toast.success("Lagt til");
+            toast.success("Medlem lagt til i gruppe");
             void fetchGroups();
         }
     };
@@ -145,7 +145,7 @@ export function useTrainingGroups() {
             { method: "DELETE" },
         );
         if (res.ok) {
-            toast.success("Fjernet");
+            toast.success("Medlem fjernet fra gruppe");
             void fetchGroups();
         }
     };
@@ -158,7 +158,7 @@ export function useTrainingGroups() {
             body: JSON.stringify(newSchedule),
         });
         if (res.ok) {
-            toast.success("Tid lagt til");
+            toast.success("Treningstid lagt til");
             setIsScheduleSheetOpen(false);
             void fetchGroups();
         }
@@ -169,7 +169,7 @@ export function useTrainingGroups() {
             method: "DELETE",
         });
         if (res.ok) {
-            toast.success("Fjernet");
+            toast.success("Treningstid slettet");
             void fetchGroups();
         }
     };
