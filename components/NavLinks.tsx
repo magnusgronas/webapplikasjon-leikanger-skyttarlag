@@ -41,7 +41,7 @@ export default function NavLinks({ onClick }: NavLinksProps) {
                 href={link.href || "#"}
                 onClick={onClick}
                 className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-md px-3 py-4 md:py-2 text-sm font-medium transition-colors",
                     isSubLink && "ml-2",
                     isActive
                         ? "bg-primary text-primary-foreground shadow-sm"
