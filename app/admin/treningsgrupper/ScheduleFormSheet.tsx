@@ -44,7 +44,7 @@ export function ScheduleFormSheet({
                             <option value="">Velg bane...</option>
                             {lanes.map((l) => (
                                 <option key={l.id} value={l.id}>
-                                    {l.name}
+                                    {l.name} {l.distance}m
                                 </option>
                             ))}
                         </select>

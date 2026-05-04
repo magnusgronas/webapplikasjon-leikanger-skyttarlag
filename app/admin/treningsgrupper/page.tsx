@@ -44,7 +44,7 @@ export default function TrainingGroupsPage() {
 
     return (
         <div className="-m-4 min-h-[calc(100%+2rem)] app-bg">
-            <div className="max-w-5xl mx-auto p-8 md:p-10 lg:p-12">
+            <div className="max-w-5xl mx-auto p-8 md:p-10 lg:p-12 space-y-4">
                 <div className="flex justify-between items-center">
                     <h1 className="text-3xl font-bold">Treningsgrupper</h1>
                     <Button
