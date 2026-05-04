@@ -8,6 +8,6 @@ export const deleteFromR2 = async (publicUrl: string, imageUrl: string) => {
         new DeleteObjectCommand({
             Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
             Key: path,
-        })
+        }),
     );
 };

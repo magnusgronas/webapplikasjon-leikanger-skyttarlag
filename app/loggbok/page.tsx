@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
-import Main from "@/components/loggbok/main"
+import Main from "@/components/loggbok/main";
 import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
 import { compressImage } from "@/lib/loggbok/image_compression_helper";
@@ -26,8 +26,6 @@ export default function Page() {
                 setSelectedLog(data.logs[0] ?? null);
             });
     }, []);
-
-
 
     const handleDelete = async (id: number) => {
         await fetch(`/api/loggbok/${id}`, {
@@ -74,8 +72,8 @@ export default function Page() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ log: log }),
         });
-        setLogs(prev => prev.map(l => l.id === selectedLog.id ? { ...l, log } : l));
-    }
+        setLogs((prev) => prev.map((l) => (l.id === selectedLog.id ? { ...l, log } : l)));
+    };
 
     //Uploads a picture to the r2 storage bucket
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,38 +115,37 @@ export default function Page() {
     }, [selectedLog, fetchImages]);
 
     return (
-            <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
-                <Sidebar
-                    loggbokArkiv={logs}
-                    onDelete={handleDelete}
-                    setSelectedLog={setSelectedLog}
-                    selectedLog={selectedLog}
-                    open={sidebarOpen}
-                    setOpen={setSidebarOpen}
-                />
-                <div className={cn(
+        <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
+            <Sidebar
+                loggbokArkiv={logs}
+                onDelete={handleDelete}
+                setSelectedLog={setSelectedLog}
+                selectedLog={selectedLog}
+                open={sidebarOpen}
+                setOpen={setSidebarOpen}
+            />
+            <div
+                className={cn(
                     "h-full flex-1 p-4",
-                    sidebarOpen ? "invisible md:visible" : "visible"
-                )}>
-                    <Main
-                        key={selectedLog?.id}
-                        reservations={reservations}
-                        onRefresh={refresh}
-                        handleCreate={handleCreate}
-                        handleMarked={handleMarked}
-                        handleSave={handleSave}
-                        selectedLog={selectedLog}
-                        setSelectedLog={setSelectedLog}
-                        handleUpload={handleUpload}
-                        images={images}
-                        handleDeleteImage={handleDeleteImage}
-                        sidebarOpen={sidebarOpen}
-                        setSidebarOpen={setSidebarOpen}
-
-
-                    />
-                </div>
-
-            </main>
-        );
+                    sidebarOpen ? "invisible md:visible" : "visible",
+                )}
+            >
+                <Main
+                    key={selectedLog?.id}
+                    reservations={reservations}
+                    onRefresh={refresh}
+                    handleCreate={handleCreate}
+                    handleMarked={handleMarked}
+                    handleSave={handleSave}
+                    selectedLog={selectedLog}
+                    setSelectedLog={setSelectedLog}
+                    handleUpload={handleUpload}
+                    images={images}
+                    handleDeleteImage={handleDeleteImage}
+                    sidebarOpen={sidebarOpen}
+                    setSidebarOpen={setSidebarOpen}
+                />
+            </div>
+        </main>
+    );
 }
