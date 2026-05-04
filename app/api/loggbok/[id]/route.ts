@@ -1,23 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { resolveCurrentMember } from "@/lib/dugnad/current-member";
+import { deleteImageRow } from "@/lib/loggbok/image";
+import { resolveRequest } from "@/lib/loggbok/resolve-request";
+import { deleteLoggbokImages } from "@/lib/loggbok/delete-images";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
 );
-
-//auth and params resolver
-const resolveRequest = async (request: Request, context: { params: Promise<{ id: string }> }) => {
-    const member = await resolveCurrentMember(request);
-    if (!member.ok)
-        return {
-            ok: false as const,
-            response: NextResponse.json({ error: member.error }, { status: member.status }),
-        };
-    const { id } = await context.params;
-    return { ok: true as const, member, id };
-};
 
 //Updates either the log text or marks reservation as logged
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -28,20 +18,20 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         const body = await request.json().catch(() => ({}));
 
         if (body.log !== undefined) {
-            //Update log text
             const { error } = await supabase
                 .from("loggbok")
                 .update({ log: body.log })
                 .eq("id", resolved.id)
                 .eq("skytter_id", resolved.member.context.memberId);
+
             if (error) throw error;
         } else {
-            //marks reservation as logged
             const { error } = await supabase
                 .from("reservation")
                 .update({ is_logged: true })
                 .eq("id", resolved.id)
                 .eq("member_id", resolved.member.context.memberId);
+
             if (error) throw error;
         }
 
@@ -58,6 +48,9 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     if (!resolved.ok) return resolved.response;
 
     try {
+        await deleteLoggbokImages(resolved.id);
+        await deleteImageRow(resolved.id);
+
         const { error } = await supabase
             .from("loggbok")
             .delete()

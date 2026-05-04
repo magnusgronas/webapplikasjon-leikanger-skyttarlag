@@ -3,13 +3,16 @@
 import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
 import Main from "@/components/loggbok/main";
-import { LoggbokEntry, Reservation } from "@/lib/loggbok/helper_functions";
+import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
+import { compressImage } from "@/lib/loggbok/image_compression_helper";
 
 export default function Page() {
     const [logs, setLogs] = useState<LoggbokEntry[]>([]);
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
     const [reservations, setReservations] = useState<Reservation[]>([]);
+    const [images, setImages] = useState<LoggbokImage[]>([]);
+    const [sidebarOpen, setSidebarOpen] = useState(true);
 
     useEffect(() => {
         fetch("/api/loggbok")
@@ -72,6 +75,45 @@ export default function Page() {
         setLogs((prev) => prev.map((l) => (l.id === selectedLog.id ? { ...l, log } : l)));
     };
 
+    //Uploads a picture to the r2 storage bucket
+    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!selectedLog || !e.target.files?.[0]) return;
+        const file = e.target.files[0];
+
+        //Uses the loggbok image compression helper
+        const compressed_file = await compressImage(file);
+
+        const formData = new FormData();
+        formData.append("file", compressed_file);
+
+        await fetch(`/api/loggbok/${selectedLog.id}/image`, {
+            method: "POST",
+            body: formData,
+        });
+        await fetchImages(selectedLog.id);
+    };
+
+    const fetchImages = useCallback(async (loggbokId: number) => {
+        const res = await fetch(`/api/loggbok/${loggbokId}/image`);
+        if (!res.ok) return;
+        const data = await res.json();
+        setImages(data.images);
+    }, []);
+
+    const handleDeleteImage = async (imageId: number) => {
+        if (!selectedLog) return;
+        await fetch(`/api/loggbok/${selectedLog.id}/image`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageId }),
+        });
+        await fetchImages(selectedLog.id); // refresh images after delete
+    };
+
+    useEffect(() => {
+        if (selectedLog) fetchImages(selectedLog.id);
+    }, [selectedLog, fetchImages]);
+
     return (
         <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
             <Sidebar
@@ -79,8 +121,15 @@ export default function Page() {
                 onDelete={handleDelete}
                 setSelectedLog={setSelectedLog}
                 selectedLog={selectedLog}
+                open={sidebarOpen}
+                setOpen={setSidebarOpen}
             />
-            <div className="h-full flex-1 p-4">
+            <div
+                className={cn(
+                    "h-full flex-1 p-4",
+                    sidebarOpen ? "invisible md:visible" : "visible",
+                )}
+            >
                 <Main
                     key={selectedLog?.id}
                     reservations={reservations}
@@ -90,6 +139,11 @@ export default function Page() {
                     handleSave={handleSave}
                     selectedLog={selectedLog}
                     setSelectedLog={setSelectedLog}
+                    handleUpload={handleUpload}
+                    images={images}
+                    handleDeleteImage={handleDeleteImage}
+                    sidebarOpen={sidebarOpen}
+                    setSidebarOpen={setSidebarOpen}
                 />
             </div>
         </main>

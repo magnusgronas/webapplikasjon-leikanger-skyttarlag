@@ -12,6 +12,7 @@
         "**/.git/**",
         "**/pnpm-lock.yaml",
         "**/.github/**",
-        "**/.local/**"
+        "**/.local/**",
+        "app/api/loggbok/[id]/image/route.ts"
     ]
 }
