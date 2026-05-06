@@ -158,7 +158,7 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                         <SheetHeader className="p-6 pb-4 border-b sticky top-0">
                             <SheetTitle className="text-2xl flex items-center gap-3">
                                 {bane.name}
-                                <span className="text-xs px-2 py-1 rounded-md backdrop-blur-md font-medium tracking-wider text-muted-foreground">
+                                <span className="text-xs px-2 py-1 rounded-md bg-t-glass-inner font-semibold tracking-wider text-muted-foreground">
                                     {bane.distance}m
                                 </span>
                             </SheetTitle>

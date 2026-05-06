@@ -1,4 +1,5 @@
 import BanerSkeleton from "@/components/baner/BanerSkeleton";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils/tw";
 import { ChevronRight, MapPin, Target } from "lucide-react";
@@ -77,8 +78,9 @@ export default function BaneResultater({
                                 <Target className="w-6 h-6" />
                             </div>
                             <div>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
                                     <h4 className="font-semibold text-lg">{bane.name}</h4>
+                                    <span className="text-xs bg-t-glass-inner px-2 py-1 tracking-wider text-muted-foreground rounded-md font-semibold">{bane.distance}m</span>
                                 </div>
 
                                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -86,8 +88,6 @@ export default function BaneResultater({
                                         <MapPin className="w-3 h-3" />
                                         <span>{bane.is_inside ? "Inne" : "Ute"}</span>
                                     </span>
-                                    <Separator orientation="vertical" />
-                                    <span>{bane.distance}m</span>
                                     <Separator
                                         orientation="vertical"
                                         className="hidden md:inline h-0.75"
