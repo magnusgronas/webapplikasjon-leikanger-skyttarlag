@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { buildAuthenticatedJson, getAuthenticatedRouteClient } from "@/lib/auth/route-session";
 import { dfs } from "@/lib/dfs/client";
 import { getDfsCookiesForRoute, hasCookies } from "@/lib/dfs/route-cookies";
+import { getClientIp } from "@/lib/security/rate-limit";
+import { checkDfsDataRateLimit } from "@/lib/security/rate-limit-config";
 import { createRouteClient } from "@/lib/supabase/route";
 
 type ApplyCookies = (response: NextResponse) => NextResponse;
@@ -34,6 +36,14 @@ export const fetchDfsJson = async (
         return {
             ok: false,
             response: createRouteClient(req).applyCookies(unauthorized),
+        };
+    }
+
+    const limited = checkDfsDataRateLimit(routeClient.authUserId, getClientIp(req));
+    if (limited) {
+        return {
+            ok: false,
+            response: routeClient.applyCookies(limited),
         };
     }
 
