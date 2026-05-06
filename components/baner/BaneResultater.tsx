@@ -79,7 +79,7 @@ export default function BaneResultater({
                             <div>
                                 <div className="flex items-center gap-2">
                                     <h4 className="font-semibold text-lg">{bane.name}</h4>
-                                    <span className="text-xs bg-t-glass-inner px-2 py-1 tracking-wider text-muted-foreground rounded-md font-semibold">{bane.distance}m</span>
+                                    <span className="text-xs bg-t-glass-inner px-2 py-1 tracking-wider text-muted-foreground rounded-md font-semibold shadow-md">{bane.distance}m</span>
                                 </div>
 
                                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
