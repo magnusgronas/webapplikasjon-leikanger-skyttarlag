@@ -5,6 +5,8 @@ import type { DfsRefreshTarget } from "@/lib/dfs/client";
 import type { RegistrationPageData } from "@/lib/dfs/parse-registration-page";
 import { loadRegistrationPage, type ExerciseOverride } from "@/lib/dfs/registration";
 import { getDfsCookiesForRoute, hasCookies } from "@/lib/dfs/route-cookies";
+import { getClientIp } from "@/lib/security/rate-limit";
+import { checkDfsDataRateLimit } from "@/lib/security/rate-limit-config";
 import { createRouteClient } from "@/lib/supabase/route";
 
 export type ApplyCookies = (response: NextResponse) => NextResponse;
@@ -45,6 +47,14 @@ export const requireDfsMember = async (req: Request): Promise<DfsMemberOk | DfsM
             response: applyCookies(
                 NextResponse.json({ error: "not_authenticated" }, { status: 401 }),
             ),
+        };
+    }
+
+    const limited = checkDfsDataRateLimit(routeClient.authUserId, getClientIp(req));
+    if (limited) {
+        return {
+            ok: false,
+            response: routeClient.applyCookies(limited),
         };
     }
 
