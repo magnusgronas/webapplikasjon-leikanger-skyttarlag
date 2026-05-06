@@ -1,5 +1,4 @@
 import BanerSkeleton from "@/components/baner/BanerSkeleton";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils/tw";
 import { ChevronRight, MapPin, Target } from "lucide-react";
