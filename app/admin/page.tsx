@@ -42,40 +42,38 @@ const AdminCardLink = ({ href, title, description }: AdminCardLinkProps) => (
 export default function Page() {
     return (
         <Guard>
-            <div className="-mx-4 -mt-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
-                <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-8">
-                    <div>
-                        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                            Administrasjon av Leikanger Skytterlag
-                        </h1>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <AdminCardLink
-                            href="/admin/medlemmer"
-                            title="Medlemsoversikt"
-                            description="Medlemsoversikt og administrasjon i skytterlaget."
-                        />
-                        <AdminCardLink
-                            href="/admin/treningsgrupper"
-                            title="Opprett treningsgrupper"
-                            description="Opprett en ny treningsgruppe, legg til medlemmer og sett treningsted og tid"
-                        />
-                        <AdminCardLink
-                            href="/dugnad"
-                            title="Opprette dugnadsoppgaver"
-                            description="Opprett nye dugnadsoppgaver som medlemmer kan melde seg på."
-                        />
-                        <AdminCardLink
-                            href="/dugnad/admin/workload"
-                            title="Belastningsoversikt"
-                            description="Oversikt over hvem som bidrar mest i skytterlaget."
-                        />
-                        <AdminCardLink
-                            href="/dokumentbank"
-                            title="Dokumentbank"
-                            description="Last opp, endre, eller slett dokumenter fra skytterlaget."
-                        />
-                    </div>
+            <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-8 text-t-text-body">
+                <div>
+                    <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                        Administrasjon av Leikanger Skytterlag
+                    </h1>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <AdminCardLink
+                        href="/admin/medlemmer"
+                        title="Medlemsoversikt"
+                        description="Medlemsoversikt og administrasjon i skytterlaget."
+                    />
+                    <AdminCardLink
+                        href="/admin/treningsgrupper"
+                        title="Opprett treningsgrupper"
+                        description="Opprett en ny treningsgruppe, legg til medlemmer og sett treningsted og tid"
+                    />
+                    <AdminCardLink
+                        href="/dugnad"
+                        title="Opprette dugnadsoppgaver"
+                        description="Opprett nye dugnadsoppgaver som medlemmer kan melde seg på."
+                    />
+                    <AdminCardLink
+                        href="/dugnad/admin/workload"
+                        title="Belastningsoversikt"
+                        description="Oversikt over hvem som bidrar mest i skytterlaget."
+                    />
+                    <AdminCardLink
+                        href="/dokumentbank"
+                        title="Dokumentbank"
+                        description="Last opp, endre, eller slett dokumenter fra skytterlaget."
+                    />
                 </div>
             </div>
         </Guard>

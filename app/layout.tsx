@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Noto_Sans } from "next/font/google";
+import { JetBrains_Mono, Noto_Sans, Roboto_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/app/styles/globals.css";
 import { Header } from "@/components/Header";
@@ -16,6 +16,11 @@ const notoSans = Noto_Sans({
 
 const jetbrainsMono: NextFontWithVariable = JetBrains_Mono({
     variable: "--font-jetbrains-mono",
+    subsets: ["latin"],
+});
+
+const robotoSerif = Roboto_Serif({
+    variable: "--font-roboto-serif",
     subsets: ["latin"],
 });
 
@@ -37,23 +42,22 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 className={cn(
                     jetbrainsMono.variable,
                     notoSans.variable,
-                    "font-sans antialiased flex h-dvh",
+                    robotoSerif.variable,
+                    "font-sans antialiased flex min-h-dvh",
                 )}
+                id="app-main-scroll"
             >
                 <Providers>
                     <Sidebar />
-                    <div
-                        id="app-main-scroll"
-                        className={cn("flex flex-col flex-1 md:bg-nav overflow-y-auto")}
-                    >
+                    <div className={cn("flex flex-col flex-1 md:bg-nav min-h-dvh")}>
                         <Header />
                         <main
                             className={cn(
-                                "flex flex-1 flex-col md:overflow-auto px-4 pb-0 pt-4 md:rounded-tl-2xl md:border-t md:border-l",
+                                "flex flex-1 flex-col md:rounded-tl-2xl md:border-t md:border-l app-bg",
                             )}
                         >
-                            <div className="flex-1">{children}</div>
-                            <div className="-mx-4 mt-auto">
+                            <div className="flex-1 px-4 pt-4">{children}</div>
+                            <div className="mt-auto">
                                 <Footer />
                             </div>
                         </main>

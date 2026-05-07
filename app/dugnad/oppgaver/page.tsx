@@ -56,7 +56,7 @@ const items: Item[] = [
 
 export default function Page() {
     return (
-        <div className="-m-4 flex min-h-[calc(100%+2rem)] flex-col items-center gap-6 app-bg p-4 text-t-text-body md:justify-center">
+        <div className="flex flex-col items-center gap-6 text-t-text-body md:justify-center p-4">
             <div className="text-center space-y-4 max-w-lg">
                 <h1 className="font-title text-3xl">Dugnadsoppgaver</h1>
                 <p>

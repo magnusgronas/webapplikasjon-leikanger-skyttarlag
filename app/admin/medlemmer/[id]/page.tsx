@@ -63,36 +63,34 @@ export default function Page() {
     }
 
     return (
-        <div className="-m-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
-            <div className="mx-auto w-full max-w-sm py-12 sm:py-20">
-                <div className="space-y-5">
-                    <div>
-                        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Medlem</h1>
-                        <p className="mt-1 text-sm text-t-text-secondary">
-                            Medlemsinformasjon for admin
-                        </p>
-                    </div>
-
-                    <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
-                        {loading && (
-                            <p className="py-8 text-center text-sm text-t-text-muted">Laster...</p>
-                        )}
-
-                        {error && (
-                            <p className="py-8 text-center text-sm text-t-error">
-                                Kunne ikke hente medlem. ({error})
-                            </p>
-                        )}
-
-                        {card && <MemberInfo card={card} />}
-
-                        <div className="pt-4 text-center">
-                            <Link href="/admin/medlemmer" className="text-sm underline">
-                                Tilbake til oversikt
-                            </Link>
-                        </div>
-                    </section>
+        <div className="mx-auto w-full max-w-sm py-12 sm:py-20 text-t-text-body">
+            <div className="space-y-5">
+                <div>
+                    <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Medlem</h1>
+                    <p className="mt-1 text-sm text-t-text-secondary">
+                        Medlemsinformasjon for admin
+                    </p>
                 </div>
+
+                <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
+                    {loading && (
+                        <p className="py-8 text-center text-sm text-t-text-muted">Laster...</p>
+                    )}
+
+                    {error && (
+                        <p className="py-8 text-center text-sm text-t-error">
+                            Kunne ikke hente medlem. ({error})
+                        </p>
+                    )}
+
+                    {card && <MemberInfo card={card} />}
+
+                    <div className="pt-4 text-center">
+                        <Link href="/admin/medlemmer" className="text-sm underline">
+                            Tilbake til oversikt
+                        </Link>
+                    </div>
+                </section>
             </div>
         </div>
     );

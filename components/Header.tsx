@@ -23,7 +23,7 @@ export const Header = () => {
                         (loggedIn ? (
                             <Link href="/profil">
                                 <Button variant="ghost" className="gap-2 px-2 sm:px-3">
-                                    <UserCircle className="w-6 h-6" />
+                                    <UserCircle className="md:w-6 md:h-6" />
                                     <span className="hidden md:inline font-medium">Min profil</span>
                                 </Button>
                             </Link>

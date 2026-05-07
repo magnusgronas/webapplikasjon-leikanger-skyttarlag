@@ -73,7 +73,7 @@ export default function Page() {
     };
 
     return (
-        <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
+        <div className={cn("flex h-full")}>
             <Sidebar
                 loggbokArkiv={logs}
                 onDelete={handleDelete}
@@ -92,6 +92,6 @@ export default function Page() {
                     setSelectedLog={setSelectedLog}
                 />
             </div>
-        </main>
+        </div>
     );
 }
