@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Plus } from "lucide-react";
 import { GroupCard } from "./GroupCard";
 import { GroupFormDialog } from "./GroupFormDialog";
+import { EditGroupBasicDialog } from "./EditGroupBasicDialog";
 import { ScheduleFormSheet } from "./ScheduleFormSheet";
 import { useTrainingGroups } from "./useTrainingGroups";
 
@@ -14,6 +15,8 @@ export default function TrainingGroupsPage() {
         loading,
         isGroupSheetOpen,
         setIsGroupSheetOpen,
+        isBasicEditOpen,
+        setIsBasicEditOpen,
         editingGroup,
         setEditingGroup,
         isScheduleSheetOpen,
@@ -67,14 +70,14 @@ export default function TrainingGroupsPage() {
                 <Plus className="h-4 w-4" /> Ny gruppe
             </Button>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {groups.map((group) => (
                     <GroupCard
                         key={group.id}
                         group={group}
                         onEdit={(g) => {
                             setEditingGroup(g);
-                            setIsGroupSheetOpen(true);
+                            setIsBasicEditOpen(true);
                         }}
                         onDelete={handleDeleteGroup}
                         onRemoveMember={handleRemoveMember}
@@ -100,6 +103,13 @@ export default function TrainingGroupsPage() {
                 onSave={handleSaveGroup}
                 lanes={lanes}
                 onSearchMembers={onSearchMembers}
+            />
+
+            <EditGroupBasicDialog
+                open={isBasicEditOpen}
+                onOpenChange={setIsBasicEditOpen}
+                group={editingGroup}
+                onSave={handleSaveGroup}
             />
 
             <ScheduleFormSheet

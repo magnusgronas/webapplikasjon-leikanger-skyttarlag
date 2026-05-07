@@ -73,7 +73,6 @@ export default function Home() {
             <div className="flex items-center justify-center h-32 bg-t-glass rounded-xl">
                 <h1>Placeholder for infokort</h1>
             </div>
-            {/* 1. Welcome Section */}
             <section className="space-y-2">
                 {loggedIn && profileLoading ? (
                     <div className="space-y-4">
@@ -100,7 +99,6 @@ export default function Home() {
                 )}
             </section>
 
-            {/* 2. Quick Actions Grid */}
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {actions.map((action) => {
                     if (!loggedIn) return null;

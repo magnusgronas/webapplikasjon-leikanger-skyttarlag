@@ -11,6 +11,7 @@ export function useTrainingGroups() {
     const [loading, setLoading] = useState(true);
 
     const [isGroupSheetOpen, setIsGroupSheetOpen] = useState(false);
+    const [isBasicEditOpen, setIsBasicEditOpen] = useState(false);
     const [editingGroup, setEditingGroup] = useState<Partial<TrainingGroup> | null>(null);
     const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
     const [activeGroupId, setActiveGroupId] = useState<number | null>(null);
@@ -180,6 +181,8 @@ export function useTrainingGroups() {
         loading,
         isGroupSheetOpen,
         setIsGroupSheetOpen,
+        isBasicEditOpen,
+        setIsBasicEditOpen,
         editingGroup,
         setEditingGroup,
         isScheduleSheetOpen,
