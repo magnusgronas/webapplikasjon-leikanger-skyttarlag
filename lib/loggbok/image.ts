@@ -8,7 +8,7 @@ const supabase = createClient(
 export const getLoggbokImages = async (loggbokId: string) => {
     const { data, error } = await supabase
         .from("loggbok_image")
-        .select("image_url")
+        .select("id, image_url")
         .eq("loggbok_id", loggbokId);
 
     if (error) throw error;

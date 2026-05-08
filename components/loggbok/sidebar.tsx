@@ -36,7 +36,7 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                     ? "relative min-w-full  md:min-w-0 md:w-1/5"
                     : "hidden md:block md:w-12",
             )}>
-            <div className={`flex ${open ? "items-center" : "justify-center"}`}>
+            <div className={`flex h-10 ${open ? "items-center" : "justify-center"}`}>
                 {open && <p className="hidden md:block">Arkiv</p>}
                 <Button variant="ghost" size="icon" onClick={() => setOpen(!open)}>
                     <Folder />

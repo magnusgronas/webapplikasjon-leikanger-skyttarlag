@@ -92,6 +92,7 @@ export async function DELETE(
 
         const path = image.image_url.replace(`${process.env.CLOUDFLARE_R2_PUBLIC_URL}/`, "");
 
+
         await r2.send(new DeleteObjectCommand({
             Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
             Key: path,

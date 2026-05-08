@@ -127,7 +127,7 @@ export default function Page() {
                     setOpen={setSidebarOpen}
                 />
                 <div className={cn(
-                    "h-full flex-1 p-4",
+                    "h-full flex-1 ",
                     sidebarOpen ? "invisible md:visible" : "visible"
                 )}>
                     <Main
