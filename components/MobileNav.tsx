@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import NavLinks from "@/components/NavLinks";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
 
 export const MobileNav = () => {
     const [open, setOpen] = useState(false);
@@ -33,8 +34,20 @@ export const MobileNav = () => {
                         <SheetTitle>Leikanger Skyttarlag</SheetTitle>
                         <SheetDescription>Finn hva du leter etter</SheetDescription>
                     </SheetHeader>
-                    <div className="flex-1 overflow-y-auto px-2 -mt-2">
+                    <div className="flex-1 overflow-y-auto px-2">
                         <NavLinks onClick={() => setOpen(false)} />
+                        {!loggedIn && (
+                            <div className="flex flex-col items-center">
+                                <div className="px-2 py-4 text-muted-foreground">
+                                    Logg inn for å få tilgang til alle funksjoner
+                                </div>
+                                <Link href="/logg-inn">
+                                    <Button variant="default" size="sm">
+                                        Logg inn
+                                    </Button>
+                                </Link>
+                            </div>
+                        )}
                     </div>
                     <div className="mt-auto p-2 flex flex-col gap-4">
                         <Separator />

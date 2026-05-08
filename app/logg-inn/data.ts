@@ -4,16 +4,26 @@ export type LoginStatus =
     | "USER_IS_LOCKED"
     | "USER_DELETED_FROM_WINORG"
     | "TWO_FACTOR_REQUIRED"
-    | "TWO_FACTOR_UNAVAILABLE";
+    | "TWO_FACTOR_UNAVAILABLE"
+    | "RATE_LIMITED";
 
-export type OtpStatus = "OTP_DISPATACHED" | "OTP_DISPATCH_FAILED" | "WRONG_USERNAME_OR_PASSWORD";
+export type OtpStatus =
+    | "OTP_DISPATACHED"
+    | "OTP_DISPATCH_FAILED"
+    | "WRONG_USERNAME_OR_PASSWORD"
+    | "RATE_LIMITED";
 
 export type OtpVerifyStatus =
     | "SUCCESSFULLY_LOGGED_IN"
     | "OTP_VERIFICATION_FAILED"
-    | "WRONG_USERNAME_OR_PASSWORD";
+    | "WRONG_USERNAME_OR_PASSWORD"
+    | "RATE_LIMITED";
 
-export type ForgotStatus = "PASSWORD_SENT" | "USER_NOT_FOUND" | "EMAIL_UNAVAILABLE";
+export type ForgotStatus =
+    | "PASSWORD_SENT"
+    | "USER_NOT_FOUND"
+    | "EMAIL_UNAVAILABLE"
+    | "RATE_LIMITED";
 
 export type LoginStep = "credentials" | "twoFactor" | "forgot";
 export type OtpMethod = "sms" | "email";
@@ -46,6 +56,7 @@ const STATUS_MESSAGES = new Map<string, string>([
     ["USER_NOT_FOUND", "Bruker ikke funnet"],
     ["EMAIL_UNAVAILABLE", "Ingen e-post registrert — kontakt DFS"],
     ["PASSWORD_SENT", "Nytt passord er sendt på e-post"],
+    ["RATE_LIMITED", "For mange forsøk. Prøv igjen om litt."],
 ]);
 
 export const statusMsg = (status: string): string => STATUS_MESSAGES.get(status) ?? "Noe gikk galt";
