@@ -156,110 +156,104 @@ export default function Page() {
     };
 
     return (
-        <div className="-mx-4 -mt-4 min-h-[calc(100%+2rem)] app-bg p-3 text-t-text-body sm:p-4">
-            <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-4">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                        Dokumentbank
-                    </h1>
-                    <p className="mt-1 text-sm text-t-text-secondary">
-                        Dokumenter for skytterlaget.
-                    </p>
+        <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-4 text-t-text-body">
+            <div>
+                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Dokumentbank</h1>
+                <p className="mt-1 text-sm text-t-text-secondary">Dokumenter for skytterlaget.</p>
+            </div>
+
+            <section className="rounded-md border border-t-glass-border bg-t-glass p-3 backdrop-blur-md sm:p-4 space-y-3">
+                <div className="flex items-end justify-between gap-3">
+                    <label className="flex w-full max-w-sm flex-col gap-1 text-xs font-medium text-t-text-secondary">
+                        Søk
+                        <input
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Søk på dokumentnavn"
+                            className="rounded-md border border-t-glass-field bg-t-glass-field-inner px-3 py-2 text-sm text-t-text-body"
+                        />
+                    </label>
+
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            onClick={() => setShowUpload((v) => !v)}
+                            className="h-10 rounded-lg border border-t-primary-hover bg-t-primary px-4 text-sm font-medium text-t-primary-fg"
+                        >
+                            {showUpload ? "Lukk" : "+ Last opp dokument"}
+                        </button>
+                    )}
+                </div>
+                <div className="inline-flex rounded-full border border-t-glass-inner-border bg-t-glass-inner p-1 backdrop-blur-sm">
+                    {CATEGORY_PILLS.map((c) => {
+                        const selected = categoryPill === c;
+                        return (
+                            <button
+                                key={c}
+                                type="button"
+                                onClick={() => setCategoryPill(c)}
+                                className={`rounded-full px-3 py-1 text-sm transition-colors ${
+                                    selected
+                                        ? "bg-t-primary text-t-primary-fg"
+                                        : "text-t-text-tertiary hover:bg-t-glass-hover"
+                                }`}
+                            >
+                                {c === "alle" ? "Alle" : c}
+                            </button>
+                        );
+                    })}
                 </div>
 
-                <section className="rounded-md border border-t-glass-border bg-t-glass p-3 backdrop-blur-md sm:p-4 space-y-3">
-                    <div className="flex items-end justify-between gap-3">
-                        <label className="flex w-full max-w-sm flex-col gap-1 text-xs font-medium text-t-text-secondary">
-                            Søk
-                            <input
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Søk på dokumentnavn"
-                                className="rounded-md border border-t-glass-field bg-t-glass-field-inner px-3 py-2 text-sm text-t-text-body"
-                            />
-                        </label>
+                {isAdmin && showUpload && (
+                    <UploadPanel
+                        showUpload={showUpload}
+                        setShowUploadAction={setShowUpload}
+                        showToggleButton={false}
+                        uploadName={uploadName}
+                        setUploadNameAction={setUploadName}
+                        uploadCategory={uploadCategory}
+                        setUploadCategoryAction={setUploadCategory}
+                        uploading={uploading}
+                        uploadError={uploadError}
+                        onFileChangeAction={(f) => setFile(f)}
+                        selectedFileName={file?.name}
+                        canUpload={Boolean(uploadName.trim()) && Boolean(file)}
+                        onUploadAction={upload}
+                        onCancelAction={() => {
+                            setShowUpload(false);
+                            setUploadError("");
+                        }}
+                    />
+                )}
 
-                        {isAdmin && (
-                            <button
-                                type="button"
-                                onClick={() => setShowUpload((v) => !v)}
-                                className="h-10 rounded-lg border border-t-primary-hover bg-t-primary px-4 text-sm font-medium text-t-primary-fg"
-                            >
-                                {showUpload ? "Lukk" : "+ Last opp dokument"}
-                            </button>
-                        )}
-                    </div>
-                    <div className="inline-flex rounded-full border border-t-glass-inner-border bg-t-glass-inner p-1 backdrop-blur-sm">
-                        {CATEGORY_PILLS.map((c) => {
-                            const selected = categoryPill === c;
-                            return (
-                                <button
-                                    key={c}
-                                    type="button"
-                                    onClick={() => setCategoryPill(c)}
-                                    className={`rounded-full px-3 py-1 text-sm transition-colors ${
-                                        selected
-                                            ? "bg-t-primary text-t-primary-fg"
-                                            : "text-t-text-tertiary hover:bg-t-glass-hover"
-                                    }`}
-                                >
-                                    {c === "alle" ? "Alle" : c}
-                                </button>
-                            );
-                        })}
-                    </div>
+                {loading && <p className="text-sm text-t-text-tertiary">Laster...</p>}
+                {errorText && <p className="text-sm text-t-error">{errorText}</p>}
 
-                    {isAdmin && showUpload && (
-                        <UploadPanel
-                            showUpload={showUpload}
-                            setShowUploadAction={setShowUpload}
-                            showToggleButton={false}
-                            uploadName={uploadName}
-                            setUploadNameAction={setUploadName}
-                            uploadCategory={uploadCategory}
-                            setUploadCategoryAction={setUploadCategory}
-                            uploading={uploading}
-                            uploadError={uploadError}
-                            onFileChangeAction={(f) => setFile(f)}
-                            selectedFileName={file?.name}
-                            canUpload={Boolean(uploadName.trim()) && Boolean(file)}
-                            onUploadAction={upload}
-                            onCancelAction={() => {
-                                setShowUpload(false);
-                                setUploadError("");
-                            }}
-                        />
-                    )}
-
-                    {loading && <p className="text-sm text-t-text-tertiary">Laster...</p>}
-                    {errorText && <p className="text-sm text-t-error">{errorText}</p>}
-
-                    {!loading && !errorText && (
-                        <DocumentsTable
-                            rows={filteredRows.map((r) => ({
-                                id: r.id,
-                                name: r.name,
-                                category: r.category,
-                                createdAt: r.createdAt,
-                            }))}
-                            isAdmin={isAdmin}
-                            formatDateAction={formatDate}
-                            onDownloadAction={(id) => void download(id)}
-                            onDeleteAction={(id) => void deleteDoc(id)}
-                            editingId={editingId}
-                            editName={editName}
-                            setEditNameAction={setEditName}
-                            editCategory={editCategory}
-                            setEditCategoryAction={setEditCategory}
-                            editSaving={editSaving}
-                            editError={editError}
-                            onStartEditAction={startEdit}
-                            onCancelEditAction={() => setEditingId(null)}
-                            onSaveEditAction={() => void saveEdit()}
-                        />
-                    )}
-                </section>
-            </div>
+                {!loading && !errorText && (
+                    <DocumentsTable
+                        rows={filteredRows.map((r) => ({
+                            id: r.id,
+                            name: r.name,
+                            category: r.category,
+                            createdAt: r.createdAt,
+                        }))}
+                        isAdmin={isAdmin}
+                        formatDateAction={formatDate}
+                        onDownloadAction={(id) => void download(id)}
+                        onDeleteAction={(id) => void deleteDoc(id)}
+                        editingId={editingId}
+                        editName={editName}
+                        setEditNameAction={setEditName}
+                        editCategory={editCategory}
+                        setEditCategoryAction={setEditCategory}
+                        editSaving={editSaving}
+                        editError={editError}
+                        onStartEditAction={startEdit}
+                        onCancelEditAction={() => setEditingId(null)}
+                        onSaveEditAction={() => void saveEdit()}
+                    />
+                )}
+            </section>
         </div>
     );
 }

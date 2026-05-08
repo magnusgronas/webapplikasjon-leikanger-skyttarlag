@@ -7,6 +7,7 @@ import {
     SheetDescription,
 } from "@/components/ui/sheet";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useProfileState } from "@/app/profil/useProfileState";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { cn } from "@/lib/utils/tw";
 import Link from "next/link";
@@ -37,11 +38,6 @@ interface BookingData {
 interface AvailabilityData {
     num_targets: number;
     bookings: BookingData[];
-}
-
-interface UserProfile {
-    skytterId: string;
-    name: string;
 }
 
 interface BookingSheetProps {
@@ -78,7 +74,7 @@ const isTimeInBooking = (time: string, booking: BookingData) => {
 
 export default function BookingSheet({ bane, filterDate, onClose }: BookingSheetProps) {
     const { loggedIn } = useAuth();
-    const [profile, setProfile] = useState<UserProfile | null>(null);
+    const { card: profile } = useProfileState();
 
     const [valgtTid, setValgtTid] = useState<string | null>(null);
     const [valgtSkive, setValgtSkive] = useState<number | null>(null);
@@ -106,16 +102,6 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
     ];
 
     const isDesktop = useMediaQuery("(min-width: 768px)");
-
-    useEffect(() => {
-        if (loggedIn) {
-            fetch("/api/profile")
-                .then((res) => (res.ok ? res.json() : null))
-                .then((data) => {
-                    if (data) setProfile(data);
-                });
-        }
-    }, [loggedIn]);
 
     // Hent tilgjengelige skiver for valgt tid
     useEffect(() => {

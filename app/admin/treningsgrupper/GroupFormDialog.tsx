@@ -17,6 +17,8 @@ import { Search, UserPlus, UserMinus, ChevronRight, ChevronLeft, Loader2, X } fr
 import { TrainingGroup, Member, Lane, Schedule } from "./types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 interface GroupFormDialogProps {
     open: boolean;
@@ -42,6 +44,8 @@ export function GroupFormDialog({
     onSearchMembers,
 }: GroupFormDialogProps) {
     const [step, setStep] = useState(1);
+    const [laneTargets, setLaneTargets] = useState(0);
+    const [rangeVal, setRangeVal] = useState([1, 5]);
     const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
     const [selectedMembers, setSelectedMembers] = useState<Member[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
@@ -75,6 +79,8 @@ export function GroupFormDialog({
         setSelectedMembers([]);
         setSearchQuery("");
         setSearchResults([]);
+        setLaneTargets(0);
+        setRangeVal([1, 5]);
         setTempSchedule({
             day_of_week: 1,
             start_time: "12:00",
@@ -95,6 +101,7 @@ export function GroupFormDialog({
     };
 
     const isLastStep = step === 3;
+    const days = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
 
     return (
         <Dialog
@@ -120,9 +127,13 @@ export function GroupFormDialog({
                         ))}
                     </div>
                 </DialogHeader>
-                <div className="py-4 min-h-75">
-                    {step === 1 && (
-                        <div className="space-y-4">
+                <div className="py-4 min-h-75 overflow-hidden relative">
+                    <div
+                        className="flex transition-transform duration-300 ease-in-out"
+                        style={{ transform: `translateX(-${(step - 1) * 100}%)` }}
+                    >
+                        {/* STEP 1 */}
+                        <div className="min-w-full space-y-4 px-1">
                             <div className="space-y-2">
                                 <Label>Navn</Label>
                                 <Input
@@ -148,10 +159,9 @@ export function GroupFormDialog({
                                 />
                             </div>
                         </div>
-                    )}
 
-                    {step === 2 && (
-                        <div className="space-y-4">
+                        {/* STEP 2 */}
+                        <div className="min-w-full space-y-4 px-1">
                             <div className="relative">
                                 {isSearching ? (
                                     <Loader2 className="absolute left-2 top-2.5 h-4 w-4 animate-spin text-primary" />
@@ -198,58 +208,107 @@ export function GroupFormDialog({
                                 ))}
                             </div>
                         </div>
-                    )}
 
-                    {step === 3 && (
-                        <div className="space-y-4">
-                            <div className="space-y-2">
-                                <Label>Velg bane</Label>
-                                <select
-                                    className="w-full p-2 border rounded-md text-sm"
+                        {/* STEP 3 */}
+                        <div className="min-w-full space-y-4 px-1">
+                            <div className="flex gap-4">
+                                <Label htmlFor="select-lane" className="text-base">
+                                    Velg bane
+                                </Label>
+                                <NativeSelect
+                                    id="select-lane"
                                     value={tempSchedule.lane_id || ""}
-                                    onChange={(e) =>
+                                    onChange={(e) => {
+                                        const laneId = Number(e.target.value);
                                         setTempSchedule({
                                             ...tempSchedule,
-                                            lane_id: Number(e.target.value),
-                                        })
-                                    }
+                                            lane_id: laneId,
+                                        });
+
+                                        const selectedLane = lanes.find((l) => l.id === laneId);
+                                        if (selectedLane) {
+                                            setLaneTargets(selectedLane.num_targets);
+                                            if (rangeVal[1] > selectedLane.num_targets) {
+                                                setRangeVal([1, 5]);
+                                            }
+                                        } else {
+                                            setLaneTargets(0);
+                                        }
+                                    }}
                                 >
-                                    <option value="">Ingen fast tid</option>
+                                    <NativeSelectOption value="">Ingen fast tid</NativeSelectOption>
                                     {lanes.map((l) => (
-                                        <option key={l.id} value={l.id}>
+                                        <NativeSelectOption key={l.id} value={l.id}>
                                             {l.name} {l.distance}m
-                                        </option>
+                                        </NativeSelectOption>
                                     ))}
-                                </select>
+                                </NativeSelect>
                             </div>
                             {tempSchedule.lane_id && (
-                                <div className="flex justify-center items-center gap-4">
-                                    <span>Fra</span>
-                                    <Input
-                                        type="time"
-                                        value={tempSchedule.start_time}
-                                        onChange={(e) =>
-                                            setTempSchedule({
-                                                ...tempSchedule,
-                                                start_time: e.target.value,
-                                            })
-                                        }
+                                <>
+                                    <div className="flex gap-4">
+                                        <Label htmlFor="day-select" className="text-base mr-4">
+                                            Ukedag
+                                        </Label>
+                                        <NativeSelect id="day-select" className="pr-26">
+                                            {days.map((d, i) => (
+                                                <NativeSelectOption key={d} value={i + 1}>
+                                                    {d}
+                                                </NativeSelectOption>
+                                            ))}
+                                        </NativeSelect>
+                                    </div>
+                                    <Separator />
+                                    <Label className="text-base">Klokkeslett</Label>
+                                    <div className="flex justify-center items-center gap-4">
+                                        <span>Fra</span>
+                                        <Input
+                                            type="time"
+                                            value={tempSchedule.start_time}
+                                            onChange={(e) =>
+                                                setTempSchedule({
+                                                    ...tempSchedule,
+                                                    start_time: e.target.value,
+                                                })
+                                            }
+                                        />
+                                        <span>Til</span>
+                                        <Input
+                                            type="time"
+                                            value={tempSchedule.end_time}
+                                            onChange={(e) =>
+                                                setTempSchedule({
+                                                    ...tempSchedule,
+                                                    end_time: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <Separator />
+                                    <div className="flex flex-row items-center justify-between">
+                                        <Label
+                                            htmlFor="target-slider"
+                                            className="font-medium text-base"
+                                        >
+                                            Skiver
+                                        </Label>
+                                        <span className="text-muted-foreground">
+                                            {rangeVal.join(" – ")}
+                                        </span>
+                                    </div>
+                                    <Slider
+                                        id="target-slider"
+                                        className=""
+                                        value={rangeVal}
+                                        onValueChange={setRangeVal}
+                                        max={laneTargets}
+                                        min={1}
+                                        step={1}
                                     />
-                                    <span>Til</span>
-                                    <Input
-                                        type="time"
-                                        value={tempSchedule.end_time}
-                                        onChange={(e) =>
-                                            setTempSchedule({
-                                                ...tempSchedule,
-                                                end_time: e.target.value,
-                                            })
-                                        }
-                                    />
-                                </div>
+                                </>
                             )}
                         </div>
-                    )}
+                    </div>
                 </div>
                 <DialogFooter className="flex justify-between sm:justify-between w-full">
                     <Button

@@ -15,32 +15,32 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     try {
         const resolvedParams = await context.params;
         const laneId = resolvedParams.id;
-        const { data: lane, error: laneError } = await supabase
-            .from("lanes")
-            .select("num_targets")
-            .eq("id", laneId)
-            .single();
-
-        if (laneError) throw laneError;
 
         const dateObj = new Date(date);
         const dayOfWeek = dateObj.getDay() === 0 ? 7 : dateObj.getDay();
 
-        const { data: reservations, error: resError } = await supabase
-            .from("reservation")
-            .select("target_number, start_time, end_time")
-            .eq("lane_id", laneId)
-            .eq("reservation_date", date);
+        // fra 750-800 ms til 100-150 x.x
+        const [laneRes, reservationsRes, schedulesRes] = await Promise.all([
+            supabase.from("lanes").select("num_targets").eq("id", laneId).single(),
+            supabase
+                .from("reservation")
+                .select("target_number, start_time, end_time")
+                .eq("lane_id", laneId)
+                .eq("reservation_date", date),
+            supabase
+                .from("training_group_schedule")
+                .select("start_time, end_time, target_start, target_end")
+                .eq("lane_id", laneId)
+                .eq("day_of_week", dayOfWeek),
+        ]);
 
-        if (resError) throw resError;
+        if (laneRes.error) throw laneRes.error;
+        if (reservationsRes.error) throw reservationsRes.error;
+        if (schedulesRes.error) throw schedulesRes.error;
 
-        const { data: groupSchedules, error: schedError } = await supabase
-            .from("training_group_schedule")
-            .select("start_time, end_time, target_start, target_end, training_group(name)")
-            .eq("lane_id", laneId)
-            .eq("day_of_week", dayOfWeek);
-
-        if (schedError) throw schedError;
+        const lane = laneRes.data;
+        const reservations = reservationsRes.data;
+        const groupSchedules = schedulesRes.data;
 
         const scheduleBookings: { target_number: number; start_time: string; end_time: string }[] =
             [];
