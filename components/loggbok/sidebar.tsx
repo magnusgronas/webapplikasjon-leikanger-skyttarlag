@@ -1,8 +1,8 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button"
-import { Trash2, Folder } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Trash2, Folder } from "lucide-react";
 import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import { cn } from "@/lib/utils/tw";
@@ -15,8 +15,14 @@ interface SidebarProps {
     open: boolean;
     setOpen: (open: boolean) => void;
 }
-export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelectedLog, open, setOpen}: SidebarProps){
-
+export default function Sidebar({
+    loggbokArkiv,
+    onDelete,
+    selectedLog,
+    setSelectedLog,
+    open,
+    setOpen,
+}: SidebarProps) {
     const [search, setSearch] = useState("");
 
     //formats date inot norwegian date
@@ -25,7 +31,6 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
     };
 
     const filtered = loggbokArkiv.filter((entry) => formatDate(entry.dato).includes(search));
-
 
     return (
         <div
@@ -37,6 +42,7 @@ export default function Sidebar({loggbokArkiv, onDelete, selectedLog, setSelecte
                     : "hidden md:block md:w-12",
             )}>
             <div className={`flex h-10 ${open ? "items-center" : "justify-center"}`}>
+
                 {open && <p className="hidden md:block">Arkiv</p>}
                 <Button variant="ghost" size="icon" onClick={() => setOpen(!open)}>
                     <Folder />

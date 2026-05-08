@@ -10,10 +10,7 @@ const supabase = createClient(
 );
 
 //Updates either the log text or marks reservation as logged
-export async function PATCH(
-    request: Request,
-    context: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
     const resolved = await resolveRequest(request, context);
     if (!resolved.ok) return resolved.response;
 
@@ -41,18 +38,12 @@ export async function PATCH(
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error("PATCH /api/loggbok/[id] error:", error);
-        return NextResponse.json(
-            { error: "Internal Server Error" },
-            { status: 500 }
-        );
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
 //deletes a log
-export async function DELETE(
-    request: Request,
-    context: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
     const resolved = await resolveRequest(request, context);
     if (!resolved.ok) return resolved.response;
 
@@ -71,10 +62,6 @@ export async function DELETE(
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error("DELETE /api/loggbok/[id] error:", error);
-        return NextResponse.json(
-            { error: "Internal Server Error" },
-            { status: 500 }
-        );
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
-

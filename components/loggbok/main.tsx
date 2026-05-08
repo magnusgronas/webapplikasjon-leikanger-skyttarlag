@@ -1,8 +1,8 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
-import {Button} from "@/components/ui/button";
-import { Plus, Upload, Trash2, Folder} from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Plus, Upload, Trash2, Folder } from "lucide-react";
 import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
@@ -22,10 +22,21 @@ interface MainProps {
     handleDeleteImage: (imageId: number) => Promise<void>;
     sidebarOpen: boolean;
     setSidebarOpen: (open: boolean) => void;
-
 }
 
-export default function Main({reservations, onRefresh, handleCreate, handleMarked, handleSave, selectedLog, handleUpload, images, handleDeleteImage, sidebarOpen, setSidebarOpen}: MainProps) {
+export default function Main({
+    reservations,
+    onRefresh,
+    handleCreate,
+    handleMarked,
+    handleSave,
+    selectedLog,
+    handleUpload,
+    images,
+    handleDeleteImage,
+    sidebarOpen,
+    setSidebarOpen,
+}: MainProps) {
     const [logText, setLogText] = useState(selectedLog?.log ?? "");
     const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
 
@@ -55,7 +66,6 @@ export default function Main({reservations, onRefresh, handleCreate, handleMarke
                         {selectedLog ? formatDate(selectedLog.dato) : ""}
                     </h1>
                 </div>
-
             </div>
             <Textarea
                 value={logText}

@@ -3,17 +3,14 @@ import { resolveCurrentMember } from "@/lib/dugnad/current-member";
 
 export const resolveRequest = async (
     request: Request,
-    context: { params: Promise<{ id: string }> }
+    context: { params: Promise<{ id: string }> },
 ) => {
     const member = await resolveCurrentMember(request);
 
     if (!member.ok) {
         return {
             ok: false as const,
-            response: NextResponse.json(
-                { error: member.error },
-                { status: member.status }
-            ),
+            response: NextResponse.json({ error: member.error }, { status: member.status }),
         };
     }
 

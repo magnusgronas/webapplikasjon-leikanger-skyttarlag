@@ -46,29 +46,36 @@ export default function LoggbokSheet({
                 </SheetHeader>
                 <div className="flex flex-col gap-2 overflow-y-auto max-h-full">
                     {/*Lists all non-logged reservations*/}
-                    {reservations.map(r => (
+                    {reservations.map((r) => (
                         <div key={r.id} className="flex w-full items-center border-b py-2 pr-5">
                             <span className="flex flex-1 justify-center items-center text-xs font-medium md:text-sm">
                                 {formatDate(r.reservation_date)} - Lane {r.lane_id}
                             </span>
                             <div className="flex gap-3">
-                                <Button className="h-6 w-8 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg md:h-8 md:w-12" onClick={() => {
-                                    handleCreate(r);
-                                    setOpen(false)
-                                }}>
+                                <Button
+                                    className="h-6 w-8 text-white rounded-lg border border-t-primary-hover bg-t-primary text-sm font-medium text-t-primary-fg md:h-8 md:w-12"
+                                    onClick={() => {
+                                        handleCreate(r);
+                                        setOpen(false);
+                                    }}
+                                >
                                     <Check />
                                 </Button>
-                                <Button variant="ghost" className="h-6 w-8 text-white rounded-lg border  bg-t-glass-field text-sm font-medium text-t-text-tertiary  md:h-8 md:w-12"
-                                        onClick={() => {
-                                            const confirmed = window.confirm("Er du sikker på at du vil slette?");
-                                            if (!confirmed) return;
-                                            handleMarked(r);
-                                            onRefresh()
-                                }}>
+                                <Button
+                                    variant="ghost"
+                                    className="h-6 w-8 text-white rounded-lg border  bg-t-glass-field text-sm font-medium text-t-text-tertiary  md:h-8 md:w-12"
+                                    onClick={() => {
+                                        const confirmed = window.confirm(
+                                            "Er du sikker på at du vil slette?",
+                                        );
+                                        if (!confirmed) return;
+                                        handleMarked(r);
+                                        onRefresh();
+                                    }}
+                                >
                                     <X />
                                 </Button>
                             </div>
-
                         </div>
                     ))}
                 </div>

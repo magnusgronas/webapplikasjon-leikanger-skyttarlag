@@ -3,7 +3,6 @@
 import { Fragment, useState } from "react";
 import { DocumentCategorySelect } from "./DocumentCategorySelect";
 
-
 export type DocumentRow = {
     id: number;
     name: string;
@@ -157,7 +156,10 @@ export const DocumentsTable = ({
 
                                                     <label className="flex flex-col gap-1 text-xs font-medium text-t-text-secondary">
                                                         Kategori
-                                                        <DocumentCategorySelect value={editCategory} onChangeAction={setEditCategoryAction} />
+                                                        <DocumentCategorySelect
+                                                            value={editCategory}
+                                                            onChangeAction={setEditCategoryAction}
+                                                        />
                                                     </label>
                                                 </div>
 

@@ -16,10 +16,7 @@ export const getLoggbokImages = async (loggbokId: string) => {
 };
 
 export const deleteImageRow = async (imageId: string) => {
-    const { error } = await supabase
-        .from("loggbok_image")
-        .delete()
-        .eq("id", imageId);
+    const { error } = await supabase.from("loggbok_image").delete().eq("id", imageId);
 
     if (error) throw error;
 };

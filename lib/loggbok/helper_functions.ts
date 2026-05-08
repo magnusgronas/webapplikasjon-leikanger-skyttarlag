@@ -1,6 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 
-
 export interface LoggbokEntry {
     id: number;
     reservation_id: number;
@@ -101,5 +100,4 @@ export const updateLog = async (id: number, log: string) => {
     const { error } = await supabase.from("loggbok").update({ log: log }).eq("id", id);
 
     if (error) throw error;
-}
-
+};
