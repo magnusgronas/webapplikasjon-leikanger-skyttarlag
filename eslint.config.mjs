@@ -34,6 +34,9 @@ const eslintConfig = defineConfig([
         files: ["test/**/*.ts"],
         rules: {
             "no-secrets/no-secrets": "off",
+            "sonarjs/no-os-command-from-path": "off",
+            "sonarjs/sql-queries": "off",
+            "sonarjs/slow-regex": "off",
         },
     },
     // Override default ignores of eslint-config-next.
