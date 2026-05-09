@@ -37,10 +37,12 @@ export default function Sidebar({
             className={cn(
                 "flex flex-col gap-4 p-3 transition-all duration-300",
                 "md:relative md:h-[calc(100vh+2rem)]",
-                open ? "relative min-w-full  md:min-w-0 md:w-1/5" : "hidden md:block md:w-12",
-            )}
-        >
-            <div className={`flex ${open ? "items-center" : "justify-center"}`}>
+                open
+                    ? "relative min-w-full  md:min-w-0 md:w-1/5"
+                    : "hidden md:block md:w-12",
+            )}>
+            <div className={`flex h-10 ${open ? "items-center" : "justify-center"}`}>
+
                 {open && <p className="hidden md:block">Arkiv</p>}
                 <Button variant="ghost" size="icon" onClick={() => setOpen(!open)}>
                     <Folder />
