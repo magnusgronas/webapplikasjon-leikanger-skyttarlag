@@ -107,7 +107,8 @@ export async function addTrainingGroupSchedule(
     if (overlapError) return { data: null, error: overlapError };
 
     if (overlaps && overlaps.length > 0) {
-        const groupName = (overlaps[0].training_group as any)?.name || "en annen gruppe";
+        const groupData = overlaps[0].training_group as { name: string } | null;
+        const groupName = groupData?.name || "en annen gruppe";
         return {
             data: null,
             error: {

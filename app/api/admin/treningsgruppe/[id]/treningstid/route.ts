@@ -11,7 +11,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const { data: res, error } = await addTrainingGroupSchedule(ctx, data);
 
         if (error) {
-            if ((error as any).code === "overlap") {
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "code" in error &&
+                error.code === "overlap"
+            ) {
                 return buildAuthenticatedJson(
                     req,
                     ctx.routeClient.applyCookies,

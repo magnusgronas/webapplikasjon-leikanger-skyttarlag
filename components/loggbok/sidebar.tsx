@@ -2,7 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Trash2, Folder } from "lucide-react";
+import { Trash2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import { cn } from "@/lib/utils/tw";
@@ -37,15 +37,17 @@ export default function Sidebar({
             className={cn(
                 "flex flex-col gap-4 p-3 transition-all duration-300",
                 "md:relative md:h-[calc(100vh+2rem)]",
-                open
-                    ? "relative min-w-full  md:min-w-0 md:w-1/5"
-                    : "hidden md:block md:w-12",
-            )}>
-            <div className={`flex h-10 ${open ? "items-center" : "justify-center"}`}>
-
+                open ? "relative min-w-full  md:min-w-0 md:w-1/5" : "hidden md:block md:w-12",
+            )}
+        >
+            <div className="flex h-10 items-center justify-between">
                 {open && <p className="hidden md:block">Arkiv</p>}
-                <Button variant="ghost" size="icon" onClick={() => setOpen(!open)}>
-                    <Folder />
+                <Button variant="ghost" size="icon-lg" onClick={() => setOpen(!open)}>
+                    {open ? (
+                        <PanelLeftClose className="w-6! h-6!" />
+                    ) : (
+                        <PanelLeftOpen className="w-6! h-6!" />
+                    )}
                 </Button>
             </div>
 

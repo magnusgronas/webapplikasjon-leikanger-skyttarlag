@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { VolunteerTasksPayload } from "@/app/dugnad/data";
 import { type AdminTaskFilter, matchesTaskFilter } from "@/lib/dugnad/task-filter";
 import type { TaskMutationInput } from "@/lib/dugnad/task-mutation";
@@ -57,7 +57,11 @@ export const useDugnadState = () => {
     }, [swrError]);
 
     const authError = errorCode === "not_authenticated";
-    const currentError = loadError || (errorCode && errorCode !== "not_authenticated" ? getServerErrorMessage(errorCode, "Kunne ikke laste dugnadoppgaver.") : "");
+    const currentError =
+        loadError ||
+        (errorCode && errorCode !== "not_authenticated"
+            ? getServerErrorMessage(errorCode, "Kunne ikke laste dugnadoppgaver.")
+            : "");
 
     const toggleRegistration = async (taskId: string) => {
         setLoadError("");

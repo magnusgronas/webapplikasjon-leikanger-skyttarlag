@@ -90,13 +90,15 @@ export const useEventState = () => {
         isLoading: loadingEvents,
         mutate: mutateEvents,
     } = useSWR<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
-    const rawEvents = eventsData?.events || [];
+    const rawEvents = useMemo(() => eventsData?.events || [], [eventsData]);
     const events = useMemo(() => markClosed(rawEvents), [rawEvents]);
 
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
 
     const { data: eventDetail, isLoading: loadingDetail } = useSWR<EventDetail>(
-        selectedEvent ? `/api/events/${selectedEvent.eventId}?arrType=${selectedEvent.arrType}` : null,
+        selectedEvent
+            ? `/api/events/${selectedEvent.eventId}?arrType=${selectedEvent.arrType}`
+            : null,
         {
             onSuccess: (detail) => {
                 if (detail.registrationClosed && selectedEvent) {
@@ -107,14 +109,20 @@ export const useEventState = () => {
         },
     );
 
-    const [groupParams, setGroupParams] = useState<{ groupId: number; exerciseId?: string; date?: string } | null>(null);
+    const [groupParams, setGroupParams] = useState<{
+        groupId: number;
+        exerciseId?: string;
+        date?: string;
+    } | null>(null);
     const { data: slotsData, isLoading: loadingSlots } = useSWR<{ slots: TargetSlot[] }>(
         selectedEvent && groupParams
-            ? `/api/events/${selectedEvent.eventId}/groups/${groupParams.groupId}?${new URLSearchParams({
-                  arrType: selectedEvent.arrType,
-                  ...(groupParams.exerciseId ? { exerciseId: groupParams.exerciseId } : {}),
-                  ...(groupParams.date ? { date: groupParams.date } : {}),
-              }).toString()}`
+            ? `/api/events/${selectedEvent.eventId}/groups/${groupParams.groupId}?${new URLSearchParams(
+                  {
+                      arrType: selectedEvent.arrType,
+                      ...(groupParams.exerciseId ? { exerciseId: groupParams.exerciseId } : {}),
+                      ...(groupParams.date ? { date: groupParams.date } : {}),
+                  },
+              ).toString()}`
             : null,
     );
     const slots = slotsData?.slots || [];

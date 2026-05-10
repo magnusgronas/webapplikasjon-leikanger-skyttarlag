@@ -221,7 +221,8 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
 
                                             const erFullbooket =
                                                 ledigePlasser === 0 ||
-                                                (toTimer && !timeSlots.includes(getNextHour(tid))) ||
+                                                (toTimer &&
+                                                    !timeSlots.includes(getNextHour(tid))) ||
                                                 isPastTime();
 
                                             return (

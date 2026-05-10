@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/tw";
 import Sidebar from "@/components/loggbok/sidebar";
 import Main from "@/components/loggbok/main";
 import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_functions";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { compressImage } from "@/lib/loggbok/image_compression_helper";
 import useSWR from "swr";
 
@@ -22,26 +22,22 @@ export default function Page() {
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
-    const logs = loggbokData?.logs || [];
-    const reservations = loggbokData?.reservations || [];
+    const logs = useMemo(() => loggbokData?.logs || [], [loggbokData]);
+    const reservations = useMemo(() => loggbokData?.reservations || [], [loggbokData]);
+
+    const activeLog = useMemo(() => selectedLog || logs[0] || null, [selectedLog, logs]);
 
     const { data: imageData, mutate: mutateImages } = useSWR<ImagesResponse>(
-        selectedLog ? `/api/loggbok/${selectedLog.id}/image` : null,
+        activeLog ? `/api/loggbok/${activeLog.id}/image` : null,
     );
-    const images = imageData?.images || [];
-
-    useEffect(() => {
-        if (!selectedLog && logs.length > 0) {
-            setSelectedLog(logs[0]);
-        }
-    }, [logs, selectedLog]);
+    const images = useMemo(() => imageData?.images || [], [imageData]);
 
     const handleDelete = async (id: number) => {
         await fetch(`/api/loggbok/${id}`, {
             method: "DELETE",
         });
         await mutateLoggbok();
-        if (selectedLog?.id === id) {
+        if (activeLog?.id === id) {
             setSelectedLog(logs.find((l) => l.id !== id) ?? null);
         }
     };
@@ -74,8 +70,8 @@ export default function Page() {
     //takes the id of the selected log in arkiv,
     //and then updates the log column, and then updateds the rest of the logs to update textarea
     const handleSave = async (log: string) => {
-        if (!selectedLog) return;
-        await fetch(`/api/loggbok/${selectedLog.id}`, {
+        if (!activeLog) return;
+        await fetch(`/api/loggbok/${activeLog.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ log: log }),
@@ -85,7 +81,7 @@ export default function Page() {
 
     //Uploads a picture to the r2 storage bucket
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (!selectedLog || !e.target.files?.[0]) return;
+        if (!activeLog || !e.target.files?.[0]) return;
         const file = e.target.files[0];
 
         //Uses the loggbok image compression helper
@@ -94,7 +90,7 @@ export default function Page() {
         const formData = new FormData();
         formData.append("file", compressed_file);
 
-        await fetch(`/api/loggbok/${selectedLog.id}/image`, {
+        await fetch(`/api/loggbok/${activeLog.id}/image`, {
             method: "POST",
             body: formData,
         });
@@ -102,8 +98,8 @@ export default function Page() {
     };
 
     const handleDeleteImage = async (imageId: number) => {
-        if (!selectedLog) return;
-        await fetch(`/api/loggbok/${selectedLog.id}/image`, {
+        if (!activeLog) return;
+        await fetch(`/api/loggbok/${activeLog.id}/image`, {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ imageId }),
@@ -112,26 +108,24 @@ export default function Page() {
     };
 
     return (
-        <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
+        <main className="flex">
             <Sidebar
                 loggbokArkiv={logs}
                 onDelete={handleDelete}
                 setSelectedLog={setSelectedLog}
-                selectedLog={selectedLog}
+                selectedLog={activeLog}
                 open={sidebarOpen}
                 setOpen={setSidebarOpen}
             />
-            <div
-                className={cn("h-full flex-1 ", sidebarOpen ? "invisible md:visible" : "visible")}
-            >
+            <div className={cn("h-full flex-1 ", sidebarOpen ? "invisible md:visible" : "visible")}>
                 <Main
-                    key={selectedLog?.id}
+                    key={activeLog?.id}
                     reservations={reservations}
                     onRefresh={refresh}
                     handleCreate={handleCreate}
                     handleMarked={handleMarked}
                     handleSave={handleSave}
-                    selectedLog={selectedLog}
+                    selectedLog={activeLog}
                     setSelectedLog={setSelectedLog}
                     handleUpload={handleUpload}
                     images={images}

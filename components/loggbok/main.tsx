@@ -2,7 +2,7 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Plus, Upload, Trash2, Folder } from "lucide-react";
+import { Plus, Upload, Trash2, Folder, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
@@ -51,10 +51,14 @@ export default function Main({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="md:hidden flex-shrink-0"
+                        className="md:hidden shrink-0"
                         onClick={() => setSidebarOpen(!sidebarOpen)}
                     >
-                        <Folder className="h-5 w-5" />
+                        {sidebarOpen ? (
+                            <PanelLeftClose className="h-6! w-6!" />
+                        ) : (
+                            <PanelLeftOpen className="h-6! w-6!" />
+                        )}
                     </Button>
                     <h1 className="text-lg sm:text-xl md:text-2xl font-semibold tracking-tight truncate">
                         Loggbok

@@ -52,19 +52,41 @@ export function useTrainingGroups() {
         }
     };
 
+    const saveMembersAndSchedule = async (
+        groupId: number,
+        memberIds: string[],
+        schedule: Partial<Schedule> | null,
+    ) => {
+        for (const memberId of memberIds) {
+            await fetch(`/api/admin/treningsgruppe/${groupId}/medlemmer`, {
+                method: "POST",
+                body: JSON.stringify({ member_id: memberId }),
+            });
+        }
+        if (schedule) {
+            const schRes = await fetch(`/api/admin/treningsgruppe/${groupId}/treningstid`, {
+                method: "POST",
+                body: JSON.stringify(schedule),
+            });
+            if (!schRes.ok) {
+                const body = (await schRes.json().catch(() => null)) as { error?: string } | null;
+                if (body?.error) toast.error(body.error);
+            }
+        }
+    };
+
     const handleSaveGroup = async (
         groupData: Partial<TrainingGroup>,
         memberIds: string[],
         schedule: Partial<Schedule> | null,
     ) => {
         try {
-            const method = groupData.id ? "PATCH" : "POST";
             const url = groupData.id
                 ? `/api/admin/treningsgruppe/${groupData.id}`
                 : "/api/admin/treningsgruppe";
 
             const groupRes = await fetch(url, {
-                method,
+                method: groupData.id ? "PATCH" : "POST",
                 body: JSON.stringify(groupData),
             });
 
@@ -76,27 +98,11 @@ export function useTrainingGroups() {
                 }
                 throw new Error();
             }
+
             const { group: savedGroup } = (await groupRes.json()) as { group: TrainingGroup };
 
             if (!groupData.id) {
-                for (const memberId of memberIds) {
-                    await fetch(`/api/admin/treningsgruppe/${savedGroup.id}/medlemmer`, {
-                        method: "POST",
-                        body: JSON.stringify({ member_id: memberId }),
-                    });
-                }
-                if (schedule) {
-                    const schRes = await fetch(`/api/admin/treningsgruppe/${savedGroup.id}/treningstid`, {
-                        method: "POST",
-                        body: JSON.stringify(schedule),
-                    });
-                    if (!schRes.ok) {
-                        const body = (await schRes.json().catch(() => null)) as { error?: string } | null;
-                        if (body?.error) {
-                            toast.error(body.error);
-                        }
-                    }
-                }
+                await saveMembersAndSchedule(savedGroup.id, memberIds, schedule);
             }
 
             toast.success(groupData.id ? "Gruppe oppdatert" : "Gruppe opprettet");
