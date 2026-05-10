@@ -7,6 +7,7 @@ import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_fu
 import { useCallback, useMemo, useState } from "react";
 import { compressImage } from "@/lib/loggbok/image_compression_helper";
 import useSWR from "swr";
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
 interface LoggbokResponse {
     logs: LoggbokEntry[];
@@ -20,7 +21,16 @@ interface ImagesResponse {
 export default function Page() {
     const { data: loggbokData, mutate: mutateLoggbok } = useSWR<LoggbokResponse>("/api/loggbok");
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+
+    // Initialize sidebarOpen to false on mobile, true on desktop
+    const isDesktop = useMediaQuery("(min-width: 768px)");
+    const [userToggledSidebar, setUserToggledSidebar] = useState<boolean | null>(null);
+
+    const sidebarOpen = userToggledSidebar !== null ? userToggledSidebar : isDesktop;
+
+    const setSidebarOpen = (open: boolean) => {
+        setUserToggledSidebar(open);
+    };
 
     const logs = useMemo(() => loggbokData?.logs || [], [loggbokData]);
     const reservations = useMemo(() => loggbokData?.reservations || [], [loggbokData]);
@@ -108,7 +118,7 @@ export default function Page() {
     };
 
     return (
-        <main className="flex">
+        <main className={cn("-mx-4 -mt-4 flex min-h-[calc(100vh-3.5rem)] md:min-h-0")}>
             <Sidebar
                 loggbokArkiv={logs}
                 onDelete={handleDelete}

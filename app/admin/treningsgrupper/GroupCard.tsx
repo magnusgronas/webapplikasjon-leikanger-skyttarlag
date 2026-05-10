@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { Clock, Edit2, Loader2, Plus, Search, Trash2, UserMinus, Users } from "lucide-react";
 import { Member, TrainingGroup } from "./types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
