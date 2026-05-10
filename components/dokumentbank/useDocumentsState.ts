@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import useSWR from "swr";
 
 export type DocumentRow = {
     id: number;
@@ -17,47 +18,28 @@ const formatDate = (value: string) => {
     return `${dd}.${mm}.${yyyy}`;
 };
 
+interface DocumentsResponse {
+    rows: DocumentRow[];
+}
+
 export const useDocumentsState = () => {
-    const [rows, setRows] = useState<DocumentRow[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [errorCode, setErrorCode] = useState("");
+    const {
+        data,
+        error: swrError,
+        isLoading: loading,
+        mutate,
+    } = useSWR<DocumentsResponse>("/api/dokumenter");
+
+    const rows = useMemo(() => data?.rows || [], [data]);
+
+    const errorCode = useMemo(() => {
+        if (!swrError) return "";
+        if (swrError.status === 401) return "not_authenticated";
+        return swrError.info?.error ?? "fetch_failed";
+    }, [swrError]);
 
     const [query, setQuery] = useState("");
     const [categoryPill, setCategoryPill] = useState<string>("alle");
-
-    const refresh = async () => {
-        setLoading(true);
-        setErrorCode("");
-        try {
-            const res = await fetch("/api/dokumenter", { cache: "no-store" });
-
-            if (res.status === 401) {
-                const body = (await res.json().catch(() => null)) as { error?: string } | null;
-                setErrorCode(body?.error ?? "not_authenticated");
-                setRows([]);
-                return;
-            }
-
-            if (!res.ok) {
-                const body = (await res.json().catch(() => null)) as { error?: string } | null;
-                setErrorCode(body?.error ?? "fetch_failed");
-                setRows([]);
-                return;
-            }
-
-            const data = (await res.json()) as { rows: DocumentRow[] };
-            setRows(Array.isArray(data.rows) ? data.rows : []);
-        } catch {
-            setErrorCode("network_error");
-            setRows([]);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        void refresh();
-    }, []);
 
     const filteredRows = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -73,7 +55,7 @@ export const useDocumentsState = () => {
         filteredRows,
         loading,
         errorCode,
-        refresh,
+        mutate,
         query,
         setQuery,
         categoryPill,

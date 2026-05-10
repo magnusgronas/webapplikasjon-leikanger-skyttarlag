@@ -80,3 +80,31 @@ export async function trainingGroupAdminHandler(
         );
     }
 }
+
+/**
+ * Handles the response from a training group mutation, checking for unique constraint errors.
+ */
+export function handleTrainingGroupMutationResponse(
+    req: Request,
+    routeClient: DugnadRouteClient,
+    data: unknown,
+    error: unknown,
+) {
+    if (error) {
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === "23505"
+        ) {
+            return buildAuthenticatedJson(
+                req,
+                routeClient.applyCookies,
+                { error: "group_already_exists" },
+                { status: 409 },
+            );
+        }
+        throw error;
+    }
+    return buildAuthenticatedJson(req, routeClient.applyCookies, { group: data });
+}

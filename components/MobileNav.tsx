@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-    Sheet,
-    SheetTrigger,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetDescription,
-} from "@/components/ui/sheet";
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import { useAuth } from "@/lib/auth/auth-context";
 import NavLinks from "@/components/NavLinks";
@@ -32,7 +25,6 @@ export const MobileNav = () => {
                 <SheetContent side="left" className="flex flex-col w-72">
                     <SheetHeader>
                         <SheetTitle>Leikanger Skyttarlag</SheetTitle>
-                        <SheetDescription>Finn hva du leter etter</SheetDescription>
                     </SheetHeader>
                     <div className="flex-1 overflow-y-auto px-2">
                         <NavLinks onClick={() => setOpen(false)} />
