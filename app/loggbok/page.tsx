@@ -22,7 +22,6 @@ export default function Page() {
     const { data: loggbokData, mutate: mutateLoggbok } = useSWR<LoggbokResponse>("/api/loggbok");
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
 
-    // Initialize sidebarOpen to false on mobile, true on desktop
     const isDesktop = useMediaQuery("(min-width: 768px)");
     const [userToggledSidebar, setUserToggledSidebar] = useState<boolean | null>(null);
 
@@ -52,19 +51,16 @@ export default function Page() {
         }
     };
 
-    //Handles markiing reservation "isLogged" flag to true
     const handleMarked = async (reservation: Reservation) => {
         await fetch(`/api/loggbok/${reservation.id}`, {
             method: "PATCH",
         });
     };
 
-    //refreshes the page
     const refresh = useCallback(async () => {
         await mutateLoggbok();
     }, [mutateLoggbok]);
 
-    //Creates a new log
     const handleCreate = async (reservation: Reservation) => {
         const res = await fetch("/api/loggbok", {
             method: "POST",
@@ -77,8 +73,6 @@ export default function Page() {
         setSelectedLog(newLog);
     };
 
-    //takes the id of the selected log in arkiv,
-    //and then updates the log column, and then updateds the rest of the logs to update textarea
     const handleSave = async (log: string) => {
         if (!activeLog) return;
         await fetch(`/api/loggbok/${activeLog.id}`, {
@@ -89,12 +83,10 @@ export default function Page() {
         await mutateLoggbok();
     };
 
-    //Uploads a picture to the r2 storage bucket
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!activeLog || !e.target.files?.[0]) return;
         const file = e.target.files[0];
 
-        //Uses the loggbok image compression helper
         const compressed_file = await compressImage(file);
 
         const formData = new FormData();

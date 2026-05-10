@@ -8,6 +8,7 @@ import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
 import { cn } from "@/lib/utils/tw";
 import Image from "next/image";
+import { toast } from "sonner";
 
 interface MainProps {
     reservations: Reservation[];
@@ -167,7 +168,7 @@ export default function Main({
                     </div>
 
                     {images.length > 0 ? (
-                        <div className="flex gap-4 p-4 rounded-2xl bg-t-glass-inner/30 border border-t-glass-border border-dashed overflow-x-auto custom-scrollbar">
+                        <div className="flex w-100 gap-4 p-4 rounded-2xl bg-t-glass-inner/30 border border-t-glass-border overflow-x-auto">
                             {images.map((image) => (
                                 <div key={image.id} className="relative group shrink-0">
                                     <div
@@ -192,6 +193,7 @@ export default function Main({
                                             );
                                             if (!confirmed) return;
                                             handleDeleteImage(image.id);
+                                            toast.success("Bilde slettet");
                                         }}
                                         className="absolute -top-2 -right-2 h-7 w-7 rounded-full shadow-lg opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-200"
                                     >

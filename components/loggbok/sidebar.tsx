@@ -6,6 +6,7 @@ import { Trash2, PanelLeftClose, PanelLeftOpen, Search, History } from "lucide-r
 import { LoggbokEntry } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import { cn } from "@/lib/utils/tw";
+import { toast } from "sonner";
 
 interface SidebarProps {
     loggbokArkiv: LoggbokEntry[];
@@ -115,6 +116,7 @@ export default function Sidebar({
                                                 );
                                                 if (!confirmed) return;
                                                 onDelete(fil.id);
+                                                toast.success("Logg slettet")
                                             }}
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
