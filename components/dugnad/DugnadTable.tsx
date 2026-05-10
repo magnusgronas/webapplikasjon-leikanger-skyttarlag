@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { type Task, type TaskRow } from "@/app/dugnad/data";
 import { DugnadTableRow } from "@/components/dugnad/DugnadTableRow";
 import { DugnadTaskCard } from "@/components/dugnad/DugnadTaskCard";
-import { Pagination } from "@/components/ui/Pagination";
+import { CustomPagination } from "@/components/ui/custom-pagination";
 
 const PAGE_SIZE = 10;
 
@@ -100,7 +100,7 @@ export const DugnadTable = ({
                         onAdminToggleComplete={onAdminToggleComplete}
                     />
                 ))}
-                <Pagination page={safePage} totalPages={totalPages} onPage={setPage} />
+                <CustomPagination page={safePage} totalPages={totalPages} onPage={setPage} />
             </div>
 
             {/* desktop: table layout */}
@@ -177,7 +177,7 @@ export const DugnadTable = ({
                         </table>
                     </div>
                     <div className="py-3">
-                        <Pagination page={safePage} totalPages={totalPages} onPage={setPage} />
+                        <CustomPagination page={safePage} totalPages={totalPages} onPage={setPage} />
                     </div>
                 </div>
             </div>

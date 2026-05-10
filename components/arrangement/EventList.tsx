@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { CalendarEvent } from "@/app/arrangement/data";
 import { EventCard } from "@/components/arrangement/EventCard";
-import { Pagination } from "@/components/ui/Pagination";
+import { CustomPagination } from "@/components/ui/custom-pagination";
 
 const PAGE_SIZE = 10;
 
@@ -69,7 +69,7 @@ export const EventList = ({
                     onUnregister={onUnregister}
                 />
             ))}
-            <Pagination page={safePage} totalPages={totalPages} onPage={setPage} />
+            <CustomPagination page={safePage} totalPages={totalPages} onPage={setPage} />
         </div>
     );
 };
