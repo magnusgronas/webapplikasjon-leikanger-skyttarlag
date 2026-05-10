@@ -9,6 +9,7 @@ import {
     LucideIcon,
     FileTextIcon,
     Book,
+    Dumbbell,
 } from "lucide-react";
 
 export type NavLink = {
@@ -34,7 +35,7 @@ export const navLinks = [
             {
                 title: "Belastningsoversikt",
                 href: "/dugnad/admin/workload",
-                icon: LayoutDashboard,
+                icon: Dumbbell,
                 requiresAdmin: true,
             },
         ],
