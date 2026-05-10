@@ -34,7 +34,7 @@ export default function Page() {
                         Belastningsoversikt
                     </h1>
                     <p className="mt-1 text-sm text-t-text-secondary">
-                        Oversikt på belastning til hvert enkelt medlem
+                        Oversikt på belastning til hvert enkelt medlem, basert på utførte dugnader
                     </p>
                 </div>
 
