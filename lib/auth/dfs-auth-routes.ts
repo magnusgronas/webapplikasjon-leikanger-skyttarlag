@@ -15,6 +15,8 @@ import {
     getStoredTrustedDfsSession,
     saveStoredDfsSession,
 } from "@/lib/dfs/stored-session";
+import { getClientIp, rateLimitedResponse } from "@/lib/security/rate-limit";
+import { loginBuckets } from "@/lib/security/rate-limit-config";
 
 interface DfsAuthPayload {
     status: string;
@@ -415,10 +417,17 @@ const completeAuth = async ({
  * @returns Login status from the trusted-device, DFS, or local fallback flow.
  */
 export async function handleLoginRequest(req: Request) {
+    const ip = getClientIp(req);
+    const ipOnlyLimit = loginBuckets.perIp.consume(`ip:${ip}`);
+    if (!ipOnlyLimit.allowed) return rateLimitedResponse(ipOnlyLimit);
+
     const parsed = parseEmailPassword(await req.json());
     if (!parsed) {
         return NextResponse.json({ status: "WRONG_USERNAME_OR_PASSWORD" });
     }
+
+    const perEmailLimit = loginBuckets.perEmail.consume(`ip:${ip}|email:${parsed.email}`);
+    if (!perEmailLimit.allowed) return rateLimitedResponse(perEmailLimit);
 
     const trustedDeviceResponse = await tryTrustedDeviceLogin(req, parsed.email, parsed.password);
     if (trustedDeviceResponse) {
@@ -445,10 +454,17 @@ export async function handleLoginRequest(req: Request) {
  * @returns Login status after OTP verification or local fallback.
  */
 export async function handleVerifyOtpRequest(req: Request) {
+    const ip = getClientIp(req);
+    const ipOnlyLimit = loginBuckets.perIp.consume(`ip:${ip}`);
+    if (!ipOnlyLimit.allowed) return rateLimitedResponse(ipOnlyLimit);
+
     const parsed = parseVerifyCredentials(await req.json());
     if (!parsed) {
         return NextResponse.json({ status: "OTP_VERIFICATION_FAILED" });
     }
+
+    const perEmailLimit = loginBuckets.perEmail.consume(`ip:${ip}|email:${parsed.email}`);
+    if (!perEmailLimit.allowed) return rateLimitedResponse(perEmailLimit);
 
     return completeAuth({
         req,

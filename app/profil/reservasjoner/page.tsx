@@ -296,7 +296,7 @@ export default function Page() {
                                                     </AlertDialogCancel>
                                                     <AlertDialogAction
                                                         onClick={() => slettReservasjon(res.id)}
-                                                        className="bg-red-600 text-white hover:bg-red-700"
+                                                        className="bg-red-500 text-white hover:bg-red-400"
                                                     >
                                                         Ja, avbestill
                                                     </AlertDialogAction>
