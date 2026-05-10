@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { GroupCard } from "./GroupCard";
 import { GroupFormDialog } from "./GroupFormDialog";
 import { EditGroupBasicDialog } from "./EditGroupBasicDialog";
-import { ScheduleFormSheet } from "./ScheduleFormSheet";
+import { ScheduleFormDialog } from "./ScheduleFormDialog";
 import { useTrainingGroups } from "./useTrainingGroups";
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import { AdminLoading } from "@/components/admin/AdminLoading";
@@ -110,7 +110,7 @@ export default function TrainingGroupsPage() {
                     onSave={handleSaveGroup}
                 />
 
-                <ScheduleFormSheet
+                <ScheduleFormDialog
                     open={isScheduleSheetOpen}
                     onOpenChange={setIsScheduleSheetOpen}
                     lanes={lanes}

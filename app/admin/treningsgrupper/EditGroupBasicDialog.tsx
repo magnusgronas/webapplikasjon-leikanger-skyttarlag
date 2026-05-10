@@ -55,7 +55,7 @@ export function EditGroupBasicDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-106.25">
+            <DialogContent className="bg-t-glass backdrop-blur-md">
                 <DialogHeader>
                     <DialogTitle>Rediger gruppeinfo</DialogTitle>
                 </DialogHeader>
@@ -66,6 +66,7 @@ export function EditGroupBasicDialog({
                             id="name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
+                            className="bg-t-glass-field"
                             placeholder="Gruppenavn"
                         />
                     </div>
@@ -76,7 +77,7 @@ export function EditGroupBasicDialog({
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Beskrivelse (valgfritt)"
-                            className="h-32"
+                            className="bg-t-glass-field h-32"
                         />
                     </div>
                 </div>
