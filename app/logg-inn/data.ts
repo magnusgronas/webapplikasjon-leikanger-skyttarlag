@@ -19,7 +19,11 @@ export type OtpVerifyStatus =
     | "WRONG_USERNAME_OR_PASSWORD"
     | "RATE_LIMITED";
 
-export type ForgotStatus = "PASSWORD_SENT" | "USER_NOT_FOUND" | "EMAIL_UNAVAILABLE" | "RATE_LIMITED";
+export type ForgotStatus =
+    | "PASSWORD_SENT"
+    | "USER_NOT_FOUND"
+    | "EMAIL_UNAVAILABLE"
+    | "RATE_LIMITED";
 
 export type LoginStep = "credentials" | "twoFactor" | "forgot";
 export type OtpMethod = "sms" | "email";

@@ -115,37 +115,38 @@ export default function Page() {
     }, [selectedLog, fetchImages]);
 
     return (
-        <div className={cn("flex h-full")}>
-            <Sidebar
-                loggbokArkiv={logs}
-                onDelete={handleDelete}
-                setSelectedLog={setSelectedLog}
-                selectedLog={selectedLog}
-                open={sidebarOpen}
-                setOpen={setSidebarOpen}
-            />
-            <div
-                className={cn(
-                    "h-full flex-1 p-4",
-                    sidebarOpen ? "invisible md:visible" : "visible",
-                )}
-            >
-                <Main
-                    key={selectedLog?.id}
-                    reservations={reservations}
-                    onRefresh={refresh}
-                    handleCreate={handleCreate}
-                    handleMarked={handleMarked}
-                    handleSave={handleSave}
-                    selectedLog={selectedLog}
+            <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
+                <Sidebar
+                    loggbokArkiv={logs}
+                    onDelete={handleDelete}
                     setSelectedLog={setSelectedLog}
-                    handleUpload={handleUpload}
-                    images={images}
-                    handleDeleteImage={handleDeleteImage}
-                    sidebarOpen={sidebarOpen}
-                    setSidebarOpen={setSidebarOpen}
+                    selectedLog={selectedLog}
+                    open={sidebarOpen}
+                    setOpen={setSidebarOpen}
                 />
-            </div>
-        </div>
-    );
+                <div className={cn(
+                    "h-full flex-1 ",
+                    sidebarOpen ? "invisible md:visible" : "visible"
+                )}>
+                    <Main
+                        key={selectedLog?.id}
+                        reservations={reservations}
+                        onRefresh={refresh}
+                        handleCreate={handleCreate}
+                        handleMarked={handleMarked}
+                        handleSave={handleSave}
+                        selectedLog={selectedLog}
+                        setSelectedLog={setSelectedLog}
+                        handleUpload={handleUpload}
+                        images={images}
+                        handleDeleteImage={handleDeleteImage}
+                        sidebarOpen={sidebarOpen}
+                        setSidebarOpen={setSidebarOpen}
+
+
+                    />
+                </div>
+
+            </main>
+        );
 }

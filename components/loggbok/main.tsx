@@ -123,6 +123,7 @@ export default function Main({
                         <div
                             key={image.id}
                             className={cn("relative group flex-shrink-0 cursor-pointer")}
+                            onClick={() => setEnlargedImage(image.image_url)}
                         >
                             <Image
                                 src={image.image_url}
@@ -158,7 +159,7 @@ export default function Main({
                         alt="enlarged"
                         width={1200}
                         height={800}
-                        className="max-h-[80vh] max-w-[90vw] w-auto h-auto object-contain rounded-md"
+                        className="max-h-[80vh] max-w-[90vw] md:max-w-[92vw] lg:max-w-[96vw] w-auto h-auto object-contain rounded-md"
                     />
                 </div>
             )}
