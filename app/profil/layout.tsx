@@ -20,7 +20,7 @@ export default function ProfilLayout({ children }: Readonly<{ children: ReactNod
     ];
 
     return (
-        <div className="mx-auto w-full py-12 px-6 sm:py-20 max-w-3xl text-t-text-body">
+        <div className="mx-auto w-full p-2 sm:py-20 max-w-3xl text-t-text-body">
             <div className="space-y-5">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Profil</h1>
