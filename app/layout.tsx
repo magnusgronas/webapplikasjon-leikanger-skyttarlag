@@ -43,20 +43,20 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     jetbrainsMono.variable,
                     notoSans.variable,
                     robotoSerif.variable,
-                    "font-sans antialiased flex min-h-dvh",
+                    "font-sans antialiased flex min-h-dvh max-w-[100vw] overflow-x-hidden",
                 )}
                 id="app-main-scroll"
             >
                 <Providers>
                     <Sidebar />
-                    <div className={cn("flex flex-col flex-1 md:bg-nav min-h-dvh")}>
+                    <div className={cn("flex flex-col flex-1 min-w-0 md:bg-nav min-h-dvh")}>
                         <Header />
                         <main
                             className={cn(
-                                "flex flex-1 flex-col md:rounded-tl-2xl md:border-t md:border-l app-bg",
+                                "flex flex-1 flex-col min-w-0 md:rounded-tl-2xl md:border-t md:border-l app-bg",
                             )}
                         >
-                            <div className="flex-1 px-4 pt-4">{children}</div>
+                            <div className="flex-1 min-w-0 px-4 pt-4">{children}</div>
                             <div className="mt-auto">
                                 <Footer />
                             </div>

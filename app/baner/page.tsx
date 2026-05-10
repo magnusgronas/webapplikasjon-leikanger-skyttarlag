@@ -27,7 +27,7 @@ export default function Page() {
     return (
         <div className="max-w-5xl mx-auto p-2">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight mb-2">Reserver bane</h1>
+                <h1 className="text-xl font-bold tracking-tight mb-2">Reserver bane</h1>
                 <p className="text-muted-foreground">
                     Finn en ledig bane som passer ditt behov, og reserver tid. En reservasjon varer
                     i en time. <br />
