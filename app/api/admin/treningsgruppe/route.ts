@@ -42,7 +42,17 @@ export async function POST(req: Request) {
         const { name, description } = await req.json();
         const { data, error } = await createTrainingGroup(guard, name, description);
 
-        if (error) throw error;
+        if (error) {
+            if (error.code === "23505") {
+                return buildAuthenticatedJson(
+                    req,
+                    guard.routeClient.applyCookies,
+                    { error: "group_already_exists" },
+                    { status: 409 },
+                );
+            }
+            throw error;
+        }
         return buildAuthenticatedJson(req, guard.routeClient.applyCookies, { group: data });
     } catch (error) {
         console.error("Feil ved opprettelse av gruppe:", error);

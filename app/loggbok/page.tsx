@@ -6,32 +6,44 @@ import Main from "@/components/loggbok/main";
 import { LoggbokEntry, LoggbokImage, Reservation } from "@/lib/loggbok/helper_functions";
 import { useCallback, useEffect, useState } from "react";
 import { compressImage } from "@/lib/loggbok/image_compression_helper";
+import useSWR from "swr";
+
+interface LoggbokResponse {
+    logs: LoggbokEntry[];
+    reservations: Reservation[];
+}
+
+interface ImagesResponse {
+    images: LoggbokImage[];
+}
 
 export default function Page() {
-    const [logs, setLogs] = useState<LoggbokEntry[]>([]);
+    const { data: loggbokData, mutate: mutateLoggbok } = useSWR<LoggbokResponse>("/api/loggbok");
     const [selectedLog, setSelectedLog] = useState<LoggbokEntry | null>(null);
-    const [reservations, setReservations] = useState<Reservation[]>([]);
-    const [images, setImages] = useState<LoggbokImage[]>([]);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
+    const logs = loggbokData?.logs || [];
+    const reservations = loggbokData?.reservations || [];
+
+    const { data: imageData, mutate: mutateImages } = useSWR<ImagesResponse>(
+        selectedLog ? `/api/loggbok/${selectedLog.id}/image` : null,
+    );
+    const images = imageData?.images || [];
+
     useEffect(() => {
-        fetch("/api/loggbok")
-            .then((res) => {
-                if (!res.ok) throw new Error("Feil ved henting");
-                return res.json();
-            })
-            .then((data) => {
-                setLogs(data.logs);
-                setReservations(data.reservations);
-                setSelectedLog(data.logs[0] ?? null);
-            });
-    }, []);
+        if (!selectedLog && logs.length > 0) {
+            setSelectedLog(logs[0]);
+        }
+    }, [logs, selectedLog]);
 
     const handleDelete = async (id: number) => {
         await fetch(`/api/loggbok/${id}`, {
             method: "DELETE",
         });
-        setLogs((prev) => prev.filter((log) => log.id !== id));
+        await mutateLoggbok();
+        if (selectedLog?.id === id) {
+            setSelectedLog(logs.find((l) => l.id !== id) ?? null);
+        }
     };
 
     //Handles markiing reservation "isLogged" flag to true
@@ -43,12 +55,8 @@ export default function Page() {
 
     //refreshes the page
     const refresh = useCallback(async () => {
-        const res = await fetch("/api/loggbok");
-        if (!res.ok) return;
-        const data = await res.json();
-        setLogs(data.logs);
-        setReservations(data.reservations);
-    }, []);
+        await mutateLoggbok();
+    }, [mutateLoggbok]);
 
     //Creates a new log
     const handleCreate = async (reservation: Reservation) => {
@@ -59,7 +67,7 @@ export default function Page() {
         });
         await handleMarked(reservation);
         const newLog = await res.json();
-        await refresh();
+        await mutateLoggbok();
         setSelectedLog(newLog);
     };
 
@@ -72,7 +80,7 @@ export default function Page() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ log: log }),
         });
-        setLogs((prev) => prev.map((l) => (l.id === selectedLog.id ? { ...l, log } : l)));
+        await mutateLoggbok();
     };
 
     //Uploads a picture to the r2 storage bucket
@@ -90,15 +98,8 @@ export default function Page() {
             method: "POST",
             body: formData,
         });
-        await fetchImages(selectedLog.id);
+        await mutateImages();
     };
-
-    const fetchImages = useCallback(async (loggbokId: number) => {
-        const res = await fetch(`/api/loggbok/${loggbokId}/image`);
-        if (!res.ok) return;
-        const data = await res.json();
-        setImages(data.images);
-    }, []);
 
     const handleDeleteImage = async (imageId: number) => {
         if (!selectedLog) return;
@@ -107,46 +108,38 @@ export default function Page() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ imageId }),
         });
-        await fetchImages(selectedLog.id); // refresh images after delete
+        await mutateImages();
     };
 
-    useEffect(() => {
-        if (selectedLog) fetchImages(selectedLog.id);
-    }, [selectedLog, fetchImages]);
-
     return (
-            <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
-                <Sidebar
-                    loggbokArkiv={logs}
-                    onDelete={handleDelete}
-                    setSelectedLog={setSelectedLog}
+        <main className={cn("-m-4 flex min-h-[calc(100%+2rem)] h-full app-bg")}>
+            <Sidebar
+                loggbokArkiv={logs}
+                onDelete={handleDelete}
+                setSelectedLog={setSelectedLog}
+                selectedLog={selectedLog}
+                open={sidebarOpen}
+                setOpen={setSidebarOpen}
+            />
+            <div
+                className={cn("h-full flex-1 ", sidebarOpen ? "invisible md:visible" : "visible")}
+            >
+                <Main
+                    key={selectedLog?.id}
+                    reservations={reservations}
+                    onRefresh={refresh}
+                    handleCreate={handleCreate}
+                    handleMarked={handleMarked}
+                    handleSave={handleSave}
                     selectedLog={selectedLog}
-                    open={sidebarOpen}
-                    setOpen={setSidebarOpen}
+                    setSelectedLog={setSelectedLog}
+                    handleUpload={handleUpload}
+                    images={images}
+                    handleDeleteImage={handleDeleteImage}
+                    sidebarOpen={sidebarOpen}
+                    setSidebarOpen={setSidebarOpen}
                 />
-                <div className={cn(
-                    "h-full flex-1 ",
-                    sidebarOpen ? "invisible md:visible" : "visible"
-                )}>
-                    <Main
-                        key={selectedLog?.id}
-                        reservations={reservations}
-                        onRefresh={refresh}
-                        handleCreate={handleCreate}
-                        handleMarked={handleMarked}
-                        handleSave={handleSave}
-                        selectedLog={selectedLog}
-                        setSelectedLog={setSelectedLog}
-                        handleUpload={handleUpload}
-                        images={images}
-                        handleDeleteImage={handleDeleteImage}
-                        sidebarOpen={sidebarOpen}
-                        setSidebarOpen={setSidebarOpen}
-
-
-                    />
-                </div>
-
-            </main>
-        );
+            </div>
+        </main>
+    );
 }

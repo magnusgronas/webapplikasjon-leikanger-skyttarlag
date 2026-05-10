@@ -6,7 +6,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return trainingGroupAdminHandler(req, params, async (guard) => {
         const { name, description } = await req.json();
         const { data, error } = await updateTrainingGroup(guard, name, description);
-        if (error) throw error;
+
+        if (error) {
+            if (error.code === "23505") {
+                return buildAuthenticatedJson(
+                    req,
+                    guard.routeClient.applyCookies,
+                    { error: "group_already_exists" },
+                    { status: 409 },
+                );
+            }
+            throw error;
+        }
+
         return buildAuthenticatedJson(req, guard.routeClient.applyCookies, { group: data });
     });
 }

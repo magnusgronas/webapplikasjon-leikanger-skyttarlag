@@ -9,7 +9,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return trainingGroupAdminHandler(req, params, async (ctx) => {
         const data = await req.json();
         const { data: res, error } = await addTrainingGroupSchedule(ctx, data);
-        if (error) throw error;
+
+        if (error) {
+            if ((error as any).code === "overlap") {
+                return buildAuthenticatedJson(
+                    req,
+                    ctx.routeClient.applyCookies,
+                    { error: error.message },
+                    { status: 409 },
+                );
+            }
+            throw error;
+        }
+
         return buildAuthenticatedJson(req, ctx.routeClient.applyCookies, { schedule: res });
     });
 }

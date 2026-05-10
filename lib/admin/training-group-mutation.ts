@@ -92,6 +92,31 @@ export async function addTrainingGroupSchedule(
     scheduleData: TrainingGroupScheduleInput,
 ) {
     const adminClient = createAdminClient();
+
+    // Check for overlaps
+    const { data: overlaps, error: overlapError } = await adminClient
+        .from("training_group_schedule")
+        .select("id, training_group(name)")
+        .eq("lane_id", scheduleData.lane_id)
+        .eq("day_of_week", scheduleData.day_of_week)
+        .lt("start_time", scheduleData.end_time)
+        .gt("end_time", scheduleData.start_time)
+        .lte("target_start", scheduleData.target_end)
+        .gte("target_end", scheduleData.target_start);
+
+    if (overlapError) return { data: null, error: overlapError };
+
+    if (overlaps && overlaps.length > 0) {
+        const groupName = (overlaps[0].training_group as any)?.name || "en annen gruppe";
+        return {
+            data: null,
+            error: {
+                message: `Overlapper med eksisterende treningstid for ${groupName}`,
+                code: "overlap",
+            },
+        };
+    }
+
     return await adminClient
         .from("training_group_schedule")
         .insert([

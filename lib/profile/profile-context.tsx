@@ -20,7 +20,6 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
     const {
         data: card,
         error: swrError,
-        isValidating,
         mutate,
         isLoading: swrLoading,
     } = useSWR<MemberCard>(loggedIn && !authLoading ? "/api/profile" : null, {

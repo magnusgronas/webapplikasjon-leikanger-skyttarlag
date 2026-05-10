@@ -25,14 +25,14 @@ export default function Home() {
             href: "/dugnad",
             icon: Users,
             color: "text-green-300",
-            desc: "Se dine oppgaver",
+            desc: "Finn og se oppgaver",
         },
         {
             title: "Arrangement",
             href: "/arrangement",
             icon: Calendar,
             color: "text-blue-400",
-            desc: "Hva skjer i laget?",
+            desc: "Finn og meld deg på et stevne",
         },
         {
             title: "Loggbok",
