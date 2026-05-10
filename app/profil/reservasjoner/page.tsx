@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Calendar, Target, History, ArrowRight, Trash2, MapPin } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/auth-context";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils/tw";
 import { toast } from "sonner";
 import {
@@ -19,6 +19,7 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import useSWR from "swr";
 
 interface Reservation {
     id: number;
@@ -43,6 +44,11 @@ interface GroupSchedule {
     target_end: number;
     group_name: string;
     lanes?: { name: string } | null;
+}
+
+interface ReservationsResponse {
+    reservations: Reservation[];
+    groupSchedules: GroupSchedule[];
 }
 
 const formaterDato = (datoStreng: string, kommende: boolean = false) => {
@@ -71,27 +77,17 @@ const dagNavn = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", 
 
 export default function Page() {
     const { loggedIn } = useAuth();
-    const [reservasjoner, setReservasjoner] = useState<Reservation[]>([]);
-    const [groupSchedules, setGroupSchedules] = useState<GroupSchedule[]>([]);
-    const [loading, setLoading] = useState(true);
+    const {
+        data,
+        isLoading: loading,
+        mutate,
+    } = useSWR<ReservationsResponse>(loggedIn ? "/api/profile/reservasjoner" : null);
+
+    const reservasjoner = data?.reservations || [];
+    const groupSchedules = data?.groupSchedules || [];
 
     const [aktivFane, setAktivFane] = useState<"kommende" | "tidligere">("kommende");
     const [sletterId, setSletterId] = useState<number | null>(null);
-
-    useEffect(() => {
-        if (loggedIn) {
-            fetch("/api/profile/reservasjoner")
-                .then((res) => (res.ok ? res.json() : null))
-                .then((data) => {
-                    if (data) {
-                        setReservasjoner(data.reservations || []);
-                        setGroupSchedules(data.groupSchedules || []);
-                    }
-                })
-                .catch((err) => console.error("Kunne ikke hente reservasjoner:", err))
-                .finally(() => setLoading(false));
-        }
-    }, [loggedIn]);
 
     const naTidspunkt = new Date();
 
@@ -112,7 +108,7 @@ export default function Page() {
         try {
             const res = await fetch(`/api/profile/reservasjoner?id=${id}`, { method: "DELETE" });
             if (res.ok) {
-                setReservasjoner((prev) => prev.filter((r) => r.id !== id));
+                await mutate();
                 toast.success("Reservasjonen ble slettet.");
             } else {
                 toast.error("Kunne ikke slette reservasjonen. Prøv igjen.");

@@ -86,7 +86,7 @@ export function GroupFormDialog({
             start_time: "12:00",
             end_time: "13:00",
             target_start: 1,
-            target_end: 1,
+            target_end: 5,
         });
     };
 
@@ -250,7 +250,17 @@ export function GroupFormDialog({
                                         <Label htmlFor="day-select" className="text-base mr-4">
                                             Ukedag
                                         </Label>
-                                        <NativeSelect id="day-select" className="pr-26">
+                                        <NativeSelect
+                                            id="day-select"
+                                            className="pr-26"
+                                            value={tempSchedule.day_of_week || 1}
+                                            onChange={(e) =>
+                                                setTempSchedule({
+                                                    ...tempSchedule,
+                                                    day_of_week: Number(e.target.value),
+                                                })
+                                            }
+                                        >
                                             {days.map((d, i) => (
                                                 <NativeSelectOption key={d} value={i + 1}>
                                                     {d}
@@ -327,13 +337,19 @@ export function GroupFormDialog({
                     </Button>
                     {isLastStep ? (
                         <Button
-                            onClick={() =>
-                                onSave(
-                                    editingGroup || {},
-                                    selectedMemberIds,
-                                    tempSchedule.lane_id ? tempSchedule : null,
-                                )
-                            }
+                            onClick={async () => {
+                                onOpenChange(false);
+                                const finalSchedule = tempSchedule.lane_id
+                                    ? {
+                                          ...tempSchedule,
+                                          target_start: rangeVal[0],
+                                          target_end: rangeVal[1],
+                                      }
+                                    : null;
+
+                                await onSave(editingGroup || {}, selectedMemberIds, finalSchedule);
+                                handleReset();
+                            }}
                         >
                             Opprett gruppe
                         </Button>

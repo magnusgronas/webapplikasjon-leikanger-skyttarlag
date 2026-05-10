@@ -12,13 +12,14 @@ import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { cn } from "@/lib/utils/tw";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckCircle2, Clock, MapPin, Target } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import useSWR, { mutate } from "swr";
 
 interface BaneData {
     id: number;
@@ -81,8 +82,20 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
     const [isBooking, setIsBooking] = useState(false);
     const [toTimer, setToTimer] = useState(false);
 
-    const [tilgjengelighet, setTilgjengelighet] = useState<AvailabilityData | null>(null);
-    const [lasterTilgjengelighet, setLasterTilgjengelighet] = useState(true);
+    const {
+        data: tilgjengelighet,
+        isLoading: lasterTilgjengelighet,
+        mutate: mutateAvailability,
+    } = useSWR<AvailabilityData>(
+        bane ? `/api/baner/${bane.id}/availability?date=${filterDate}` : null,
+        {
+            revalidateOnFocus: false,
+            onSuccess: () => {
+                setValgtTid(null);
+                setValgtSkive(null);
+            },
+        },
+    );
 
     const timeSlots = [
         "08:00",
@@ -103,25 +116,6 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
 
     const isDesktop = useMediaQuery("(min-width: 768px)");
 
-    // Hent tilgjengelige skiver for valgt tid
-    useEffect(() => {
-        if (!bane || !filterDate) {
-            return;
-        }
-
-        fetch(`/api/baner/${bane.id}/availability?date=${filterDate}`)
-            .then((res) => {
-                if (!res.ok) throw new Error("Kunne ikke hente tilgjengelighet");
-                return res.json();
-            })
-            .then((data: AvailabilityData) => {
-                setTilgjengelighet(data);
-                setValgtTid(null);
-                setValgtSkive(null);
-            })
-            .finally(() => setLasterTilgjengelighet(false));
-    }, [bane, filterDate]);
-
     return (
         <Sheet
             open={!!bane}
@@ -131,7 +125,6 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                     setValgtTid(null);
                     setToTimer(false);
                     setValgtSkive(null);
-                    setTilgjengelighet(null);
                 }
             }}
         >
@@ -171,8 +164,9 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                     <span className="flex flex-row gap-2 mb-3">
                                         <Checkbox
                                             id="to-timer-checkbox"
-                                            onClick={() => {
-                                                setToTimer(!toTimer);
+                                            checked={toTimer}
+                                            onCheckedChange={(checked) => {
+                                                setToTimer(!!checked);
                                                 setValgtSkive(null);
                                             }}
                                         />
@@ -209,9 +203,27 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                 }
                                             }
 
+                                            const isPastTime = () => {
+                                                const today = new Date();
+                                                const [year, month, day] = filterDate
+                                                    .split("-")
+                                                    .map(Number);
+                                                const [hours, minutes] = tid.split(":").map(Number);
+                                                const slotDate = new Date(
+                                                    year,
+                                                    month - 1,
+                                                    day,
+                                                    hours,
+                                                    minutes,
+                                                );
+                                                return slotDate < today;
+                                            };
+
                                             const erFullbooket =
                                                 ledigePlasser === 0 ||
-                                                (toTimer && !timeSlots.includes(getNextHour(tid)));
+                                                (toTimer &&
+                                                    !timeSlots.includes(getNextHour(tid))) ||
+                                                isPastTime();
 
                                             return (
                                                 <Button
@@ -237,7 +249,11 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                         {lasterTilgjengelighet ? (
                                                             <Skeleton className="w-20 h-4 rounded-full" />
                                                         ) : erFullbooket ? (
-                                                            "Alle skiver booket"
+                                                            isPastTime() ? (
+                                                                "Tid passert"
+                                                            ) : (
+                                                                "Alle skiver booket"
+                                                            )
                                                         ) : (
                                                             `${ledigePlasser} skiver ledige`
                                                         )}
@@ -412,23 +428,20 @@ export default function BookingSheet({ bane, filterDate, onClose }: BookingSheet
                                                     icon: <CheckCircle2 className="w-8 h-8" />,
                                                 },
                                             );
-                                            setIsBooking(false);
+
+                                            // Revalidate SWR caches
+                                            await mutateAvailability();
+                                            await mutate("/api/profile/reservasjoner");
+
                                             onClose();
                                             setValgtTid(null);
                                             setToTimer(false);
                                             setValgtSkive(null);
-                                            setTilgjengelighet(null);
                                         } catch {
                                             toast.error("Nettverksfeil. Sjekk tilkoblingen din.");
+                                        } finally {
                                             setIsBooking(false);
                                         }
-
-                                        setIsBooking(false);
-                                        onClose();
-                                        setValgtTid(null);
-                                        setToTimer(false);
-                                        setValgtSkive(null);
-                                        setTilgjengelighet(null);
                                     }}
                                 >
                                     {isBooking && <Spinner data-icon="inline-start" />}

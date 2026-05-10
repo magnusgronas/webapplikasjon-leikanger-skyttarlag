@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+import useSWR from "swr";
 
 interface AuthState {
     loggedIn: boolean;
@@ -28,27 +29,20 @@ export const useAuth = () => useContext(AuthContext);
  * @returns Auth context provider with session state and logout action.
  */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [loggedIn, setLoggedIn] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const {
+        data,
+        isLoading: loading,
+        mutate,
+    } = useSWR<{ loggedIn: boolean }>("/api/auth/session", {
+        revalidateOnFocus: true,
+        revalidateOnReconnect: true,
+    });
 
-    useEffect(() => {
-        fetch("/api/auth/session")
-            .then(async (res) => {
-                if (!res.ok) {
-                    setLoggedIn(false);
-                    return;
-                }
-
-                const data = (await res.json()) as { loggedIn?: boolean };
-                setLoggedIn(Boolean(data.loggedIn));
-            })
-            .catch(() => setLoggedIn(false))
-            .finally(() => setLoading(false));
-    }, []);
+    const loggedIn = !!data?.loggedIn;
 
     const logout = async () => {
         await fetch("/api/auth/logout", { method: "POST" });
-        setLoggedIn(false);
+        await mutate({ loggedIn: false }, false);
         window.location.href = "/";
     };
 

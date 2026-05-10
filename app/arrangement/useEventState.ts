@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { CalendarEvent, EventDetail, EventTab, TargetSlot } from "@/app/arrangement/data";
 import { getEventStatus } from "@/components/arrangement/EventCard";
 import type { CalendarFilter } from "@/lib/dfs/parse-calendar";
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { haversineKm } from "@/lib/utils/distance";
+import useSWR from "swr";
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const monthLater = () => {
@@ -59,16 +60,6 @@ const markClosed = (events: CalendarEvent[]): CalendarEvent[] => {
     );
 };
 
-const json = async <T>(url: string, init?: RequestInit): Promise<T | null> => {
-    try {
-        const res = await fetch(url, { cache: "no-store", ...init });
-        if (!res.ok) return null;
-        return (await res.json()) as T;
-    } catch {
-        return null;
-    }
-};
-
 export const useEventState = () => {
     const [tab, setTab] = useState<EventTab>("all");
     const [dateFrom, setDateFrom] = useState(todayStr);
@@ -79,121 +70,72 @@ export const useEventState = () => {
     const [statusFilter, setStatusFilter] = useState("all");
     const [gunRegionId, setGunRegionId] = useState("");
     const [exercise, setExercise] = useState("");
-    const [filters, setFilters] = useState<CalendarFilter[]>([]);
-    const [events, setEvents] = useState<CalendarEvent[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
 
     const geo = useGeolocation(nearMe);
     const activeTab = nearMe ? "all" : tab;
 
-    useEffect(() => {
-        let cancelled = false;
-        void (async () => {
-            const data = await json<{ filters: CalendarFilter[] }>("/api/events/filters");
-            if (cancelled || !data) return;
-            setFilters(data.filters);
-        })();
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
-    const [eventDetail, setEventDetail] = useState<EventDetail | null>(null);
-    const [slots, setSlots] = useState<TargetSlot[]>([]);
-    const [loadingDetail, setLoadingDetail] = useState(false);
-    const [submitting, setSubmitting] = useState(false);
+    const { data: filtersData } = useSWR<{ filters: CalendarFilter[] }>("/api/events/filters");
+    const filters = filtersData?.filters || [];
 
     const buildQuery = useCallback(() => {
         const params = new URLSearchParams({ tab: activeTab, dateFrom, dateTo });
         if (includeLocalEvents) params.set("includeLocalEvents", "true");
         if (gunRegionId) params.set("gunRegionId", gunRegionId);
         if (exercise) params.set("exercise", exercise);
-        return params;
+        return params.toString();
     }, [activeTab, dateFrom, dateTo, includeLocalEvents, gunRegionId, exercise]);
 
-    const fetchEvents = useCallback(async () => {
-        setLoading(true);
-        setError("");
+    const {
+        data: eventsData,
+        isLoading: loadingEvents,
+        mutate: mutateEvents,
+    } = useSWR<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
+    const rawEvents = useMemo(() => eventsData?.events || [], [eventsData]);
+    const events = useMemo(() => markClosed(rawEvents), [rawEvents]);
 
-        const data = await json<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
+    const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
 
-        if (!data) {
-            setError("Kunne ikke laste arrangementer.");
-            setEvents([]);
-        } else {
-            setEvents(markClosed(data.events));
-        }
+    const { data: eventDetail, isLoading: loadingDetail } = useSWR<EventDetail>(
+        selectedEvent
+            ? `/api/events/${selectedEvent.eventId}?arrType=${selectedEvent.arrType}`
+            : null,
+        {
+            onSuccess: (detail) => {
+                if (detail.registrationClosed && selectedEvent) {
+                    addClosedId(selectedEvent.eventId);
+                    void mutateEvents();
+                }
+            },
+        },
+    );
 
-        setLoading(false);
-    }, [buildQuery]);
+    const [groupParams, setGroupParams] = useState<{
+        groupId: number;
+        exerciseId?: string;
+        date?: string;
+    } | null>(null);
+    const { data: slotsData, isLoading: loadingSlots } = useSWR<{ slots: TargetSlot[] }>(
+        selectedEvent && groupParams
+            ? `/api/events/${selectedEvent.eventId}/groups/${groupParams.groupId}?${new URLSearchParams(
+                  {
+                      arrType: selectedEvent.arrType,
+                      ...(groupParams.exerciseId ? { exerciseId: groupParams.exerciseId } : {}),
+                      ...(groupParams.date ? { date: groupParams.date } : {}),
+                  },
+              ).toString()}`
+            : null,
+    );
+    const slots = slotsData?.slots || [];
 
-    useEffect(() => {
-        let cancelled = false;
+    const [submitting, setSubmitting] = useState(false);
 
-        void (async () => {
-            if (cancelled) return;
-            setLoading(true);
-            setEvents([]);
-            setError("");
-
-            const data = await json<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
-            if (cancelled) return;
-
-            if (!data) {
-                setError("Kunne ikke laste arrangementer.");
-            } else {
-                setEvents(markClosed(data.events));
-            }
-            setLoading(false);
-        })();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [buildQuery]);
-
-    const openRegistration = async (event: CalendarEvent) => {
+    const openRegistration = (event: CalendarEvent) => {
         setSelectedEvent(event);
-        setEventDetail(null);
-        setSlots([]);
-        setLoadingDetail(true);
-
-        const detail = await json<EventDetail>(
-            `/api/events/${event.eventId}?arrType=${event.arrType}`,
-        );
-        setEventDetail(detail);
-        setLoadingDetail(false);
-
-        if (!detail || detail.registrationClosed) {
-            addClosedId(event.eventId);
-            setEvents((prev) =>
-                prev.map((e) =>
-                    e.eventId === event.eventId
-                        ? { ...e, registrationUrl: null, registrationTo: null }
-                        : e,
-                ),
-            );
-        }
+        setGroupParams(null);
     };
 
-    const loadGroup = async (groupId: number, exerciseId?: string, date?: string) => {
-        if (!selectedEvent) return;
-        setSlots([]);
-        setLoadingDetail(true);
-
-        const params = new URLSearchParams({ arrType: selectedEvent.arrType });
-        if (exerciseId && date) {
-            params.set("exerciseId", exerciseId);
-            params.set("date", date);
-        }
-
-        const data = await json<{ slots: TargetSlot[] }>(
-            `/api/events/${selectedEvent.eventId}/groups/${groupId}?${params}`,
-        );
-        setSlots(data?.slots ?? []);
-        setLoadingDetail(false);
+    const loadGroup = (groupId: number, exerciseId?: string, date?: string) => {
+        setGroupParams({ groupId, exerciseId, date });
     };
 
     const register = async (
@@ -219,47 +161,57 @@ export const useEventState = () => {
         }
         if (skytterId) body.skytterId = skytterId;
 
-        const data = await json<{ status: string }>(
-            `/api/events/${selectedEvent.eventId}/register`,
-            {
+        try {
+            const res = await fetch(`/api/events/${selectedEvent.eventId}/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
-            },
-        );
+            });
 
-        setSubmitting(false);
-
-        if (data?.status === "registered") {
-            setSelectedEvent(null);
-            void fetchEvents();
-            return true;
+            if (res.ok) {
+                const data = await res.json();
+                if (data.status === "registered") {
+                    setSelectedEvent(null);
+                    await mutateEvents();
+                    return true;
+                }
+            }
+            return false;
+        } catch {
+            return false;
+        } finally {
+            setSubmitting(false);
         }
-        return false;
     };
 
     const unregister = async (event: CalendarEvent) => {
         setSubmitting(true);
 
-        const data = await json<{ status: string }>(`/api/events/${event.eventId}/unregister`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ arrType: event.arrType }),
-        });
+        try {
+            const res = await fetch(`/api/events/${event.eventId}/unregister`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ arrType: event.arrType }),
+            });
 
-        setSubmitting(false);
-
-        if (data?.status === "unregistered") {
-            void fetchEvents();
-            return true;
+            if (res.ok) {
+                const data = await res.json();
+                if (data.status === "unregistered") {
+                    await mutateEvents();
+                    return true;
+                }
+            }
+            return false;
+        } catch {
+            return false;
+        } finally {
+            setSubmitting(false);
         }
-        return false;
     };
 
     const closeModal = () => {
         setSelectedEvent(null);
-        setEventDetail(null);
-        setSlots([]);
+        setGroupParams(null);
     };
 
     const isValidCoord = (c: { lat: number; lng: number }) => c.lat !== 0 || c.lng !== 0;
@@ -328,12 +280,12 @@ export const useEventState = () => {
         userCoord: geo.coord,
         distanceMap,
         events: sortedEvents,
-        loading,
-        error,
+        loading: loadingEvents,
+        error: "",
         selectedEvent,
-        eventDetail,
+        eventDetail: eventDetail || null,
         slots,
-        loadingDetail,
+        loadingDetail: loadingDetail || loadingSlots,
         submitting,
         openRegistration,
         loadGroup,

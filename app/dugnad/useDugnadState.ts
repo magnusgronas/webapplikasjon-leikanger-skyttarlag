@@ -1,19 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { VolunteerTasksPayload } from "@/app/dugnad/data";
 import { type AdminTaskFilter, matchesTaskFilter } from "@/lib/dugnad/task-filter";
 import type { TaskMutationInput } from "@/lib/dugnad/task-mutation";
+import useSWR from "swr";
 
 const EMPTY_PAYLOAD: VolunteerTasksPayload = {
     currentMember: { id: "", name: "Deg", isAdmin: false },
     rows: [],
-};
-
-const isVolunteerTasksPayload = (value: unknown): value is VolunteerTasksPayload => {
-    if (typeof value !== "object" || value === null) return false;
-    const candidate = value as Partial<VolunteerTasksPayload>;
-    return Boolean(candidate.currentMember && Array.isArray(candidate.rows));
 };
 
 const SERVER_ERROR_MESSAGES = new Map<string, string>([
@@ -40,118 +35,47 @@ const getServerErrorMessage = (errorCode: string | undefined, fallback: string):
 };
 
 export const useDugnadState = () => {
+    const {
+        data: payload = EMPTY_PAYLOAD,
+        error: swrError,
+        isLoading: loading,
+        mutate,
+    } = useSWR<VolunteerTasksPayload>("/api/dugnad/tasks");
+
     const [query, setQuery] = useState("");
     const [deadlineQuery, setDeadlineQuery] = useState("");
     const [adminTaskFilter, setAdminTaskFilter] = useState<AdminTaskFilter>("active");
-    const [payload, setPayload] = useState<VolunteerTasksPayload>(EMPTY_PAYLOAD);
-    const [loading, setLoading] = useState(true);
-    const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
     const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
     const [adminActionTaskId, setAdminActionTaskId] = useState<string | null>(null);
     const [creatingTask, setCreatingTask] = useState(false);
-    const [authError, setAuthError] = useState(false);
     const [loadError, setLoadError] = useState("");
 
-    const applyOptimisticToggle = useCallback((taskId: string, status: "added" | "removed") => {
-        setPayload((prev) => {
-            const nextRows = prev.rows.map((row) => {
-                if (row.task.id !== taskId) return row;
+    const errorCode = useMemo(() => {
+        if (!swrError) return "";
+        if (swrError.status === 401) return "not_authenticated";
+        return swrError.info?.error ?? "fetch_failed";
+    }, [swrError]);
 
-                const memberId = prev.currentMember.id;
-                const memberName = prev.currentMember.name;
+    const authError = errorCode === "not_authenticated";
+    const currentError =
+        loadError ||
+        (errorCode && errorCode !== "not_authenticated"
+            ? getServerErrorMessage(errorCode, "Kunne ikke laste dugnadoppgaver.")
+            : "");
 
-                const nextMembers =
-                    status === "added"
-                        ? row.members.some((member) => member.id === memberId)
-                            ? row.members
-                            : [...row.members, { id: memberId, name: memberName }]
-                        : row.members.filter((member) => member.id !== memberId);
-
-                return {
-                    ...row,
-                    members: nextMembers,
-                    registrationsCount: nextMembers.length,
-                    isRegistered: status === "added",
-                };
-            });
-
-            return {
-                ...prev,
-                rows: nextRows,
-            };
-        });
-    }, []);
-
-    const handleFailedResponse = useCallback(
-        async (
-            response: Response,
-            fallbackMessage: string,
-            options?: { clearPayloadOnAuthError?: boolean },
-        ): Promise<boolean> => {
-            if (response.status === 401) {
-                setAuthError(true);
-                if (options?.clearPayloadOnAuthError) {
-                    setPayload(EMPTY_PAYLOAD);
-                }
-
-                return true;
-            }
-
-            if (response.ok) {
-                return false;
-            }
-
+    const handleMutationResponse = async (
+        response: Response,
+        errorMessage: string,
+    ): Promise<boolean> => {
+        if (!response.ok) {
             const body = (await response.json().catch(() => null)) as { error?: string } | null;
-            setLoadError(getServerErrorMessage(body?.error, fallbackMessage));
-            return true;
-        },
-        [],
-    );
+            setLoadError(getServerErrorMessage(body?.error, errorMessage));
+            return false;
+        }
 
-    const refresh = useCallback(
-        async (options?: { silent?: boolean }) => {
-            if (!options?.silent) {
-                setLoading(true);
-            }
-            setLoadError("");
-            setAuthError(false);
-
-            try {
-                const response = await fetch("/api/dugnad/tasks", { cache: "no-store" });
-
-                const failed = await handleFailedResponse(
-                    response,
-                    "Kunne ikke laste dugnadoppgaver.",
-                    { clearPayloadOnAuthError: true },
-                );
-
-                if (failed) {
-                    return;
-                }
-
-                const data: unknown = await response.json();
-                if (!isVolunteerTasksPayload(data)) {
-                    setLoadError("Ugyldig svar fra server.");
-                    return;
-                }
-
-                setPayload(data);
-            } catch {
-                setLoadError("Nettverksfeil ved henting av dugnadoppgaver.");
-            } finally {
-                if (!options?.silent) {
-                    setLoading(false);
-                }
-
-                setHasLoadedOnce(true);
-            }
-        },
-        [handleFailedResponse],
-    );
-
-    useEffect(() => {
-        void refresh();
-    }, [refresh]);
+        await mutate();
+        return true;
+    };
 
     const toggleRegistration = async (taskId: string) => {
         setLoadError("");
@@ -159,18 +83,7 @@ export const useDugnadState = () => {
 
         try {
             const response = await fetch(`/api/dugnad/tasks/${taskId}/toggle`, { method: "POST" });
-
-            const failed = await handleFailedResponse(response, "Kunne ikke oppdatere påmelding.");
-            if (failed) {
-                return;
-            }
-
-            const body = (await response.json().catch(() => null)) as { status?: string } | null;
-            if (body?.status === "added" || body?.status === "removed") {
-                applyOptimisticToggle(taskId, body.status);
-            }
-
-            void refresh({ silent: true });
+            await handleMutationResponse(response, "Kunne ikke oppdatere påmelding.");
         } catch {
             setLoadError("Nettverksfeil ved oppdatering av påmelding.");
         } finally {
@@ -190,14 +103,7 @@ export const useDugnadState = () => {
                 },
                 body: JSON.stringify(input),
             });
-
-            const failed = await handleFailedResponse(response, "Kunne ikke opprette oppgave.");
-            if (failed) {
-                return false;
-            }
-
-            await refresh({ silent: true });
-            return true;
+            return await handleMutationResponse(response, "Kunne ikke opprette oppgave.");
         } catch {
             setLoadError("Nettverksfeil ved oppretting av oppgave.");
             return false;
@@ -218,14 +124,7 @@ export const useDugnadState = () => {
                 },
                 body: JSON.stringify(input),
             });
-
-            const failed = await handleFailedResponse(response, "Kunne ikke oppdatere oppgave.");
-            if (failed) {
-                return false;
-            }
-
-            await refresh({ silent: true });
-            return true;
+            return await handleMutationResponse(response, "Kunne ikke oppdatere oppgave.");
         } catch {
             setLoadError("Nettverksfeil ved oppdatering av oppgave.");
             return false;
@@ -242,14 +141,7 @@ export const useDugnadState = () => {
             const response = await fetch(`/api/dugnad/tasks/${taskId}`, {
                 method: "DELETE",
             });
-
-            const failed = await handleFailedResponse(response, "Kunne ikke slette oppgave.");
-            if (failed) {
-                return false;
-            }
-
-            await refresh({ silent: true });
-            return true;
+            return await handleMutationResponse(response, "Kunne ikke slette oppgave.");
         } catch {
             setLoadError("Nettverksfeil ved sletting av oppgave.");
             return false;
@@ -271,18 +163,12 @@ export const useDugnadState = () => {
                 body: JSON.stringify({ completed }),
             });
 
-            const failed = await handleFailedResponse(
+            return await handleMutationResponse(
                 response,
                 completed
                     ? "Kunne ikke markere oppgaven som utført."
                     : "Kunne ikke åpne oppgaven igjen.",
             );
-            if (failed) {
-                return false;
-            }
-
-            await refresh({ silent: true });
-            return true;
         } catch {
             setLoadError(
                 completed
@@ -295,7 +181,6 @@ export const useDugnadState = () => {
         }
     };
 
-    const initialLoading = loading && !hasLoadedOnce;
     const refreshing = pendingTaskId !== null || adminActionTaskId !== null;
 
     const rows = payload.rows;
@@ -342,12 +227,12 @@ export const useDugnadState = () => {
         adminTaskFilter,
         setAdminTaskFilter,
         filteredRows,
-        loading: initialLoading,
+        loading,
         refreshing,
         pendingTaskId,
         adminActionTaskId,
         authError,
-        loadError,
+        loadError: currentError,
         myRegistrationCount,
         totalRegistrations,
         taskCount: filteredRows.length,
@@ -360,6 +245,6 @@ export const useDugnadState = () => {
         deleteTask,
         setTaskCompletion,
         creatingTask,
-        refresh,
+        refresh: mutate,
     };
 };

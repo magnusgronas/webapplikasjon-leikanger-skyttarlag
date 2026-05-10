@@ -25,21 +25,14 @@ export default function Home() {
             href: "/dugnad",
             icon: Users,
             color: "text-green-300",
-            desc: "Se dine oppgaver",
+            desc: "Finn og se oppgaver",
         },
         {
             title: "Arrangement",
             href: "/arrangement",
             icon: Calendar,
             color: "text-blue-400",
-            desc: "Hva skjer i laget?",
-        },
-        {
-            title: "Dokumentbank",
-            href: "/dokumentbank",
-            icon: FileText,
-            color: "text-purple-300",
-            desc: "Reglement og info",
+            desc: "Finn og meld deg på et stevne",
         },
         {
             title: "Loggbok",
@@ -47,6 +40,13 @@ export default function Home() {
             icon: Book,
             color: "text-orange-300",
             desc: "Før logg for i dag",
+        },
+        {
+            title: "Dokumentbank",
+            href: "/dokumentbank",
+            icon: FileText,
+            color: "text-purple-300",
+            desc: "Reglement og info",
         },
     ];
 
