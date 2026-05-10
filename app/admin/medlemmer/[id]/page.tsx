@@ -37,13 +37,11 @@ export default function Page() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const loadErrorText = error
-    ? (loadErrorTextByCode[error] ?? `Ukjent feil: ${error}`)
-    : "";
+    const loadErrorText = error ? (loadErrorTextByCode[error] ?? `Ukjent feil: ${error}`) : "";
 
     const adminErrorText = adminError
-    ? (adminActionErrorTextByCode[adminError] ?? `Ukjent feil: ${adminError}`)
-    : "";
+        ? (adminActionErrorTextByCode[adminError] ?? `Ukjent feil: ${adminError}`)
+        : "";
 
     useEffect(() => {
         if (!isAdmin || !id) {

@@ -124,7 +124,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
             { status: 400 },
         );
     }
-    
+
     const admin = createAdminClient();
 
     const memberResult = await admin

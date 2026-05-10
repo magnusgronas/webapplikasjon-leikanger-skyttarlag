@@ -153,8 +153,7 @@ export const useEventState = () => {
         isSessionExpiredError(slotsError) ||
         isSessionExpiredError(submitMutationError);
 
-    const error =
-        !sessionExpired && eventsError ? "Kunne ikke laste arrangementer." : "";
+    const error = !sessionExpired && eventsError ? "Kunne ikke laste arrangementer." : "";
 
     const openRegistration = (event: CalendarEvent) => {
         setSelectedEvent(event);
