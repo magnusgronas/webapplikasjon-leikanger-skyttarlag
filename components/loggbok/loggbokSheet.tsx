@@ -49,7 +49,7 @@ export default function LoggbokSheet({
                     {reservations.map((r) => (
                         <div key={r.id} className="flex w-full items-center border-b py-2 pr-5">
                             <span className="flex flex-1 justify-center items-center text-xs font-medium md:text-sm">
-                                {formatDate(r.reservation_date)} - Lane {r.lane_id}
+                                {formatDate(r.reservation_date)} - Bane {r.lane_id}
                             </span>
                             <div className="flex gap-3">
                                 <Button
