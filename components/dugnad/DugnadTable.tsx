@@ -177,7 +177,11 @@ export const DugnadTable = ({
                         </table>
                     </div>
                     <div className="py-3">
-                        <CustomPagination page={safePage} totalPages={totalPages} onPage={setPage} />
+                        <CustomPagination
+                            page={safePage}
+                            totalPages={totalPages}
+                            onPage={setPage}
+                        />
                     </div>
                 </div>
             </div>

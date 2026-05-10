@@ -17,7 +17,13 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Clock, Edit2, Loader2, Plus, Search, Trash2, UserMinus, Users } from "lucide-react";
 import { Member, TrainingGroup } from "./types";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface GroupCardProps {
     group: TrainingGroup;
@@ -108,9 +114,7 @@ export function GroupCard({
                                 Administrer
                             </Button>
                         </DialogTrigger>
-                        <DialogContent
-                            className="bg-t-glass backdrop-blur-md flex flex-col sm:max-w-md rounded-t-xl md:rounded-none"
-                        >
+                        <DialogContent className="bg-t-glass backdrop-blur-md flex flex-col sm:max-w-md rounded-t-xl md:rounded-none">
                             <DialogHeader className="pb-4 border-b border-t-glass-divider">
                                 <DialogTitle className="text-xl">
                                     Medlemmer i {group.name}

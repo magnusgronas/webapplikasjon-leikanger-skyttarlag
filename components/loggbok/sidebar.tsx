@@ -30,13 +30,14 @@ export default function Sidebar({
         return new Date(date).toLocaleDateString("nb-NO", {
             day: "2-digit",
             month: "short",
-            year: "numeric"
+            year: "numeric",
         });
     };
 
-    const filtered = loggbokArkiv.filter((entry) => 
-        new Date(entry.dato).toLocaleDateString("nb-NO").includes(search) ||
-        entry.log?.toLowerCase().includes(search.toLowerCase())
+    const filtered = loggbokArkiv.filter(
+        (entry) =>
+            new Date(entry.dato).toLocaleDateString("nb-NO").includes(search) ||
+            entry.log?.toLowerCase().includes(search.toLowerCase()),
     );
 
     return (
@@ -54,9 +55,9 @@ export default function Sidebar({
                         <span>Arkiv</span>
                     </div>
                 )}
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
+                <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setOpen(!open)}
                     className={cn(!open && "mx-auto")}
                 >
@@ -80,49 +81,51 @@ export default function Sidebar({
                             className="pl-9 bg-t-glass-inner/50 border-t-glass-border focus-visible:ring-t-primary/20"
                         />
                     </div>
-                    
+
                     <div className="h-[40vh] md:h-[60vh] min-h-0">
                         <div className="h-full rounded-xl border border-t-glass-border bg-t-glass-inner/30 overflow-y-auto custom-scrollbar">
                             <div className="flex flex-col p-2 gap-1">
-                                {filtered.length > 0 ? filtered.map((fil) => (
-                                    <div 
-                                        key={fil.id} 
-                                        className={cn(
-                                            "group flex items-center rounded-lg transition-all duration-200",
-                                            selectedLog?.id === fil.id 
-                                                ? "bg-t-primary text-t-primary-fg shadow-sm" 
-                                                : "hover:bg-t-glass-hover text-t-text-secondary"
-                                        )}
-                                    >
-                                        <button
-                                            className="flex-1 px-3 py-2.5 text-left text-sm font-medium truncate"
-                                            onClick={() => setSelectedLog(fil)}
-                                        >
-                                            {formatDate(fil.dato)}
-                                        </button>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
+                                {filtered.length > 0 ? (
+                                    filtered.map((fil) => (
+                                        <div
+                                            key={fil.id}
                                             className={cn(
-                                                "opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 mr-1",
-                                                selectedLog?.id === fil.id 
-                                                    ? "text-t-primary-fg hover:bg-t-primary-hover" 
-                                                    : "text-t-text-muted hover:text-t-error hover:bg-t-error/10"
+                                                "group flex items-center rounded-lg transition-all duration-200",
+                                                selectedLog?.id === fil.id
+                                                    ? "bg-t-primary text-t-primary-fg shadow-sm"
+                                                    : "hover:bg-t-glass-hover text-t-text-secondary",
                                             )}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                const confirmed = window.confirm(
-                                                    "Er du sikker på at du vil slette loggen?",
-                                                );
-                                                if (!confirmed) return;
-                                                onDelete(fil.id);
-                                                toast.success("Logg slettet")
-                                            }}
                                         >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </Button>
-                                    </div>
-                                )) : (
+                                            <button
+                                                className="flex-1 px-3 py-2.5 text-left text-sm font-medium truncate"
+                                                onClick={() => setSelectedLog(fil)}
+                                            >
+                                                {formatDate(fil.dato)}
+                                            </button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className={cn(
+                                                    "opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 mr-1",
+                                                    selectedLog?.id === fil.id
+                                                        ? "text-t-primary-fg hover:bg-t-primary-hover"
+                                                        : "text-t-text-muted hover:text-t-error hover:bg-t-error/10",
+                                                )}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const confirmed = window.confirm(
+                                                        "Er du sikker på at du vil slette loggen?",
+                                                    );
+                                                    if (!confirmed) return;
+                                                    onDelete(fil.id);
+                                                    toast.success("Logg slettet");
+                                                }}
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </Button>
+                                        </div>
+                                    ))
+                                ) : (
                                     <div className="py-8 text-center text-xs text-t-text-muted italic">
                                         Ingen logger funnet
                                     </div>

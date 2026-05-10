@@ -98,7 +98,9 @@ export function CustomPagination({ page, totalPages, onPage }: CustomPaginationP
                         }}
                         aria-disabled={page === totalPages}
                         className={
-                            page === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
+                            page === totalPages
+                                ? "pointer-events-none opacity-50"
+                                : "cursor-pointer"
                         }
                     />
                 </PaginationItem>

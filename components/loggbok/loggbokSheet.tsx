@@ -11,7 +11,7 @@ import {
     SheetDescription,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { Check, X, Calendar, MapPin, PlusCircle } from "lucide-react";
+import { Check, X, Calendar, PlusCircle } from "lucide-react";
 
 interface LoggbokSheetProps {
     reservations: Reservation[];
