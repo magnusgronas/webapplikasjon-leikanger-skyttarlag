@@ -107,7 +107,12 @@ export async function addTrainingGroupSchedule(
     if (overlapError) return { data: null, error: overlapError };
 
     if (overlaps && overlaps.length > 0) {
-        const groupData = overlaps[0].training_group as { name: string } | null;
+        // Supabase join results can sometimes be inferred as arrays or single objects depending on schema/types
+        const rawGroup = overlaps[0].training_group as unknown;
+        const groupData = Array.isArray(rawGroup)
+            ? (rawGroup[0] as { name: string } | undefined)
+            : (rawGroup as { name: string } | null);
+
         const groupName = groupData?.name || "en annen gruppe";
         return {
             data: null,

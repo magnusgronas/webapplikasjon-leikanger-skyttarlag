@@ -2,7 +2,7 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Plus, Upload, Trash2, Folder, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Plus, Upload, Trash2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { LoggbokEntry, Reservation, LoggbokImage } from "@/lib/loggbok/helper_functions";
 import { useState } from "react";
 import LoggbokSheet from "@/components/loggbok/loggbokSheet";
