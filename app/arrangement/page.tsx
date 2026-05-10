@@ -364,7 +364,24 @@ export default function Page() {
                     </div>
                 )}
 
-                {state.error && <p className="text-sm text-t-error">{state.error}</p>}
+                {state.sessionExpired && (
+                    <div className="rounded-lg border border-t-glass-border bg-t-glass p-4 text-sm text-t-text backdrop-blur-md">
+                        <p className="font-medium">DFS-sesjonen din har utløpt.</p>
+                        <p className="mt-1 text-t-text-secondary">
+                            Logg inn på nytt for å hente arrangement.
+                        </p>
+                        <a
+                            href="/logg-inn"
+                            className="mt-3 inline-flex items-center rounded-md bg-t-primary px-3 py-1.5 text-sm font-medium text-t-primary-fg"
+                        >
+                            Logg inn på nytt
+                        </a>
+                    </div>
+                )}
+
+                {state.error && !state.sessionExpired && (
+                    <p className="text-sm text-t-error">{state.error}</p>
+                )}
 
                 <EventList
                     events={state.events}
