@@ -25,7 +25,7 @@ export default function Page() {
     const today = new Date().toISOString().split("T")[0];
 
     return (
-        <div className="max-w-5xl mx-auto p-8 md:p-10 lg:p-12">
+        <div className="max-w-5xl mx-auto p-2">
             <div className="mb-8">
                 <h1 className="text-3xl font-bold tracking-tight mb-2">Reserver bane</h1>
                 <p className="text-muted-foreground">

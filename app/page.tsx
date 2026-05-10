@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Target, Users, Calendar, Book, FileText, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils/tw";
 import { Skeleton } from "@/components/ui/skeleton";
+import InfoBanner from "@/components/InfoBanner";
 
 export default function Home() {
     const { loggedIn, loading: authLoading } = useAuth();
@@ -70,9 +71,7 @@ export default function Home() {
 
     return (
         <div className="mx-auto max-w-5xl space-y-12 pb-12">
-            <div className="flex items-center justify-center h-32 bg-t-glass rounded-xl">
-                <h1>Placeholder for infokort</h1>
-            </div>
+            <InfoBanner />
             <section className="space-y-2">
                 {loggedIn && profileLoading ? (
                     <div className="space-y-4">
