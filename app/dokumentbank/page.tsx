@@ -31,7 +31,7 @@ export default function Page() {
     const errorText = errorCode ? (errorTextByCode[errorCode] ?? `Ukjent feil: ${errorCode}`) : "";
 
     const [uploadName, setUploadName] = useState("");
-    const [uploadCategory, setUploadCategory] = useState("");
+    const [uploadCategory, setUploadCategory] = useState("Årsmøte");
     const [file, setFile] = useState<File | null>(null);
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState("");
