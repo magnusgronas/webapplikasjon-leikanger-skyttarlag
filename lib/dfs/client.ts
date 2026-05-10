@@ -2,7 +2,7 @@ import { saveStoredDfsSession } from "@/lib/dfs/stored-session";
 
 const DFS_BASE = "https://mittdfs.no";
 
-const DFS_TIMEOUT_MS = 2000;
+const DFS_TIMEOUT_MS = 5000;
 
 const DFS_COOKIE_NAMES = [
     ".EPiServerLogin",

@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import useSWR from "swr";
 import type { CalendarEvent, EventDetail, EventTab, TargetSlot } from "@/app/arrangement/data";
 import { getEventStatus } from "@/components/arrangement/EventCard";
 import type { CalendarFilter } from "@/lib/dfs/parse-calendar";
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { haversineKm } from "@/lib/utils/distance";
-import useSWR from "swr";
+import { FetcherError } from "@/lib/utils/fetcher";
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const monthLater = () => {
@@ -60,6 +61,13 @@ const markClosed = (events: CalendarEvent[]): CalendarEvent[] => {
     );
 };
 
+const isSessionExpiredError = (error: unknown): boolean => {
+    if (!(error instanceof FetcherError)) return false;
+    if (error.status !== 403) return false;
+    const info = error.info as { error?: unknown } | null;
+    return info?.error === "dfs_session_expired";
+};
+
 export const useEventState = () => {
     const [tab, setTab] = useState<EventTab>("all");
     const [dateFrom, setDateFrom] = useState(todayStr);
@@ -88,6 +96,7 @@ export const useEventState = () => {
     const {
         data: eventsData,
         isLoading: loadingEvents,
+        error: eventsError,
         mutate: mutateEvents,
     } = useSWR<{ events: CalendarEvent[] }>(`/api/events?${buildQuery()}`);
     const rawEvents = useMemo(() => eventsData?.events || [], [eventsData]);
@@ -95,7 +104,11 @@ export const useEventState = () => {
 
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
 
-    const { data: eventDetail, isLoading: loadingDetail } = useSWR<EventDetail>(
+    const {
+        data: eventDetail,
+        isLoading: loadingDetail,
+        error: detailError,
+    } = useSWR<EventDetail>(
         selectedEvent
             ? `/api/events/${selectedEvent.eventId}?arrType=${selectedEvent.arrType}`
             : null,
@@ -114,7 +127,11 @@ export const useEventState = () => {
         exerciseId?: string;
         date?: string;
     } | null>(null);
-    const { data: slotsData, isLoading: loadingSlots } = useSWR<{ slots: TargetSlot[] }>(
+    const {
+        data: slotsData,
+        isLoading: loadingSlots,
+        error: slotsError,
+    } = useSWR<{ slots: TargetSlot[] }>(
         selectedEvent && groupParams
             ? `/api/events/${selectedEvent.eventId}/groups/${groupParams.groupId}?${new URLSearchParams(
                   {
@@ -127,7 +144,17 @@ export const useEventState = () => {
     );
     const slots = slotsData?.slots || [];
 
+    const [submitMutationError, setSubmitMutationError] = useState<unknown>(null);
     const [submitting, setSubmitting] = useState(false);
+
+    const sessionExpired =
+        isSessionExpiredError(eventsError) ||
+        isSessionExpiredError(detailError) ||
+        isSessionExpiredError(slotsError) ||
+        isSessionExpiredError(submitMutationError);
+
+    const error =
+        !sessionExpired && eventsError ? "Kunne ikke laste arrangementer." : "";
 
     const openRegistration = (event: CalendarEvent) => {
         setSelectedEvent(event);
@@ -148,6 +175,7 @@ export const useEventState = () => {
     ) => {
         if (!selectedEvent) return false;
         setSubmitting(true);
+        setSubmitMutationError(null);
 
         const body: Record<string, unknown> = {
             arrType: selectedEvent.arrType,
@@ -168,13 +196,17 @@ export const useEventState = () => {
                 body: JSON.stringify(body),
             });
 
-            if (res.ok) {
-                const data = await res.json();
-                if (data.status === "registered") {
-                    setSelectedEvent(null);
-                    await mutateEvents();
-                    return true;
-                }
+            if (!res.ok) {
+                const info = await res.json().catch(() => ({}));
+                setSubmitMutationError(new FetcherError("register failed", info, res.status));
+                return false;
+            }
+
+            const data = (await res.json()) as { status?: string };
+            if (data.status === "registered") {
+                setSelectedEvent(null);
+                await mutateEvents();
+                return true;
             }
             return false;
         } catch {
@@ -186,6 +218,7 @@ export const useEventState = () => {
 
     const unregister = async (event: CalendarEvent) => {
         setSubmitting(true);
+        setSubmitMutationError(null);
 
         try {
             const res = await fetch(`/api/events/${event.eventId}/unregister`, {
@@ -194,12 +227,16 @@ export const useEventState = () => {
                 body: JSON.stringify({ arrType: event.arrType }),
             });
 
-            if (res.ok) {
-                const data = await res.json();
-                if (data.status === "unregistered") {
-                    await mutateEvents();
-                    return true;
-                }
+            if (!res.ok) {
+                const info = await res.json().catch(() => ({}));
+                setSubmitMutationError(new FetcherError("unregister failed", info, res.status));
+                return false;
+            }
+
+            const data = (await res.json()) as { status?: string };
+            if (data.status === "unregistered") {
+                await mutateEvents();
+                return true;
             }
             return false;
         } catch {
@@ -281,7 +318,8 @@ export const useEventState = () => {
         distanceMap,
         events: sortedEvents,
         loading: loadingEvents,
-        error: "",
+        error,
+        sessionExpired,
         selectedEvent,
         eventDetail: eventDetail || null,
         slots,
