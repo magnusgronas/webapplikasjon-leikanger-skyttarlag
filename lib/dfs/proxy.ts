@@ -12,14 +12,18 @@ export const proxyPost = async (
     path: string,
     body: Record<string, unknown>,
 ): Promise<NextResponse> => {
-    const res = await dfs(path, { method: "POST", body });
-    const data: unknown = await res.json();
-    const resp = NextResponse.json(data);
+    try {
+        const res = await dfs(path, { method: "POST", body });
+        const data: unknown = await res.json();
+        const resp = NextResponse.json(data);
 
-    const cookies = extractSetCookies(res);
-    for (const cookie of cookies) {
-        resp.headers.append("Set-Cookie", cookie);
+        const cookies = extractSetCookies(res);
+        for (const cookie of cookies) {
+            resp.headers.append("Set-Cookie", cookie);
+        }
+
+        return resp;
+    } catch {
+        return NextResponse.json({ error: "dfs_unavailable" }, { status: 502 });
     }
-
-    return resp;
 };
