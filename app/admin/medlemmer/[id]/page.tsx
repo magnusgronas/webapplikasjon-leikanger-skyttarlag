@@ -115,9 +115,6 @@ export default function Page() {
             <div className="space-y-5">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Medlem</h1>
-                    <p className="mt-1 text-sm text-t-text-secondary">
-                        Medlemsinformasjon for admin
-                    </p>
                 </div>
 
                 <section className="rounded-md border border-t-glass-border bg-t-glass p-5 backdrop-blur-md shadow-[0_10px_28px_var(--t-glass-shadow)]">
