@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode, useMemo } from "react";
 import type { MemberCard } from "@/app/profil/data";
 import { useAuth } from "@/lib/auth/auth-context";
+import useSWR from "swr";
 
 interface ProfileState {
     card: MemberCard | null;
@@ -14,57 +15,40 @@ interface ProfileState {
 const ProfileContext = createContext<ProfileState | undefined>(undefined);
 
 export const ProfileProvider = ({ children }: { children: ReactNode }) => {
-    const [card, setCard] = useState<MemberCard | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const { loggedIn, loading: authLoading } = useAuth();
 
-    const load = useCallback(async () => {
-        if (!loggedIn) {
-            setCard(null);
-            setLoading(false);
-            return;
-        }
+    const {
+        data: card,
+        error: swrError,
+        isValidating,
+        mutate,
+        isLoading: swrLoading,
+    } = useSWR<MemberCard>(loggedIn && !authLoading ? "/api/profile" : null, {
+        revalidateOnFocus: false,
+        shouldRetryOnError: false,
+    });
 
-        setLoading(true);
-        try {
-            const res = await fetch("/api/profile");
+    const loading = authLoading || (loggedIn && swrLoading && !card);
 
-            if (res.status === 401) {
-                setError("not_authenticated");
-                setCard(null);
-                return;
-            }
+    const error = useMemo(() => {
+        if (!swrError) return "";
+        if (swrError.status === 401) return "not_authenticated";
+        return "fetch_failed";
+    }, [swrError]);
 
-            if (!res.ok) {
-                setError("fetch_failed");
-                return;
-            }
-
-            const data = (await res.json()) as MemberCard;
-            setCard(data);
-            setError("");
-        } catch {
-            setError("network_error");
-        } finally {
-            setLoading(false);
-        }
-    }, [loggedIn]);
-
-    useEffect(() => {
-        if (!authLoading) {
-            if (loggedIn) {
-                load();
-            } else {
-                setCard(null);
-                setLoading(false);
-            }
-        }
-    }, [loggedIn, authLoading, load]);
-
-    return (
-        <ProfileContext value={{ card, loading, error, refresh: load }}>{children}</ProfileContext>
+    const value = useMemo(
+        () => ({
+            card: card ?? null,
+            loading,
+            error,
+            refresh: async () => {
+                await mutate();
+            },
+        }),
+        [card, loading, error, mutate],
     );
+
+    return <ProfileContext value={value}>{children}</ProfileContext>;
 };
 
 export const useProfile = () => {

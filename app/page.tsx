@@ -35,18 +35,18 @@ export default function Home() {
             desc: "Hva skjer i laget?",
         },
         {
-            title: "Dokumentbank",
-            href: "/dokumentbank",
-            icon: FileText,
-            color: "text-purple-300",
-            desc: "Reglement og info",
-        },
-        {
             title: "Loggbok",
             href: "/loggbok",
             icon: Book,
             color: "text-orange-300",
             desc: "Før logg for i dag",
+        },
+        {
+            title: "Dokumentbank",
+            href: "/dokumentbank",
+            icon: FileText,
+            color: "text-purple-300",
+            desc: "Reglement og info",
         },
     ];
 
