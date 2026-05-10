@@ -63,20 +63,27 @@ export const useDugnadState = () => {
             ? getServerErrorMessage(errorCode, "Kunne ikke laste dugnadoppgaver.")
             : "");
 
+    const handleMutationResponse = async (
+        response: Response,
+        errorMessage: string,
+    ): Promise<boolean> => {
+        if (!response.ok) {
+            const body = (await response.json().catch(() => null)) as { error?: string } | null;
+            setLoadError(getServerErrorMessage(body?.error, errorMessage));
+            return false;
+        }
+
+        await mutate();
+        return true;
+    };
+
     const toggleRegistration = async (taskId: string) => {
         setLoadError("");
         setPendingTaskId(taskId);
 
         try {
             const response = await fetch(`/api/dugnad/tasks/${taskId}/toggle`, { method: "POST" });
-
-            if (!response.ok) {
-                const body = (await response.json().catch(() => null)) as { error?: string } | null;
-                setLoadError(getServerErrorMessage(body?.error, "Kunne ikke oppdatere påmelding."));
-                return;
-            }
-
-            await mutate();
+            await handleMutationResponse(response, "Kunne ikke oppdatere påmelding.");
         } catch {
             setLoadError("Nettverksfeil ved oppdatering av påmelding.");
         } finally {
@@ -96,15 +103,7 @@ export const useDugnadState = () => {
                 },
                 body: JSON.stringify(input),
             });
-
-            if (!response.ok) {
-                const body = (await response.json().catch(() => null)) as { error?: string } | null;
-                setLoadError(getServerErrorMessage(body?.error, "Kunne ikke opprette oppgave."));
-                return false;
-            }
-
-            await mutate();
-            return true;
+            return await handleMutationResponse(response, "Kunne ikke opprette oppgave.");
         } catch {
             setLoadError("Nettverksfeil ved oppretting av oppgave.");
             return false;
@@ -125,15 +124,7 @@ export const useDugnadState = () => {
                 },
                 body: JSON.stringify(input),
             });
-
-            if (!response.ok) {
-                const body = (await response.json().catch(() => null)) as { error?: string } | null;
-                setLoadError(getServerErrorMessage(body?.error, "Kunne ikke oppdatere oppgave."));
-                return false;
-            }
-
-            await mutate();
-            return true;
+            return await handleMutationResponse(response, "Kunne ikke oppdatere oppgave.");
         } catch {
             setLoadError("Nettverksfeil ved oppdatering av oppgave.");
             return false;
@@ -150,15 +141,7 @@ export const useDugnadState = () => {
             const response = await fetch(`/api/dugnad/tasks/${taskId}`, {
                 method: "DELETE",
             });
-
-            if (!response.ok) {
-                const body = (await response.json().catch(() => null)) as { error?: string } | null;
-                setLoadError(getServerErrorMessage(body?.error, "Kunne ikke slette oppgave."));
-                return false;
-            }
-
-            await mutate();
-            return true;
+            return await handleMutationResponse(response, "Kunne ikke slette oppgave.");
         } catch {
             setLoadError("Nettverksfeil ved sletting av oppgave.");
             return false;
@@ -180,21 +163,12 @@ export const useDugnadState = () => {
                 body: JSON.stringify({ completed }),
             });
 
-            if (!response.ok) {
-                const body = (await response.json().catch(() => null)) as { error?: string } | null;
-                setLoadError(
-                    getServerErrorMessage(
-                        body?.error,
-                        completed
-                            ? "Kunne ikke markere oppgaven som utført."
-                            : "Kunne ikke åpne oppgaven igjen.",
-                    ),
-                );
-                return false;
-            }
-
-            await mutate();
-            return true;
+            return await handleMutationResponse(
+                response,
+                completed
+                    ? "Kunne ikke markere oppgaven som utført."
+                    : "Kunne ikke åpne oppgaven igjen.",
+            );
         } catch {
             setLoadError(
                 completed

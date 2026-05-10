@@ -2,6 +2,7 @@ import { requireDugnadAdmin } from "@/lib/dugnad/route-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildAuthenticatedJson } from "@/lib/auth/route-session";
 import { createTrainingGroup } from "@/lib/admin/training-group-mutation";
+import { handleTrainingGroupMutationResponse } from "@/lib/admin/training-group-route";
 
 export async function GET(req: Request) {
     const guard = await requireDugnadAdmin(req);
@@ -42,18 +43,7 @@ export async function POST(req: Request) {
         const { name, description } = await req.json();
         const { data, error } = await createTrainingGroup(guard, name, description);
 
-        if (error) {
-            if (error.code === "23505") {
-                return buildAuthenticatedJson(
-                    req,
-                    guard.routeClient.applyCookies,
-                    { error: "group_already_exists" },
-                    { status: 409 },
-                );
-            }
-            throw error;
-        }
-        return buildAuthenticatedJson(req, guard.routeClient.applyCookies, { group: data });
+        return handleTrainingGroupMutationResponse(req, guard.routeClient, data, error);
     } catch (error) {
         console.error("Feil ved opprettelse av gruppe:", error);
         return buildAuthenticatedJson(
