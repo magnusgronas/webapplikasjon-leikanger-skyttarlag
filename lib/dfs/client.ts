@@ -2,6 +2,8 @@ import { saveStoredDfsSession } from "@/lib/dfs/stored-session";
 
 const DFS_BASE = "https://mittdfs.no";
 
+const DFS_TIMEOUT_MS = 2000;
+
 const DFS_COOKIE_NAMES = [
     ".EPiServerLogin",
     "ASP.NET_SessionId",
@@ -50,6 +52,7 @@ export const dfs = async (path: string, opts: FetchOpts = {}): Promise<Response>
         headers,
         body: body ? JSON.stringify(body) : undefined,
         redirect: "manual",
+        signal: AbortSignal.timeout(DFS_TIMEOUT_MS),
     });
 
     if (refreshFor && response.ok) {
