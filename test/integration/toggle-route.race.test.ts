@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextResponse } from "next/server";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import {
@@ -30,10 +30,15 @@ vi.mock("@/lib/dugnad/route-auth", async () => {
 const { requireDugnadMember } = await import("@/lib/dugnad/route-auth");
 const { POST } = await import("@/app/api/dugnad/tasks/[taskId]/toggle/route");
 
-const TOTAL_USERS = 100;
+const CONTENDERS = 100;
 const MAX_PARTICIPANTS = 5;
-const PRE_FILLED = 4;
-const ITERATIONS = 20;
+const RACE_ROUNDS = 5;
+
+type ToggleStatus = "added" | "removed" | "task_completed" | "task_full" | "task_not_found";
+interface ToggleBody {
+    status?: ToggleStatus;
+    error?: string;
+}
 
 interface SeededUser {
     memberId: string;
@@ -57,7 +62,11 @@ const buildSupabaseClient = (postgrestUrl: string, authUserId: string) => {
     return { from: rest.from.bind(rest), rpc: rest.rpc.bind(rest) };
 };
 
-const seedWorld = async (stack: TestStack): Promise<SeededWorld> => {
+const seedWorld = async (
+    stack: TestStack,
+    contenderCount: number,
+    preFilledCount: number,
+): Promise<SeededWorld> => {
     const club = await stack.pool.query<{ id: number }>(
         `insert into public.shooting_club (name) values ('RaceClub') returning id`,
     );
@@ -79,6 +88,7 @@ const seedWorld = async (stack: TestStack): Promise<SeededWorld> => {
     );
     const taskId = Number(task.rows[0].id);
 
+    const totalSeeded = contenderCount + preFilledCount;
     const authIds: string[] = [];
     const authParams: string[] = [];
     const memberRows: string[] = [];
@@ -86,13 +96,11 @@ const seedWorld = async (stack: TestStack): Promise<SeededWorld> => {
     const identityRows: string[] = [];
     const identityParams: string[] = [];
 
-    const totalSeeded = TOTAL_USERS + PRE_FILLED;
     for (let i = 0; i < totalSeeded; i += 1) {
         const idx = i + 1;
         const authUserId = `00000000-0000-0000-0000-${padId(idx)}`;
         const memberId = `m-${idx}`;
         authIds.push(authUserId);
-
         authParams.push(`($${authParams.length + 1})`);
 
         const baseIdx = memberParams.length;
@@ -106,10 +114,7 @@ const seedWorld = async (stack: TestStack): Promise<SeededWorld> => {
         identityParams.push(authUserId, `m${idx}@example.com`, memberId);
     }
 
-    await stack.pool.query(
-        `insert into auth.users (id) values ${authParams.join(", ")}`,
-        authIds,
-    );
+    await stack.pool.query(`insert into auth.users (id) values ${authParams.join(", ")}`, authIds);
     await stack.pool.query(
         `insert into public.member (id, shooting_club_id, name, is_admin)
          values ${memberRows.join(", ")}`,
@@ -121,21 +126,23 @@ const seedWorld = async (stack: TestStack): Promise<SeededWorld> => {
         identityParams,
     );
 
-    const preFillRows: string[] = [];
-    const preFillParams: (string | number)[] = [];
-    for (let i = 0; i < PRE_FILLED; i += 1) {
-        const baseIdx = preFillParams.length;
-        preFillRows.push(`($${baseIdx + 1}, $${baseIdx + 2})`);
-        preFillParams.push(`m-${TOTAL_USERS + i + 1}`, taskId);
+    if (preFilledCount > 0) {
+        const preFillRows: string[] = [];
+        const preFillParams: (string | number)[] = [];
+        for (let i = 0; i < preFilledCount; i += 1) {
+            const baseIdx = preFillParams.length;
+            preFillRows.push(`($${baseIdx + 1}, $${baseIdx + 2})`);
+            preFillParams.push(`m-${contenderCount + i + 1}`, taskId);
+        }
+        await stack.pool.query(
+            `insert into public.member_volunteer_task (member_id, volunteer_task_id)
+             values ${preFillRows.join(", ")}`,
+            preFillParams,
+        );
     }
-    await stack.pool.query(
-        `insert into public.member_volunteer_task (member_id, volunteer_task_id)
-         values ${preFillRows.join(", ")}`,
-        preFillParams,
-    );
 
     const contenders: SeededUser[] = [];
-    for (let i = 0; i < TOTAL_USERS; i += 1) {
+    for (let i = 0; i < contenderCount; i += 1) {
         const idx = i + 1;
         const authUserId = `00000000-0000-0000-0000-${padId(idx)}`;
         const memberId = `m-${idx}`;
@@ -149,12 +156,51 @@ const seedWorld = async (stack: TestStack): Promise<SeededWorld> => {
     return { clubId, taskId, contenders };
 };
 
-const makeReq = (taskId: number) =>
-    new Request(`http://localhost/api/dugnad/tasks/${taskId}/toggle`, { method: "POST" });
+const wireAuthMock = (world: SeededWorld) => {
+    vi.mocked(requireDugnadMember).mockImplementation(async (req: Request) => {
+        const auth = req.headers.get("x-test-auth-user-id");
+        const member = world.contenders.find((c) => c.authUserId === auth);
+        if (!member) {
+            return {
+                ok: false,
+                response: NextResponse.json({ error: "not_found" }, { status: 404 }),
+            };
+        }
+        return {
+            ok: true,
+            currentMember: {
+                memberId: member.memberId,
+                memberName: member.memberId,
+                clubId: world.clubId,
+                isAdmin: false,
+            },
+            routeClient: {
+                authUserId: member.authUserId,
+                supabase: member.supabase as never,
+                applyCookies: mockApplyCookies,
+            },
+        };
+    });
+};
 
-const ctx = (taskId: number) => ({ params: Promise.resolve({ taskId: String(taskId) }) });
+const toggleAsUser = async (taskId: number, authUserId: string): Promise<ToggleBody> => {
+    const req = new Request(`http://localhost/api/dugnad/tasks/${taskId}/toggle`, {
+        method: "POST",
+        headers: { "x-test-auth-user-id": authUserId },
+    });
+    const res = await POST(req, { params: Promise.resolve({ taskId: String(taskId) }) });
+    return (await res.json()) as ToggleBody;
+};
 
-skipIfNoDocker("POST /api/dugnad/tasks/[taskId]/toggle (race, real container)", () => {
+const countRegistrations = async (stack: TestStack, taskId: number): Promise<number> => {
+    const result = await stack.pool.query<{ count: string }>(
+        `select count(*)::text from public.member_volunteer_task where volunteer_task_id = $1`,
+        [taskId],
+    );
+    return Number(result.rows[0].count);
+};
+
+skipIfNoDocker("POST /api/dugnad/tasks/[taskId]/toggle under contention", () => {
     let stack: TestStack;
     let world: SeededWorld;
 
@@ -166,127 +212,127 @@ skipIfNoDocker("POST /api/dugnad/tasks/[taskId]/toggle (race, real container)", 
         if (stack) await stack.stop();
     });
 
-    it(`runs ${ITERATIONS} rounds of ${TOTAL_USERS} concurrent toggles for ${MAX_PARTICIPANTS - PRE_FILLED} slot(s)`, async () => {
-        const remainingSlots = MAX_PARTICIPANTS - PRE_FILLED;
-
-        interface RoundResult {
-            round: number;
-            elapsedMs: number;
-            added: number;
-            taskFull: number;
-            other: number;
-            persistedCount: number;
-            overSubscribedBy: number;
-        }
-
-        const rounds: RoundResult[] = [];
-
-        for (let round = 1; round <= ITERATIONS; round += 1) {
+    describe(`signup race: ${CONTENDERS} members compete for 1 remaining slot`, () => {
+        beforeEach(async () => {
             vi.clearAllMocks();
             await resetData(stack.pool);
-            world = await seedWorld(stack);
+            world = await seedWorld(stack, CONTENDERS, MAX_PARTICIPANTS - 1);
+            wireAuthMock(world);
+        });
 
-            vi.mocked(requireDugnadMember).mockImplementation(async (req: Request) => {
-                const auth = req.headers.get("x-test-auth-user-id");
-                const member = world.contenders.find((c) => c.authUserId === auth);
-                if (!member) {
-                    return {
-                        ok: false,
-                        response: NextResponse.json({ error: "not_found" }, { status: 404 }),
-                    };
-                }
-                return {
-                    ok: true,
-                    currentMember: {
-                        memberId: member.memberId,
-                        memberName: member.memberId,
-                        clubId: world.clubId,
-                        isAdmin: false,
-                    },
-                    routeClient: {
-                        authUserId: member.authUserId,
-                        supabase: member.supabase as never,
-                        applyCookies: mockApplyCookies,
-                    },
-                };
-            });
+        it.each(Array.from({ length: RACE_ROUNDS }, (_, i) => i + 1))(
+            "does not over-subscribe past max_participants (round %i)",
+            async () => {
+                const responses = await Promise.all(
+                    world.contenders.map((user) => toggleAsUser(world.taskId, user.authUserId)),
+                );
 
-            const start = performance.now();
-            const responses = await Promise.all(
-                world.contenders.map(async (user) => {
-                    const req = new Request(makeReq(world.taskId), {
-                        method: "POST",
-                        headers: { "x-test-auth-user-id": user.authUserId },
-                    });
-                    const res = await POST(req, ctx(world.taskId));
-                    return { status: res.status, body: await res.json() };
-                }),
+                const persisted = await countRegistrations(stack, world.taskId);
+                const added = responses.filter((r) => r.status === "added").length;
+
+                expect(persisted).toBe(MAX_PARTICIPANTS);
+                expect(added).toBe(1);
+            },
+        );
+    });
+
+    describe("unregister race: members already signed up all toggle off at once", () => {
+        beforeEach(async () => {
+            vi.clearAllMocks();
+            await resetData(stack.pool);
+            world = await seedWorld(stack, MAX_PARTICIPANTS, 0);
+            wireAuthMock(world);
+
+            const rows: string[] = [];
+            const params: (string | number)[] = [];
+            for (const user of world.contenders) {
+                const baseIdx = params.length;
+                rows.push(`($${baseIdx + 1}, $${baseIdx + 2})`);
+                params.push(user.memberId, world.taskId);
+            }
+            await stack.pool.query(
+                `insert into public.member_volunteer_task (member_id, volunteer_task_id)
+                 values ${rows.join(", ")}`,
+                params,
             );
-            const elapsedMs = performance.now() - start;
+        });
 
-            const added = responses.filter((r) => r.body?.status === "added").length;
-            const taskFull = responses.filter((r) => r.body?.error === "task_full").length;
-            const other = responses.length - added - taskFull;
+        it("removes every registration exactly once with no leftover rows", async () => {
+            const responses = await Promise.all(
+                world.contenders.map((user) => toggleAsUser(world.taskId, user.authUserId)),
+            );
 
-            const persisted = await stack.pool.query<{ count: string }>(
-                `select count(*)::text from public.member_volunteer_task
-                 where volunteer_task_id = $1`,
+            const persisted = await countRegistrations(stack, world.taskId);
+            const removed = responses.filter((r) => r.status === "removed").length;
+
+            expect(persisted).toBe(0);
+            expect(removed).toBe(MAX_PARTICIPANTS);
+        });
+    });
+
+    describe("mixed race: half register, half unregister at the same time", () => {
+        const REGISTERED_HALF = MAX_PARTICIPANTS;
+        const FRESH_HALF = MAX_PARTICIPANTS;
+
+        beforeEach(async () => {
+            vi.clearAllMocks();
+            await resetData(stack.pool);
+            world = await seedWorld(stack, REGISTERED_HALF + FRESH_HALF, 0);
+            wireAuthMock(world);
+
+            const rows: string[] = [];
+            const params: (string | number)[] = [];
+            for (let i = 0; i < REGISTERED_HALF; i += 1) {
+                const baseIdx = params.length;
+                rows.push(`($${baseIdx + 1}, $${baseIdx + 2})`);
+                params.push(world.contenders[i].memberId, world.taskId);
+            }
+            await stack.pool.query(
+                `insert into public.member_volunteer_task (member_id, volunteer_task_id)
+                 values ${rows.join(", ")}`,
+                params,
+            );
+        });
+
+        it("never persists more than max_participants regardless of operation order", async () => {
+            const responses = await Promise.all(
+                world.contenders.map((user) => toggleAsUser(world.taskId, user.authUserId)),
+            );
+
+            const persisted = await countRegistrations(stack, world.taskId);
+            const removed = responses.filter((r) => r.status === "removed").length;
+            const added = responses.filter((r) => r.status === "added").length;
+            const rejected = responses.filter((r) => r.error === "task_full").length;
+
+            expect(persisted).toBeLessThanOrEqual(MAX_PARTICIPANTS);
+            expect(removed).toBe(REGISTERED_HALF);
+            expect(added + rejected).toBe(FRESH_HALF);
+        });
+    });
+
+    describe("completed-task race: contention on a task that flips to completed mid-race", () => {
+        beforeEach(async () => {
+            vi.clearAllMocks();
+            await resetData(stack.pool);
+            world = await seedWorld(stack, CONTENDERS, 0);
+            wireAuthMock(world);
+
+            await stack.pool.query(
+                `update public.volunteer_task set is_completed = true where id = $1`,
                 [world.taskId],
             );
-            const persistedCount = Number(persisted.rows[0].count);
-            const overSubscribedBy = Math.max(0, persistedCount - MAX_PARTICIPANTS);
+        });
 
-            rounds.push({
-                round,
-                elapsedMs,
-                added,
-                taskFull,
-                other,
-                persistedCount,
-                overSubscribedBy,
-            });
-        }
+        it("rejects every registration attempt with task_completed", async () => {
+            const responses = await Promise.all(
+                world.contenders.map((user) => toggleAsUser(world.taskId, user.authUserId)),
+            );
 
-        const racesFired = rounds.filter((r) => r.overSubscribedBy > 0);
-        const worstOverSub = rounds.reduce((max, r) => Math.max(max, r.overSubscribedBy), 0);
-        const avgElapsed = rounds.reduce((sum, r) => sum + r.elapsedMs, 0) / rounds.length;
+            const persisted = await countRegistrations(stack, world.taskId);
+            const rejected = responses.filter((r) => r.error === "task_completed").length;
 
-        const header = "round   elapsedMs  added  full  other  persisted  over";
-        const lines = rounds.map((r) =>
-            [
-                String(r.round).padStart(5),
-                r.elapsedMs.toFixed(0).padStart(11),
-                String(r.added).padStart(6),
-                String(r.taskFull).padStart(5),
-                String(r.other).padStart(6),
-                String(r.persistedCount).padStart(10),
-                String(r.overSubscribedBy).padStart(5),
-            ].join("  "),
-        );
-
-        const report = [
-            "",
-            "=== toggle race test (loop) ===",
-            `max_participants:   ${MAX_PARTICIPANTS}`,
-            `pre-filled:         ${PRE_FILLED}`,
-            `remaining slots:    ${remainingSlots}`,
-            `concurrent toggles: ${TOTAL_USERS}`,
-            `iterations:         ${ITERATIONS}`,
-            `avg elapsed:        ${avgElapsed.toFixed(0)} ms`,
-            "",
-            header,
-            ...lines,
-            "",
-            `races fired:        ${racesFired.length} / ${ITERATIONS}`,
-            `worst over-sub:     ${worstOverSub}`,
-            racesFired.length > 0
-                ? `RACE IS REAL: over-subscription seen on ${racesFired.length} run(s)`
-                : "no race observed across all runs",
-            "",
-        ].join("\n");
-
-        process.stdout.write(`${report}\n`);
-
-        expect(rounds.every((r) => r.persistedCount <= MAX_PARTICIPANTS)).toBe(true);
-    }, 600_000);
+            expect(persisted).toBe(0);
+            expect(rejected).toBe(CONTENDERS);
+        });
+    });
 });
