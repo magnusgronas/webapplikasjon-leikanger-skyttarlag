@@ -20,7 +20,7 @@ export default function Page() {
         filteredRows,
         loading,
         errorCode,
-        refresh,
+        mutate,
         query,
         setQuery,
         categoryPill,
@@ -31,7 +31,7 @@ export default function Page() {
     const errorText = errorCode ? (errorTextByCode[errorCode] ?? `Ukjent feil: ${errorCode}`) : "";
 
     const [uploadName, setUploadName] = useState("");
-    const [uploadCategory, setUploadCategory] = useState("");
+    const [uploadCategory, setUploadCategory] = useState("Årsmøte");
     const [file, setFile] = useState<File | null>(null);
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState("");
@@ -92,7 +92,7 @@ export default function Page() {
                 return;
             }
 
-            await refresh();
+            await mutate();
             setUploadName("");
             setUploadCategory("");
             setFile(null);
@@ -115,7 +115,7 @@ export default function Page() {
             return;
         }
 
-        await refresh();
+        await mutate();
     };
 
     const startEdit = (r: TableDocumentRow) => {
@@ -147,7 +147,7 @@ export default function Page() {
             }
 
             setEditingId(null);
-            await refresh();
+            await mutate();
         } catch {
             setEditError("network_error");
         } finally {

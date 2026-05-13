@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireDugnadAdmin } from "@/lib/dugnad/route-auth";
+import { requireDugnadAdmin, buildDugnadJson } from "@/lib/dugnad/route-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { MemberCard } from "@/app/profil/data";
 
@@ -107,4 +107,76 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     };
 
     return NextResponse.json(payload);
+}
+
+export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
+    const { id } = await ctx.params;
+
+    const guard = await requireDugnadAdmin(req);
+    if (!guard.ok) return guard.response;
+
+    const body = (await req.json().catch(() => null)) as { isAdmin?: unknown } | null;
+    if (body?.isAdmin !== true) {
+        return buildDugnadJson(
+            req,
+            guard.routeClient.applyCookies,
+            { error: "invalid_input" },
+            { status: 400 },
+        );
+    }
+
+    const admin = createAdminClient();
+
+    const memberResult = await admin
+        .from("member")
+        .select("id, shooting_club_id, is_admin")
+        .eq("id", id)
+        .maybeSingle();
+
+    if (memberResult.error || !memberResult.data) {
+        return buildDugnadJson(
+            req,
+            guard.routeClient.applyCookies,
+            { error: "not_found" },
+            { status: 404 },
+        );
+    }
+
+    const row = memberResult.data as {
+        id: string;
+        shooting_club_id: number;
+        is_admin: boolean;
+    };
+
+    if (Number(row.shooting_club_id) !== guard.currentMember.clubId) {
+        return buildDugnadJson(
+            req,
+            guard.routeClient.applyCookies,
+            { error: "forbidden" },
+            { status: 403 },
+        );
+    }
+
+    if (row.is_admin) {
+        return buildDugnadJson(req, guard.routeClient.applyCookies, {
+            ok: true,
+            isAdmin: true,
+        });
+    }
+
+    const upd = await admin.from("member").update({ is_admin: true }).eq("id", id);
+
+    if (upd.error) {
+        return buildDugnadJson(
+            req,
+            guard.routeClient.applyCookies,
+            { error: "update_failed" },
+            { status: 500 },
+        );
+    }
+
+    return buildDugnadJson(req, guard.routeClient.applyCookies, {
+        ok: true,
+        isAdmin: true,
+    });
 }

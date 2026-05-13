@@ -4,7 +4,8 @@ import BaneResultater from "@/components/baner/BaneResultater";
 import BookingSheet from "@/components/baner/BookingSheet";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import useSWR from "swr";
 
 interface BaneData {
     id: number;
@@ -19,28 +20,14 @@ export default function Page() {
     const [bane, setBane] = useState<BaneData | null>(null);
     const [filterDate, setFilterDate] = useState<string>(new Date().toISOString().split("T")[0]);
 
-    const [lasterBaner, setLasterBaner] = useState<boolean>(true);
-    const [baner, setBaner] = useState<BaneData[]>([]);
+    const { data: baner = [], isLoading: lasterBaner } = useSWR<BaneData[]>("/api/baner");
 
-    // Hent banedata
-    useEffect(() => {
-        fetch("/api/baner")
-            .then((res) => {
-                if (!res.ok) throw new Error("Feil ved henting");
-                return res.json();
-            })
-            .then((data) => {
-                if (Array.isArray(data)) {
-                    setBaner(data);
-                }
-            })
-            .finally(() => setLasterBaner(false));
-    }, []);
+    const today = new Date().toISOString().split("T")[0];
 
     return (
-        <div className="max-w-5xl mx-auto p-8 md:p-10 lg:p-12">
+        <div className="max-w-5xl mx-auto p-2">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight mb-2">Reserver bane</h1>
+                <h1 className="text-xl font-bold tracking-tight mb-2">Reserver bane</h1>
                 <p className="text-muted-foreground">
                     Finn en ledig bane som passer ditt behov, og reserver tid. En reservasjon varer
                     i en time. <br />
@@ -57,6 +44,7 @@ export default function Page() {
                 <Input
                     type="date"
                     value={filterDate}
+                    min={today}
                     onChange={(e) => setFilterDate(e.target.value)}
                     className="w-full bg-background cursor-pointer"
                     suppressHydrationWarning

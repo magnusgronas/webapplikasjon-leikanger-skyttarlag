@@ -1,13 +1,16 @@
 import { buildAuthenticatedJson } from "@/lib/auth/route-session";
-import { trainingGroupAdminHandler } from "@/lib/admin/training-group-route";
+import {
+    trainingGroupAdminHandler,
+    handleTrainingGroupMutationResponse,
+} from "@/lib/admin/training-group-route";
 import { updateTrainingGroup, deleteTrainingGroup } from "@/lib/admin/training-group-mutation";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
     return trainingGroupAdminHandler(req, params, async (guard) => {
         const { name, description } = await req.json();
         const { data, error } = await updateTrainingGroup(guard, name, description);
-        if (error) throw error;
-        return buildAuthenticatedJson(req, guard.routeClient.applyCookies, { group: data });
+
+        return handleTrainingGroupMutationResponse(req, guard.routeClient, data, error);
     });
 }
 

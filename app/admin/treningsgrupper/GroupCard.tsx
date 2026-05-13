@@ -15,10 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { Clock, Edit2, Loader2, Plus, Search, Trash2, UserMinus, Users } from "lucide-react";
 import { Member, TrainingGroup } from "./types";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface GroupCardProps {
     group: TrainingGroup;
@@ -48,7 +53,6 @@ export function GroupCard({
     isSearching,
 }: GroupCardProps) {
     const dayNames = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
-    const isDesktop = useMediaQuery("(min-width: 768px)");
     const medlemmer = group.training_group_member.length;
 
     return (
@@ -100,8 +104,8 @@ export function GroupCard({
                         <Users className="w-4 h-4 text-t-primary" />
                         {medlemmer} {medlemmer === 1 ? "medlem" : "medlemmer"}
                     </div>
-                    <Sheet>
-                        <SheetTrigger asChild>
+                    <Dialog>
+                        <DialogTrigger asChild>
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -109,21 +113,18 @@ export function GroupCard({
                             >
                                 Administrer
                             </Button>
-                        </SheetTrigger>
-                        <SheetContent
-                            side={isDesktop ? "right" : "bottom"}
-                            className="bg-t-glass backdrop-blur-md flex flex-col sm:max-w-md rounded-t-xl md:rounded-none"
-                        >
-                            <SheetHeader className="pb-4 border-b border-t-glass-divider">
-                                <SheetTitle className="text-xl">
+                        </DialogTrigger>
+                        <DialogContent className="bg-t-glass backdrop-blur-md flex flex-col sm:max-w-md rounded-t-xl md:rounded-none">
+                            <DialogHeader className="pb-4 border-b border-t-glass-divider">
+                                <DialogTitle className="text-xl">
                                     Medlemmer i {group.name}
-                                </SheetTitle>
-                            </SheetHeader>
+                                </DialogTitle>
+                            </DialogHeader>
 
-                            <div className="flex-1 overflow-hidden flex flex-col gap-8 p-6">
+                            <div className="flex-1 overflow-hidden flex flex-col gap-2 p-6">
                                 {/* Current members list */}
-                                <div className="space-y-4 flex flex-col min-h-0">
-                                    <h4 className="text-xs font-bold tracking-widest text-t-text-tertiary px-1">
+                                <div className="flex flex-col min-h-0 gap-2">
+                                    <h4 className="text-sm font-bold tracking-widest text-t-text-tertiary px-1">
                                         Registrerte medlemmer
                                     </h4>
                                     <div className="space-y-2 overflow-y-auto pr-1 flex-1">
@@ -169,8 +170,8 @@ export function GroupCard({
 
                                 {/* Add new members section */}
                                 <div className="space-y-4 flex flex-col flex-1 min-h-0">
-                                    <h4 className="text-xs font-bold uppercase tracking-widest text-t-text-tertiary px-1">
-                                        Legg til nye medlemmar
+                                    <h4 className="text-sm font-bold tracking-wide text-t-text-tertiary px-1">
+                                        Legg til nye medlemmer
                                     </h4>
                                     <div className="relative">
                                         {isSearching ? (
@@ -232,8 +233,8 @@ export function GroupCard({
                                     </div>
                                 </div>
                             </div>
-                        </SheetContent>
-                    </Sheet>
+                        </DialogContent>
+                    </Dialog>
                 </div>
 
                 <Separator className="my-2" />
@@ -246,10 +247,9 @@ export function GroupCard({
                         <Button
                             size="sm"
                             variant="ghost"
-                            className="h-7 w-7 p-0"
                             onClick={() => onOpenScheduleAdd(group.id)}
                         >
-                            <Plus className="w-4 h-4" />
+                            <Plus />
                         </Button>
                     </div>
 

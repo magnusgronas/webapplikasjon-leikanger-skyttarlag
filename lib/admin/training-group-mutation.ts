@@ -92,6 +92,37 @@ export async function addTrainingGroupSchedule(
     scheduleData: TrainingGroupScheduleInput,
 ) {
     const adminClient = createAdminClient();
+
+    // Check for overlaps
+    const { data: overlaps, error: overlapError } = await adminClient
+        .from("training_group_schedule")
+        .select("id, training_group(name)")
+        .eq("lane_id", scheduleData.lane_id)
+        .eq("day_of_week", scheduleData.day_of_week)
+        .lt("start_time", scheduleData.end_time)
+        .gt("end_time", scheduleData.start_time)
+        .lte("target_start", scheduleData.target_end)
+        .gte("target_end", scheduleData.target_start);
+
+    if (overlapError) return { data: null, error: overlapError };
+
+    if (overlaps && overlaps.length > 0) {
+        // Supabase join results can sometimes be inferred as arrays or single objects depending on schema/types
+        const rawGroup = overlaps[0].training_group as unknown;
+        const groupData = Array.isArray(rawGroup)
+            ? (rawGroup[0] as { name: string } | undefined)
+            : (rawGroup as { name: string } | null);
+
+        const groupName = groupData?.name || "en annen gruppe";
+        return {
+            data: null,
+            error: {
+                message: `Overlapper med eksisterende treningstid for ${groupName}`,
+                code: "overlap",
+            },
+        };
+    }
+
     return await adminClient
         .from("training_group_schedule")
         .insert([

@@ -1,9 +1,11 @@
 "use client";
 
 import { CARD_FIELDS, type MemberCard } from "@/app/profil/data";
+import type { ReactNode } from "react";
 
 interface MemberInfoProps {
     card: MemberCard;
+    roleAction?: ReactNode;
 }
 
 const formatValue = (key: keyof MemberCard, value: string | number | boolean): string => {
@@ -21,15 +23,20 @@ const formatValue = (key: keyof MemberCard, value: string | number | boolean): s
     return value.charAt(0).toUpperCase() + value.slice(1);
 };
 
-export const MemberInfo = ({ card }: MemberInfoProps) => (
+export const MemberInfo = ({ card, roleAction }: MemberInfoProps) => (
     <div className="space-y-3">
-        {card.isAdmin && (
-            <div className="flex justify-center">
-                <span className="rounded-full border border-t-secondary-border bg-t-secondary px-2.5 py-1 text-[11px] font-semibold text-t-secondary-fg">
-                    Administrator
-                </span>
-            </div>
-        )}
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+            <span
+                className={
+                    card.isAdmin
+                        ? "rounded-full border border-t-secondary-border bg-t-secondary px-2.5 py-1 text-[11px] font-semibold text-t-secondary-fg"
+                        : "rounded-full border border-t-glass-border bg-t-glass-inner px-2.5 py-1 text-[11px] font-semibold text-t-text-secondary"
+                }
+            >
+                {card.isAdmin ? "Administrator" : "Medlem"}
+            </span>
+            {roleAction}
+        </div>
 
         <div className="rounded-full border border-t-glass-inner-border bg-t-glass-inner px-4 py-2 text-center backdrop-blur-sm">
             <span className="text-xs text-t-text-secondary">Skytter-ID</span>

@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Lane, Member, Schedule, TrainingGroup } from "./types";
 import { useDebounce } from "@/hooks/useDebounce";
+import useSWR from "swr";
 
 export function useTrainingGroups() {
-    const [groups, setGroups] = useState<TrainingGroup[]>([]);
-    const [lanes, setLanes] = useState<Lane[]>([]);
-    const [loading, setLoading] = useState(true);
+    const {
+        data: groupsData,
+        isLoading: loadingGroups,
+        mutate: mutateGroups,
+    } = useSWR<{ groups: TrainingGroup[] }>("/api/admin/treningsgruppe");
+
+    const { data: lanes = [], isLoading: loadingLanes } = useSWR<Lane[]>("/api/baner");
+
+    const groups = groupsData?.groups || [];
+    const loading = loadingGroups || loadingLanes;
 
     const [isGroupSheetOpen, setIsGroupSheetOpen] = useState(false);
     const [isBasicEditOpen, setIsBasicEditOpen] = useState(false);
@@ -22,39 +30,18 @@ export function useTrainingGroups() {
         target_end: 1,
     });
     const [memSearch, setMemSearch] = useState("");
-    const [foundMembers, setFoundMembers] = useState<Member[]>([]);
-    const [isSearching, setIsSearching] = useState(false);
 
     const debouncedSearch = useDebounce(memSearch, 400);
 
-    const fetchGroups = useCallback(async () => {
-        try {
-            const res = await fetch("/api/admin/treningsgruppe");
-            const data = (await res.json()) as { groups: TrainingGroup[] };
-            setGroups(data.groups || []);
-        } catch {
-            toast.error("Kunne ikke hente grupper");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    const { data: searchData, isLoading: isSearching } = useSWR<{ rows: Member[] }>(
+        debouncedSearch && debouncedSearch.length >= 2
+            ? `/api/admin/medlemmer?query=${encodeURIComponent(debouncedSearch)}`
+            : null,
+    );
 
-    const fetchLanes = useCallback(async () => {
-        try {
-            const res = await fetch("/api/baner");
-            const data = (await res.json()) as Lane[];
-            setLanes(data || []);
-        } catch {
-            toast.error("Kunne ikke hente baner");
-        }
-    }, []);
+    const foundMembers = searchData?.rows || [];
 
-    useEffect(() => {
-        void fetchGroups();
-        void fetchLanes();
-    }, [fetchGroups, fetchLanes]);
-
-    const onSearchMembers = useCallback(async (q: string): Promise<Member[]> => {
+    const onSearchMembers = async (q: string): Promise<Member[]> => {
         if (q.length < 2) return [];
         try {
             const res = await fetch(`/api/admin/medlemmer?query=${encodeURIComponent(q)}`);
@@ -63,21 +50,30 @@ export function useTrainingGroups() {
         } catch {
             return [];
         }
-    }, []);
+    };
 
-    useEffect(() => {
-        const runSearch = async () => {
-            if (debouncedSearch) {
-                setIsSearching(true);
-                const results = await onSearchMembers(debouncedSearch);
-                setFoundMembers(results);
-                setIsSearching(false);
-            } else {
-                setFoundMembers([]);
+    const saveMembersAndSchedule = async (
+        groupId: number,
+        memberIds: string[],
+        schedule: Partial<Schedule> | null,
+    ) => {
+        for (const memberId of memberIds) {
+            await fetch(`/api/admin/treningsgruppe/${groupId}/medlemmer`, {
+                method: "POST",
+                body: JSON.stringify({ member_id: memberId }),
+            });
+        }
+        if (schedule) {
+            const schRes = await fetch(`/api/admin/treningsgruppe/${groupId}/treningstid`, {
+                method: "POST",
+                body: JSON.stringify(schedule),
+            });
+            if (!schRes.ok) {
+                const body = (await schRes.json().catch(() => null)) as { error?: string } | null;
+                if (body?.error) toast.error(body.error);
             }
-        };
-        void runSearch();
-    }, [debouncedSearch, onSearchMembers]);
+        }
+    };
 
     const handleSaveGroup = async (
         groupData: Partial<TrainingGroup>,
@@ -85,37 +81,33 @@ export function useTrainingGroups() {
         schedule: Partial<Schedule> | null,
     ) => {
         try {
-            const method = groupData.id ? "PATCH" : "POST";
             const url = groupData.id
                 ? `/api/admin/treningsgruppe/${groupData.id}`
                 : "/api/admin/treningsgruppe";
 
             const groupRes = await fetch(url, {
-                method,
+                method: groupData.id ? "PATCH" : "POST",
                 body: JSON.stringify(groupData),
             });
 
-            if (!groupRes.ok) throw new Error();
+            if (!groupRes.ok) {
+                const body = (await groupRes.json().catch(() => null)) as { error?: string } | null;
+                if (body?.error === "group_already_exists") {
+                    toast.error("En gruppe med dette navnet finnes allerede");
+                    return;
+                }
+                throw new Error();
+            }
+
             const { group: savedGroup } = (await groupRes.json()) as { group: TrainingGroup };
 
             if (!groupData.id) {
-                for (const memberId of memberIds) {
-                    await fetch(`/api/admin/treningsgruppe/${savedGroup.id}/medlemmer`, {
-                        method: "POST",
-                        body: JSON.stringify({ member_id: memberId }),
-                    });
-                }
-                if (schedule) {
-                    await fetch(`/api/admin/treningsgruppe/${savedGroup.id}/treningstid`, {
-                        method: "POST",
-                        body: JSON.stringify(schedule),
-                    });
-                }
+                await saveMembersAndSchedule(savedGroup.id, memberIds, schedule);
             }
 
             toast.success(groupData.id ? "Gruppe oppdatert" : "Gruppe opprettet");
             setIsGroupSheetOpen(false);
-            void fetchGroups();
+            await mutateGroups();
         } catch {
             toast.error("Lagring feilet");
         }
@@ -125,7 +117,7 @@ export function useTrainingGroups() {
         const res = await fetch(`/api/admin/treningsgruppe/${id}`, { method: "DELETE" });
         if (res.ok) {
             toast.success("Gruppe slettet");
-            void fetchGroups();
+            await mutateGroups();
         }
     };
 
@@ -136,7 +128,7 @@ export function useTrainingGroups() {
         });
         if (res.ok) {
             toast.success("Medlem lagt til i gruppe");
-            void fetchGroups();
+            await mutateGroups();
         }
     };
 
@@ -147,11 +139,11 @@ export function useTrainingGroups() {
         );
         if (res.ok) {
             toast.success("Medlem fjernet fra gruppe");
-            void fetchGroups();
+            await mutateGroups();
         }
     };
 
-    const handleAddSchedule = async (e: React.ChangeEvent) => {
+    const handleAddSchedule = async (e: React.FormEvent | React.ChangeEvent) => {
         e.preventDefault();
         if (!activeGroupId) return;
         const res = await fetch(`/api/admin/treningsgruppe/${activeGroupId}/treningstid`, {
@@ -161,7 +153,10 @@ export function useTrainingGroups() {
         if (res.ok) {
             toast.success("Treningstid lagt til");
             setIsScheduleSheetOpen(false);
-            void fetchGroups();
+            await mutateGroups();
+        } else {
+            const body = (await res.json().catch(() => null)) as { error?: string } | null;
+            toast.error(body?.error || "Kunne ikke legge til treningstid");
         }
     };
 
@@ -171,7 +166,7 @@ export function useTrainingGroups() {
         });
         if (res.ok) {
             toast.success("Treningstid slettet");
-            void fetchGroups();
+            await mutateGroups();
         }
     };
 

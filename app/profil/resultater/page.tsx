@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
     Calendar,
     Target,
@@ -18,6 +17,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils/tw";
+import { useState } from "react";
+import useSWR from "swr";
 
 interface DfsResult {
     name: string;
@@ -56,38 +57,14 @@ const getExerciseIcon = (exercise: string) => {
 
 export default function ResultaterPage() {
     const { loggedIn } = useAuth();
-    const [resultater, setResultater] = useState<DfsResult[]>([]);
-    const [loading, setLoading] = useState(true);
+    const { data: resultater = [], isLoading: loading } = useSWR<DfsResult[]>(
+        loggedIn ? "/api/profile/resultater" : null,
+    );
 
     const [searchQuery, setSearchQuery] = useState("");
     const [sortOrder, setSortOrder] = useState<SortOption>("nyeste");
     const [datoFra, setDatoFra] = useState<string>("");
     const [datoTil, setDatoTil] = useState<string>("");
-
-    useEffect(() => {
-        if (!loggedIn) {
-            setLoading(false);
-            return;
-        }
-
-        const hentData = async () => {
-            setLoading(true);
-            try {
-                const res = await fetch("/api/profile/resultater");
-                const data = res.ok ? await res.json() : [];
-
-                if (Array.isArray(data)) {
-                    setResultater(data);
-                }
-            } catch (err) {
-                console.error("Kunne ikke hente resultater:", err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        hentData();
-    }, [loggedIn]);
 
     const filtrertListe = [...resultater]
         .filter((res) => {

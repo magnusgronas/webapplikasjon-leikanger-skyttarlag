@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { clearSessionCookie } from "@/lib/auth/session";
 import { signOutRouteAuth } from "@/lib/auth/supabase-auth";
-import { dfs, forwardCookies, extractSetCookies } from "@/lib/dfs/client";
+import { dfs, forwardCookies } from "@/lib/dfs/client";
 
 const COOKIES_TO_CLEAR = [
     ".EPiServerLogin",
@@ -18,21 +18,11 @@ const COOKIES_TO_CLEAR = [
  */
 export async function POST(req: Request) {
     const resp = NextResponse.json({ ok: true });
+    const cookies = forwardCookies(req);
 
     await signOutRouteAuth(req, resp);
 
-    try {
-        const res = await dfs("/Auth/Logout", {
-            method: "POST",
-            cookies: forwardCookies(req),
-        });
-
-        for (const cookie of extractSetCookies(res)) {
-            resp.headers.append("Set-Cookie", cookie);
-        }
-    } catch {
-        // Clear local cookies
-    }
+    void dfs("/Auth/Logout", { method: "POST", cookies }).catch(() => {});
 
     for (const name of COOKIES_TO_CLEAR) {
         resp.cookies.set({

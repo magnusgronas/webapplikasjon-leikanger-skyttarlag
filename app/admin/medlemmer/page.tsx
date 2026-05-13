@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useProfileState } from "@/app/profil/useProfileState";
 import { useRouter } from "next/navigation";
+import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminLoading } from "@/components/admin/AdminLoading";
+import AdminPageTitle from "@/app/admin/AdminPageTitle";
 
 type MemberRow = {
     id: string;
@@ -81,65 +84,68 @@ export default function Page() {
         };
         void run();
     }, [canLoad]);
-    if (authLoading || profileLoading) return <div className="p-4 text-sm">Laster...</div>;
-    if (!isAdmin) return <div className="p-4 text-sm text-t-error">Ikke tilgang.</div>;
+
     return (
-        <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-4 text-t-text-body">
-            <div>
-                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    Medlemsoversikt
-                </h1>
-            </div>
-            <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Søk på navn eller ID"
-                className="w-full rounded-md border border-t-glass-border bg-t-glass px-3 py-2 text-sm"
-            />
-            {loading && <p className="text-sm text-t-text-tertiary">Laster...</p>}
-            {errorText && <p className="text-sm text-t-error">{errorText}</p>}
-            {!loading && !error && (
-                <div className="overflow-x-auto rounded-md border border-t-glass-border bg-t-glass">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-t-glass-thead">
-                            <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
-                                <th className="py-3.5 pl-4 pr-3">ID</th>
-                                <th className="py-3.5 px-3">Navn</th>
-                                <th className="py-3.5 px-3">Rolle</th>
-                                <th className="py-3.5 px-3">Klubb</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredRows.map((r) => (
-                                <tr
-                                    key={r.id}
-                                    role="link"
-                                    tabIndex={0}
-                                    onClick={() =>
-                                        router.push(`/admin/medlemmer/${encodeURIComponent(r.id)}`)
-                                    }
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter" || e.key === " ") {
-                                            e.preventDefault();
+        <AdminGuard>
+            <div className="mx-auto w-full max-w-280 py-3 sm:py-4 space-y-4 text-t-text-body">
+                <div className="flex gap-4">
+                    <AdminPageTitle title="Medlemsoversikt" />
+                </div>
+                <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Søk på navn eller ID"
+                    className="w-full rounded-md border border-t-glass-border bg-t-glass px-3 py-2 text-sm"
+                />
+                {loading && <AdminLoading />}
+                {errorText && <p className="text-sm text-t-error">{errorText}</p>}
+                {!loading && !error && (
+                    <div className="overflow-x-auto rounded-md border border-t-glass-border bg-t-glass">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-t-glass-thead">
+                                <tr className="text-xs font-medium tracking-wide text-t-text-secondary">
+                                    <th className="py-3.5 pl-4 pr-3">ID</th>
+                                    <th className="py-3.5 px-3">Navn</th>
+                                    <th className="py-3.5 px-3">Rolle</th>
+                                    <th className="py-3.5 px-3">Klubb</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredRows.map((r) => (
+                                    <tr
+                                        key={r.id}
+                                        role="link"
+                                        tabIndex={0}
+                                        onClick={() =>
                                             router.push(
                                                 `/admin/medlemmer/${encodeURIComponent(r.id)}`,
-                                            );
+                                            )
                                         }
-                                    }}
-                                    className="border-t border-t-border cursor-pointer hover:bg-t-glass-hover focus:outline-none focus:ring-2 focus:ring-t-primary/40"
-                                >
-                                    <td className="py-3.5 pl-4 pr-3 font-mono text-xs">{r.id}</td>
-                                    <td className="py-3.5 px-3">{r.name}</td>
-                                    <td className="py-3.5 px-3">
-                                        {r.isAdmin ? "Admin" : "Medlem"}
-                                    </td>
-                                    <td className="py-3.5 px-3">{r.clubName}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
-        </div>
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                router.push(
+                                                    `/admin/medlemmer/${encodeURIComponent(r.id)}`,
+                                                );
+                                            }
+                                        }}
+                                        className="border-t border-t-border cursor-pointer hover:bg-t-glass-hover focus:outline-none focus:ring-2 focus:ring-t-primary/40"
+                                    >
+                                        <td className="py-3.5 pl-4 pr-3 font-mono text-xs">
+                                            {r.id}
+                                        </td>
+                                        <td className="py-3.5 px-3">{r.name}</td>
+                                        <td className="py-3.5 px-3">
+                                            {r.isAdmin ? "Admin" : "Medlem"}
+                                        </td>
+                                        <td className="py-3.5 px-3">{r.clubName}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        </AdminGuard>
     );
 }
