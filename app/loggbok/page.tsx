@@ -107,7 +107,7 @@ export default function Page() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ imageId }),
         });
-        await fetchImages(selectedLog.id); // refresh images after delete
+        await fetchImages(selectedLog.id);
     };
 
     useEffect(() => {
