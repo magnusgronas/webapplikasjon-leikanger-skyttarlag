@@ -1,4 +1,3 @@
-// app/api/profile/image/route.ts
 import { NextResponse } from "next/server";
 import { getAuthIdentity } from "@/lib/auth/identity";
 import { getAuthenticatedRouteClient } from "@/lib/auth/route-session";
@@ -32,7 +31,7 @@ export async function GET(req: Request) {
         return new NextResponse(buffer, {
             headers: {
                 "Content-Type": "image/jpeg",
-                "Cache-Control": "public, max-age=3600",
+                "Cache-Control": "private, max-age=3600",
             },
         });
     } catch {
