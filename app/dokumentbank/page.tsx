@@ -14,7 +14,7 @@ const errorTextByCode: Record<string, string> = {
     db_error: "Kunne ikke hente dokumenter. Prøv igjen senere.",
     fetch_failed: "Kunne ikke hente dokumenter.",
     network_error: "Nettverksfeil. Prøv igjen.",
-    file_too_large: 'Filen er for stor. Maks ${MAX_DOCUMENT_SIZE_MB} MB.',
+    file_too_large: `Filen er for stor. Maks ${MAX_DOCUMENT_SIZE_MB} MB.`,
 };
 
 export default function Page() {
