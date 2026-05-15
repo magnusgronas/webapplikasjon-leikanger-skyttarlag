@@ -1,4 +1,5 @@
 import { requireDugnadAdmin, buildDugnadJson } from "@/lib/dugnad/route-auth";
+import { isDocumentFileTooLarge } from "@/lib/dokumenter/upload-limits";
 
 export async function POST(req: Request) {
     const guard = await requireDugnadAdmin(req);
@@ -9,18 +10,41 @@ export async function POST(req: Request) {
         category?: string | null;
         filename?: string;
         contentType?: string;
+        sizeBytes?: unknown;
     } | null;
 
     const name = body?.name?.trim() ?? "";
     const category = typeof body?.category === "string" ? body?.category.trim() : null;
     const filename = body?.filename?.trim() ?? "";
     const contentType = body?.contentType?.trim() ?? "application/octet-stream";
+    const sizeBytes =
+    typeof body?.sizeBytes === "number" && Number.isFinite(body.sizeBytes)
+        ? body.sizeBytes
+        : null;
 
     if (!name || !filename) {
         return buildDugnadJson(
             req,
             guard.routeClient.applyCookies,
             { error: "invalid_input" },
+            { status: 400 },
+        );
+    }
+
+    if (sizeBytes === null || sizeBytes < 0) {
+        return buildDugnadJson(
+            req,
+            guard.routeClient.applyCookies,
+            { error: "invalid_input" },
+            { status: 400 },
+        );
+    }
+
+    if (isDocumentFileTooLarge(sizeBytes)) {
+        return buildDugnadJson(
+            req,
+            guard.routeClient.applyCookies,
+            { error: "file_too_large" },
             { status: 400 },
         );
     }
