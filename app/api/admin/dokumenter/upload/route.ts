@@ -18,9 +18,9 @@ export async function POST(req: Request) {
     const filename = body?.filename?.trim() ?? "";
     const contentType = body?.contentType?.trim() ?? "application/octet-stream";
     const sizeBytes =
-    typeof body?.sizeBytes === "number" && Number.isFinite(body.sizeBytes)
-        ? body.sizeBytes
-        : null;
+        typeof body?.sizeBytes === "number" && Number.isFinite(body.sizeBytes)
+            ? body.sizeBytes
+            : null;
 
     if (!name || !filename) {
         return buildDugnadJson(

@@ -93,10 +93,9 @@ skipIfNoDocker("loggbok race conditions", () => {
             [world.reservationId, world.memberId, 1],
         );
 
-        await stack.pool.query(
-            `update public.reservation set is_logged = true where id = $1`,
-            [world.reservationId],
-        );
+        await stack.pool.query(`update public.reservation set is_logged = true where id = $1`, [
+            world.reservationId,
+        ]);
 
         const reservation = await stack.pool.query<{ is_logged: boolean }>(
             `select is_logged from public.reservation where id = $1`,
@@ -107,10 +106,9 @@ skipIfNoDocker("loggbok race conditions", () => {
     });
 
     it("does not allow a log to be created for an already logged reservation", async () => {
-        await stack.pool.query(
-            `update public.reservation set is_logged = true where id = $1`,
-            [world.reservationId],
-        );
+        await stack.pool.query(`update public.reservation set is_logged = true where id = $1`, [
+            world.reservationId,
+        ]);
 
         const unlogged = await stack.pool.query<{ count: string }>(
             `select count(*)::text from public.reservation
@@ -120,6 +118,4 @@ skipIfNoDocker("loggbok race conditions", () => {
 
         expect(unlogged.rows[0].count).toBe("0");
     });
-
 });
-

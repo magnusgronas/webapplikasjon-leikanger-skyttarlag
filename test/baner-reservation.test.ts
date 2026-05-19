@@ -127,15 +127,12 @@ describe("POST /api/baner/reserver", () => {
             applyCookies: (r: Response) => r,
         } as unknown as AuthenticatedRouteClient);
 
-        // 1. reservation overlap check -> empty
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: [], error: null }),
         );
-        // 2. priority overlap check (for a different day/time) -> empty
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: [], error: null }),
         );
-        // 3. insert -> success
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: { id: "new-booking" }, error: null }),
         );
@@ -144,7 +141,7 @@ describe("POST /api/baner/reserver", () => {
             method: "POST",
             body: JSON.stringify({
                 ...validBody,
-                date: "2026-06-02", // Tuesday, assume group is on Monday
+                date: "2026-06-02",
             }),
         });
 
