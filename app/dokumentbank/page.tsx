@@ -7,12 +7,14 @@ import { DocumentsTable } from "@/components/dokumentbank/DocumentsTable";
 import type { DocumentRow as TableDocumentRow } from "@/components/dokumentbank/DocumentsTable";
 import { UploadPanel } from "@/components/dokumentbank/UploadPanel";
 import { useDocumentsState } from "@/components/dokumentbank/useDocumentsState";
+import { isDocumentFileTooLarge, MAX_DOCUMENT_SIZE_MB } from "@/lib/dokumenter/upload-limits";
 
 const errorTextByCode: Record<string, string> = {
     not_authenticated: "Du må logge inn for å se dokumentbanken.",
     db_error: "Kunne ikke hente dokumenter. Prøv igjen senere.",
     fetch_failed: "Kunne ikke hente dokumenter.",
     network_error: "Nettverksfeil. Prøv igjen.",
+    file_too_large: `Filen er for stor. Maks ${MAX_DOCUMENT_SIZE_MB} MB.`,
 };
 
 export default function Page() {
@@ -63,6 +65,11 @@ export default function Page() {
         setUploadError("");
         setUploading(true);
 
+        if (isDocumentFileTooLarge(file.size)) {
+            setUploadError("file_too_large");
+            return;
+        }
+
         try {
             const res = await fetch("/api/admin/dokumenter/upload", {
                 method: "POST",
@@ -72,6 +79,7 @@ export default function Page() {
                     category: uploadCategory || null,
                     filename: file.name,
                     contentType: file.type || "application/octet-stream",
+                    sizeBytes: file.size,
                 }),
             });
             if (!res.ok) {
@@ -215,7 +223,19 @@ export default function Page() {
                         setUploadCategoryAction={setUploadCategory}
                         uploading={uploading}
                         uploadError={uploadError}
-                        onFileChangeAction={(f) => setFile(f)}
+                        onFileChangeAction={(f) => {
+                            if (!f) {
+                                setFile(null);
+                                return;
+                            }
+                            if (isDocumentFileTooLarge(f.size)) {
+                                setFile(null);
+                                setUploadError("file_too_large");
+                                return;
+                            }
+                            setUploadError("");
+                            setFile(f);
+                        }}
                         selectedFileName={file?.name}
                         canUpload={Boolean(uploadName.trim()) && Boolean(file)}
                         onUploadAction={upload}
