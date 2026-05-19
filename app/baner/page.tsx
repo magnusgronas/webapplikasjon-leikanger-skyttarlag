@@ -1,11 +1,12 @@
 "use client";
 
-import BaneResultater from "@/components/baner/BaneResultater";
-import BookingSheet from "@/components/baner/BookingSheet";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
+import { BaneData } from "./types";
+import BaneResultater from "@/app/baner/BaneResultater";
+import BookingSheet from "@/app/baner/BookingSheet";
 
 export default function Page() {
     const [bane, setBane] = useState<BaneData | null>(null);

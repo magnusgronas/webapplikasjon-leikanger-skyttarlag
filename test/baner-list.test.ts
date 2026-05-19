@@ -45,11 +45,9 @@ describe("GET /api/baner", () => {
             }),
         );
 
-
         const res = await GET();
         expect(res.status).toBe(500);
         const body = await res.json();
         expect(body.error).toBe("Kunne ikke hente baner");
     });
-
 });

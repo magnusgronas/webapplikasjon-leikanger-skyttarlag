@@ -36,7 +36,7 @@ vi.mock("@/lib/auth/session", () => ({
 
 vi.mock("@/lib/supabase/route", () => ({
     createRouteClient: vi.fn(() => ({
-        applyCookies: (r: any) => r,
+        applyCookies: <T extends Response | NextResponse>(r: T) => r,
     })),
 }));
 
@@ -54,10 +54,16 @@ const { getAuthIdentity } = await import("@/lib/auth/identity");
 const { getAuthenticatedRouteClient } = await import("@/lib/auth/route-session");
 const { dfs: mockDfs } = await import("@/lib/dfs/client");
 
+import type { AuthenticatedRouteClient } from "@/lib/auth/route-session";
+import type { AuthIdentityRecord } from "@/lib/auth/identity";
+import { NextResponse } from "next/server";
+
 describe("Profile API", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mockSupabaseClient.then.mockImplementation((resolve) => resolve({ data: null, error: null }));
+        mockSupabaseClient.then.mockImplementation((resolve) =>
+            resolve({ data: null, error: null }),
+        );
     });
 
     describe("GET /api/profile", () => {
@@ -65,14 +71,15 @@ describe("Profile API", () => {
             const mockAuthSupabase = createMockQueryBuilder();
             vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
                 authUserId: "user-1",
-                supabase: mockAuthSupabase,
-                applyCookies: (r: any) => r,
-            } as any);
+                supabase: mockAuthSupabase as unknown as AuthenticatedRouteClient["supabase"],
+                applyCookies: <T extends Response | NextResponse>(r: T) => r as unknown as T,
+            } as AuthenticatedRouteClient);
 
             vi.mocked(getAuthIdentity).mockResolvedValue({
                 member_id: "1234567",
+                auth_user_id: "user-1",
                 email: "ola@nordmann.no",
-            } as any);
+            } as AuthIdentityRecord);
 
             mockAuthSupabase.then.mockImplementationOnce((resolve) =>
                 resolve({
@@ -118,8 +125,14 @@ describe("Profile API", () => {
         it("returns combined reservations and group schedules", async () => {
             vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
                 authUserId: "user-1",
-            } as any);
-            vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "1234567" } as any);
+                supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                applyCookies: <T extends Response | NextResponse>(r: T) => r as unknown as T,
+            } as AuthenticatedRouteClient);
+            vi.mocked(getAuthIdentity).mockResolvedValue({
+                member_id: "1234567",
+                auth_user_id: "user-1",
+                email: "ola@nordmann.no",
+            } as AuthIdentityRecord);
 
             mockSupabaseClient.then.mockImplementationOnce((resolve) =>
                 resolve({
@@ -159,14 +172,20 @@ describe("Profile API", () => {
         it("fetches results from DFS API", async () => {
             vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
                 authUserId: "user-1",
-            } as any);
-            vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "1234567" } as any);
+                supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                applyCookies: <T extends Response | NextResponse>(r: T) => r as unknown as T,
+            } as AuthenticatedRouteClient);
+            vi.mocked(getAuthIdentity).mockResolvedValue({
+                member_id: "1234567",
+                auth_user_id: "user-1",
+                email: "ola@nordmann.no",
+            } as AuthIdentityRecord);
 
             const mockDfsData = [{ CompetitionName: "Stevne 1", TotalValue: "245" }];
             vi.mocked(fetch).mockResolvedValue({
                 ok: true,
                 json: async () => mockDfsData,
-            } as any);
+            } as unknown as Response);
 
             const req = new Request("http://localhost/api/profile/resultater");
             const res = await getResults(req);
@@ -185,16 +204,21 @@ describe("Profile API", () => {
         it("returns the image buffer from DFS", async () => {
             vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
                 authUserId: "user-1",
-            } as any);
-            vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "1234567" } as any);
+                supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                applyCookies: <T extends Response | NextResponse>(r: T) => r as unknown as T,
+            } as AuthenticatedRouteClient);
+            vi.mocked(getAuthIdentity).mockResolvedValue({
+                member_id: "1234567",
+                auth_user_id: "user-1",
+                email: "ola@nordmann.no",
+            } as AuthIdentityRecord);
 
             const mockBuffer = Buffer.from("fake-image-data");
             vi.mocked(mockDfs).mockResolvedValue({
                 ok: true,
                 headers: new Headers({ "content-length": mockBuffer.length.toString() }),
                 arrayBuffer: async () => new Uint8Array(mockBuffer).buffer,
-            } as any);
-
+            } as unknown as Response);
 
             const req = new Request("http://localhost/api/profile/image");
             const res = await getImage(req);
@@ -208,13 +232,19 @@ describe("Profile API", () => {
         it("returns 404 when no image is found", async () => {
             vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
                 authUserId: "user-1",
-            } as any);
-            vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "1234567" } as any);
+                supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                applyCookies: <T extends Response | NextResponse>(r: T) => r as unknown as T,
+            } as AuthenticatedRouteClient);
+            vi.mocked(getAuthIdentity).mockResolvedValue({
+                member_id: "1234567",
+                auth_user_id: "user-1",
+                email: "ola@nordmann.no",
+            } as AuthIdentityRecord);
 
             vi.mocked(mockDfs).mockResolvedValue({
                 ok: true,
                 headers: new Headers({ "content-length": "0" }),
-            } as any);
+            } as unknown as Response);
 
             const req = new Request("http://localhost/api/profile/image");
             const res = await getImage(req);

@@ -17,4 +17,3 @@ export interface AvailabilityData {
     num_targets: number;
     bookings: BookingData[];
 }
-

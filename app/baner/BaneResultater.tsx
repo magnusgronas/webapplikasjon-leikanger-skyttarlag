@@ -1,7 +1,8 @@
-import BanerSkeleton from "@/components/baner/BanerSkeleton";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils/tw";
 import { ChevronRight, MapPin, Target } from "lucide-react";
+import { BaneData } from "./types";
+import BanerSkeleton from "@/app/baner/BanerSkeleton";
 
 interface BaneResultaterProps {
     baner: BaneData[];

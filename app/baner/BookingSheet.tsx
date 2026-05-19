@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import useSWR, { mutate } from "swr";
+import { AvailabilityData, BaneData, BookingData } from "./types";
 
 interface BookingSheetProps {
     bane: BaneData | null;

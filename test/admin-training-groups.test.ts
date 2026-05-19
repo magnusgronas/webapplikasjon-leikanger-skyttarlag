@@ -42,20 +42,37 @@ const { POST: createGroup } = await import("@/app/api/admin/treningsgruppe/route
 const { POST: addSchedule } = await import("@/app/api/admin/treningsgruppe/[id]/treningstid/route");
 const { requireDugnadAdmin } = await import("@/lib/dugnad/route-auth");
 
+import type { AuthenticatedRouteClient } from "@/lib/auth/route-session";
+import type { CurrentMemberContext } from "@/lib/dugnad/current-member";
+import type { DugnadGuardResult } from "@/lib/dugnad/route-auth";
+
 describe("Admin Training Groups", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mockSupabaseClient.then.mockImplementation((resolve) => resolve({ data: null, error: null }));
+        mockSupabaseClient.then.mockImplementation((resolve) =>
+            resolve({ data: null, error: null }),
+        );
     });
 
     describe("POST /api/admin/treningsgruppe (Create)", () => {
         it("creates a new training group", async () => {
             const mockGuard = {
-                ok: true,
-                currentMember: { clubId: 10613 },
-                routeClient: { applyCookies: (r) => r },
+                ok: true as const,
+                currentMember: {
+                    memberId: "member-1",
+                    memberName: "Test Member",
+                    clubId: 10613,
+                    isAdmin: true,
+                },
+                routeClient: {
+                    authUserId: "user-1",
+                    supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                    applyCookies: (r: Response) => r,
+                },
             };
-            vi.mocked(requireDugnadAdmin).mockResolvedValue(mockGuard);
+            vi.mocked(requireDugnadAdmin).mockResolvedValue(
+                mockGuard as unknown as DugnadGuardResult<CurrentMemberContext>,
+            );
 
             mockSupabaseClient.then.mockImplementationOnce((resolve) =>
                 resolve({ data: { id: "group-1", name: "Junior" }, error: null }),
@@ -85,16 +102,27 @@ describe("Admin Training Groups", () => {
 
         it("returns 409 when schedule overlaps with another group", async () => {
             const mockGuard = {
-                ok: true,
-                currentMember: { clubId: 10613 },
-                routeClient: { applyCookies: (r) => r },
+                ok: true as const,
+                currentMember: {
+                    memberId: "member-1",
+                    memberName: "Test Member",
+                    clubId: 10613,
+                    isAdmin: true,
+                },
+                routeClient: {
+                    authUserId: "user-1",
+                    supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                    applyCookies: (r: Response) => r,
+                },
             };
-            vi.mocked(requireDugnadAdmin).mockResolvedValue(mockGuard);
+            vi.mocked(requireDugnadAdmin).mockResolvedValue(
+                mockGuard as unknown as DugnadGuardResult<CurrentMemberContext>,
+            );
 
             mockSupabaseClient.then.mockImplementationOnce((resolve) =>
-                resolve({ 
-                    data: [{ id: "other-schedule", training_group: { name: "Senior" } }], 
-                    error: null 
+                resolve({
+                    data: [{ id: "other-schedule", training_group: { name: "Senior" } }],
+                    error: null,
                 }),
             );
 
@@ -111,13 +139,26 @@ describe("Admin Training Groups", () => {
 
         it("adds schedule when no overlap", async () => {
             const mockGuard = {
-                ok: true,
-                currentMember: { clubId: 10613 },
-                routeClient: { applyCookies: (r) => r },
+                ok: true as const,
+                currentMember: {
+                    memberId: "member-1",
+                    memberName: "Test Member",
+                    clubId: 10613,
+                    isAdmin: true,
+                },
+                routeClient: {
+                    authUserId: "user-1",
+                    supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+                    applyCookies: (r: Response) => r,
+                },
             };
-            vi.mocked(requireDugnadAdmin).mockResolvedValue(mockGuard);
+            vi.mocked(requireDugnadAdmin).mockResolvedValue(
+                mockGuard as unknown as DugnadGuardResult<CurrentMemberContext>,
+            );
 
-            mockSupabaseClient.then.mockImplementationOnce((resolve) => resolve({ data: [], error: null }));
+            mockSupabaseClient.then.mockImplementationOnce((resolve) =>
+                resolve({ data: [], error: null }),
+            );
             mockSupabaseClient.then.mockImplementationOnce((resolve) =>
                 resolve({ data: { id: "new-schedule", ...scheduleData }, error: null }),
             );
@@ -133,5 +174,4 @@ describe("Admin Training Groups", () => {
             expect(body.schedule.id).toBe("new-schedule");
         });
     });
-
 });

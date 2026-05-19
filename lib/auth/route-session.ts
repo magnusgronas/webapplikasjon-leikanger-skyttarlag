@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUserId, applyRollingSession } from "@/lib/auth/session";
 import { createRouteClient } from "@/lib/supabase/route";
 
-interface AuthenticatedRouteClient {
+export interface AuthenticatedRouteClient {
     authUserId: string;
     supabase: ReturnType<typeof createRouteClient>["supabase"];
     applyCookies: ReturnType<typeof createRouteClient>["applyCookies"];

@@ -20,7 +20,6 @@ const createMockQueryBuilder = () => {
     return builder;
 };
 
-
 const mockSupabaseClient = createMockQueryBuilder();
 
 vi.mock("@supabase/supabase-js", () => ({
@@ -42,10 +41,15 @@ const { POST, PATCH, DELETE } = await import("@/app/api/baner/reserver/route");
 const { getAuthenticatedRouteClient } = await import("@/lib/auth/route-session");
 const { getAuthIdentity } = await import("@/lib/auth/identity");
 
+import type { AuthenticatedRouteClient } from "@/lib/auth/route-session";
+import type { AuthIdentityRecord } from "@/lib/auth/identity";
+
 describe("POST /api/baner/reserver", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mockSupabaseClient.then.mockImplementation((resolve) => resolve({ data: null, error: null }));
+        mockSupabaseClient.then.mockImplementation((resolve) =>
+            resolve({ data: null, error: null }),
+        );
     });
 
     const validBody = {
@@ -70,7 +74,11 @@ describe("POST /api/baner/reserver", () => {
     });
 
     it("returns 409 when there is an overlapping reservation", async () => {
-        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({});
+        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
+            authUserId: "user-1",
+            supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: [{ id: "existing-1" }], error: null }),
@@ -88,9 +96,15 @@ describe("POST /api/baner/reserver", () => {
     });
 
     it("returns 409 when there is a training group priority overlap", async () => {
-        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({});
+        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
+            authUserId: "user-1",
+            supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
-        mockSupabaseClient.then.mockImplementationOnce((resolve) => resolve({ data: [], error: null }));
+        mockSupabaseClient.then.mockImplementationOnce((resolve) =>
+            resolve({ data: [], error: null }),
+        );
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: [{ id: "group-1" }], error: null }),
         );
@@ -107,12 +121,20 @@ describe("POST /api/baner/reserver", () => {
     });
 
     it("allows reservation on a different day than the training group schedule", async () => {
-        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({});
+        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
+            authUserId: "user-1",
+            supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
         // 1. reservation overlap check -> empty
-        mockSupabaseClient.then.mockImplementationOnce((resolve) => resolve({ data: [], error: null }));
+        mockSupabaseClient.then.mockImplementationOnce((resolve) =>
+            resolve({ data: [], error: null }),
+        );
         // 2. priority overlap check (for a different day/time) -> empty
-        mockSupabaseClient.then.mockImplementationOnce((resolve) => resolve({ data: [], error: null }));
+        mockSupabaseClient.then.mockImplementationOnce((resolve) =>
+            resolve({ data: [], error: null }),
+        );
         // 3. insert -> success
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: { id: "new-booking" }, error: null }),
@@ -133,11 +155,18 @@ describe("POST /api/baner/reserver", () => {
     });
 
     it("returns 200 and success when booking is created", async () => {
+        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
+            authUserId: "user-1",
+            supabase: mockSupabaseClient as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
-        vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({});
-
-        mockSupabaseClient.then.mockImplementationOnce((resolve) => resolve({ data: [], error: null }));
-        mockSupabaseClient.then.mockImplementationOnce((resolve) => resolve({ data: [], error: null }));
+        mockSupabaseClient.then.mockImplementationOnce((resolve) =>
+            resolve({ data: [], error: null }),
+        );
+        mockSupabaseClient.then.mockImplementationOnce((resolve) =>
+            resolve({ data: [], error: null }),
+        );
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: { id: "new-booking" }, error: null }),
         );
@@ -158,21 +187,28 @@ describe("POST /api/baner/reserver", () => {
 describe("PATCH /api/baner/reserver", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mockSupabaseClient.then.mockImplementation((resolve) => resolve({ data: null, error: null }));
+        mockSupabaseClient.then.mockImplementation((resolve) =>
+            resolve({ data: null, error: null }),
+        );
     });
 
     it("returns 403 when user is not owner or admin", async () => {
         const mockRouteSupabase = createMockQueryBuilder();
         vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
             authUserId: "user-1",
-            supabase: mockRouteSupabase,
-        });
+            supabase: mockRouteSupabase as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
         mockRouteSupabase.then.mockImplementationOnce((resolve) =>
             resolve({ data: { is_admin: false }, error: null }),
         );
 
-        vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "member-1" });
+        vi.mocked(getAuthIdentity).mockResolvedValue({
+            member_id: "member-1",
+            auth_user_id: "user-1",
+            email: "test@example.com",
+        } as AuthIdentityRecord);
 
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: { id: "res-123", member_id: "member-2" }, error: null }),
@@ -191,13 +227,18 @@ describe("PATCH /api/baner/reserver", () => {
         const mockRouteSupabase = createMockQueryBuilder();
         vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
             authUserId: "user-1",
-            supabase: mockRouteSupabase,
-        });
+            supabase: mockRouteSupabase as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
         mockRouteSupabase.then.mockImplementationOnce((resolve) =>
             resolve({ data: { is_admin: false }, error: null }),
         );
-        vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "member-1" });
+        vi.mocked(getAuthIdentity).mockResolvedValue({
+            member_id: "member-1",
+            auth_user_id: "user-1",
+            email: "test@example.com",
+        } as AuthIdentityRecord);
 
         mockSupabaseClient.then.mockImplementationOnce((resolve) =>
             resolve({ data: { id: "res-123", member_id: "member-1" }, error: null }),
@@ -222,21 +263,28 @@ describe("PATCH /api/baner/reserver", () => {
 describe("DELETE /api/baner/reserver", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mockSupabaseClient.then.mockImplementation((resolve) => resolve({ data: null, error: null }));
+        mockSupabaseClient.then.mockImplementation((resolve) =>
+            resolve({ data: null, error: null }),
+        );
     });
 
     it("returns 403 when user is not admin", async () => {
         const mockRouteSupabase = createMockQueryBuilder();
         vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
             authUserId: "user-1",
-            supabase: mockRouteSupabase,
-        });
+            supabase: mockRouteSupabase as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
         mockRouteSupabase.then.mockImplementationOnce((resolve) =>
             resolve({ data: { is_admin: false }, error: null }),
         );
 
-        vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "member-1" });
+        vi.mocked(getAuthIdentity).mockResolvedValue({
+            member_id: "member-1",
+            auth_user_id: "user-1",
+            email: "test@example.com",
+        } as AuthIdentityRecord);
 
         const req = new Request("http://localhost/api/baner/reserver?id=res-123", {
             method: "DELETE",
@@ -250,13 +298,18 @@ describe("DELETE /api/baner/reserver", () => {
         const mockRouteSupabase = createMockQueryBuilder();
         vi.mocked(getAuthenticatedRouteClient).mockResolvedValue({
             authUserId: "user-1",
-            supabase: mockRouteSupabase,
-        });
+            supabase: mockRouteSupabase as unknown as AuthenticatedRouteClient["supabase"],
+            applyCookies: (r: Response) => r,
+        } as unknown as AuthenticatedRouteClient);
 
         mockRouteSupabase.then.mockImplementationOnce((resolve) =>
             resolve({ data: { is_admin: true }, error: null }),
         );
-        vi.mocked(getAuthIdentity).mockResolvedValue({ member_id: "admin-1" });
+        vi.mocked(getAuthIdentity).mockResolvedValue({
+            member_id: "admin-1",
+            auth_user_id: "admin-1",
+            email: "admin@example.com",
+        } as AuthIdentityRecord);
 
         mockRouteSupabase.then.mockImplementationOnce((resolve) => resolve({ error: null }));
 
