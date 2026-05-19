@@ -228,7 +228,7 @@ create index idx_reservation_training_group_id on public.reservation(training_gr
 
 create table public.loggbok (
     id bigint generated always as identity primary key,
-    reservation_id bigint references public.reservation(id),
+    reservation_id bigint references public.reservation(id) unique,
     skytter_id varchar not null references public.member(id),
     dato date not null,
     lane_id integer not null,
