@@ -8,7 +8,7 @@ export type DugnadRouteClient = NonNullable<
     Awaited<ReturnType<typeof getAuthenticatedRouteClient>>
 >;
 
-type DugnadGuardResult<TContext> =
+export type DugnadGuardResult<TContext> =
     | {
           ok: true;
           currentMember: TContext;

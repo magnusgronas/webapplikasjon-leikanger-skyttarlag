@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 
-interface AuthIdentityRecord {
+export interface AuthIdentityRecord {
     auth_user_id: string;
     email: string;
     member_id: string | null;

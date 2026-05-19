@@ -20,26 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import useSWR, { mutate } from "swr";
-
-interface BaneData {
-    id: number;
-    name: string;
-    description: string;
-    distance: number;
-    is_inside: boolean;
-    num_targets: number;
-}
-
-interface BookingData {
-    target_number: number;
-    start_time: string;
-    end_time: string;
-}
-
-interface AvailabilityData {
-    num_targets: number;
-    bookings: BookingData[];
-}
+import { AvailabilityData, BaneData, BookingData } from "./types";
 
 interface BookingSheetProps {
     bane: BaneData | null;
