@@ -19,7 +19,6 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
         const dateObj = new Date(date);
         const dayOfWeek = dateObj.getDay() === 0 ? 7 : dateObj.getDay();
 
-        // fra 750-800 ms til 100-150 x.x
         const [laneRes, reservationsRes, schedulesRes] = await Promise.all([
             supabase.from("lanes").select("num_targets").eq("id", laneId).single(),
             supabase

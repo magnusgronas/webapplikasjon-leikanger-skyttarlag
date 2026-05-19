@@ -7,15 +7,6 @@ import { Calendar } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 
-interface BaneData {
-    id: number;
-    name: string;
-    description: string;
-    distance: number;
-    is_inside: boolean;
-    num_targets: number;
-}
-
 export default function Page() {
     const [bane, setBane] = useState<BaneData | null>(null);
     const [filterDate, setFilterDate] = useState<string>(new Date().toISOString().split("T")[0]);
