@@ -123,11 +123,6 @@ export default function Home() {
                     );
                 })}
             </section>
-            <section>
-                <div className="flex items-center justify-center h-32 bg-t-glass rounded-xl">
-                    <h1>Placeholder for neste trening? (annet?)</h1>
-                </div>
-            </section>
         </div>
     );
 }
